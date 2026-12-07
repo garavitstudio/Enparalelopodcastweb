@@ -471,3 +471,46 @@ textarea.form-input {
 @media (max-width: 480px) {
   .section-wrapper { padding: 50px 16px; }
 }
+
+/* ===== RENDIMIENTO EN PANTALLAS TÁCTILES (2026-12-07) =====
+   backdrop-filter sobre un fondo que se mueve (grano, vídeos fantasma) obliga al
+   móvil a re-desenfocar cada cristal en cada fotograma, y los que van fijos
+   (cabecera, barra de pestañas) también en cada fotograma de scroll: era la causa
+   principal de los tirones, incluso en un S24 Ultra. En táctiles se cambia por un
+   tinte algo más opaco: sobre un fondo oscuro con grano se ve casi igual y cuesta
+   casi nada. En ordenador el cristal sigue como estaba. Los tintes de las páginas
+   con app.css se ajustan al final de app.css. */
+@media (hover: none), (pointer: coarse) {
+  *, *::before, *::after {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  :root {
+    --glass-bg: rgba(14, 14, 14, 0.46);
+    --glass-bg-hover: rgba(22, 22, 22, 0.54);
+  }
+}
+
+/* ===== LO DE ARRIBA NO ESPERA AL JAVASCRIPT (2026-12-07) =====
+   Con .reveal, la cabecera de cada página quedaba en opacity: 0 hasta que
+   utils.js la descubría: el contenido principal (y el LCP) esperaba a que se
+   descargara y ejecutara el JS. Ahora entra con la misma animación, en CSS
+   puro, en cuanto se pinta. El resto de .reveal sigue igual. */
+.hero-main-panel.reveal,
+.hero-side-panel.reveal,
+.subpage-hero-inner.reveal {
+  opacity: 1;
+  transform: none;
+  animation: entrada-arriba 0.7s ease both;
+}
+
+@keyframes entrada-arriba {
+  from { opacity: 0; transform: translateY(30px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-main-panel.reveal,
+  .hero-side-panel.reveal,
+  .subpage-hero-inner.reveal { animation: none; }
+}

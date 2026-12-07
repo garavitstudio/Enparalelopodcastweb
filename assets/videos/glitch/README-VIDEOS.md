@@ -11,7 +11,7 @@ Para que la web no se hunda con el peso de los vídeos (1-2 minutos en alta cali
    📂 `assets/videos/glitch/_raw/`
 
 ### PASO 2: Nombres secuenciales (Opcional pero Recomendado)
-1. Para tenerlo todo ordenado, renombra tus vídeos allí mismo a: `video1.mp4`, `video2.mp4`...
+1. Para tenerlo todo ordenado, renombra tus vídeos allí mismo a: `fantasma-1.mp4`, `fantasma-2.mp4`...
 
 ### PASO 3: Ejecutar el Optimizador Mágico
 1. Abre tu terminal (consola) en VS Code, asegúrate de estar en la carpeta de tu proyecto.
@@ -27,6 +27,12 @@ El script cogerá tus vídeos originales de `_raw/`, les eliminará la pista de 
 ### PASO 5: Actualizar la base de datos de la web
 1. Ve al archivo 👉 `assets/js/background.js`.
 2. Busca la línea (hacia el final) que pone `const ghostVideos = [ ... ]`.
-3. Simplemente escribe los nombres de tus nuevos archivos optimizados que se han generado en esa lista (ej: `'video1.mp4', 'video2.mp4'`, etc.).
+3. Simplemente escribe los nombres de tus nuevos archivos optimizados que se han generado en esa lista (ej: `'fantasma-1.mp4', 'fantasma-2.mp4'`; la lista se llama `VIDEOS`, etc.).
 
 ¡Y listo! Ya podrás subirlo todo a Vercel con toda tu librería de apariciones fantasma de televisor lista.
+
+> **Desde el 2026-12-07** el script deja los vídeos en gris, oscurecidos al 45 % y a 640 px,
+> y `background.js` los pinta tal cual, sin filtros por fotograma (era lo que daba tirones
+> en el móvil). Un vídeo que no pase por `npm run optimize-videos` se verá en color y con
+> todo su brillo. Usa nombres nuevos, no sobrescribas los que hay: todo `/assets` se
+> guarda un año en la caché del navegador.

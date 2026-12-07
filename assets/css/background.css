@@ -1,28 +1,39 @@
-/* ===== ANIMATED BACKGROUND LAYER ===== */
-.bg-pulse-logo {
+/* ===== FONDO ANIMADO =====
+   Capas, de abajo arriba: color base del body (#080808) → grano (.bg-grano) →
+   vídeos fantasma y cortes de señal (#bg-canvas) → líneas y barrido (.scan-lines).
+   Todo lo que se mueve aquí va por transform u opacity, que los hace la GPU sin
+   tocar el hilo principal. El porqué, en la cabecera de assets/js/background.js. */
+
+/* Grano: lo pinta background.js una sola vez; aquí solo se desplaza a saltos,
+   ~20 veces por segundo, como el grano de una señal analógica. */
+.bg-grano {
   position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 65vw;
-  max-width: 800px;
-  opacity: 0.25;
-  z-index: 0;
+  top: -128px;
+  left: -128px;
+  z-index: 1;
   pointer-events: none;
-  animation: logoPulseBg 4s ease-in-out infinite;
-  /* Use the brand neon yellow for drop shadow */
-  filter: drop-shadow(0 0 30px rgba(255, 237, 74, 0.5));
+  opacity: 0.10;
+  animation: grano-baile 0.5s step-end infinite;
+  will-change: transform;
 }
 
-@keyframes logoPulseBg {
-  0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% {
-    opacity: 0.35;
-    filter: drop-shadow(0 0 30px rgba(255, 237, 74, 0.6));
-  }
-  20%, 24%, 55% {
-    opacity: 0.05;
-    filter: drop-shadow(0 0 5px rgba(255, 237, 74, 0.1));
-  }
+@media (max-width: 768px) {
+  /* En móvil los paneles tapan casi todo: el grano gana intensidad */
+  .bg-grano { opacity: 0.15; }
+}
+
+@keyframes grano-baile {
+  0%   { transform: translate3d(0, 0, 0); }
+  10%  { transform: translate3d(-97px, 43px, 0); }
+  20%  { transform: translate3d(61px, -88px, 0); }
+  30%  { transform: translate3d(-23px, -51px, 0); }
+  40%  { transform: translate3d(89px, 27px, 0); }
+  50%  { transform: translate3d(-64px, 92px, 0); }
+  60%  { transform: translate3d(35px, 71px, 0); }
+  70%  { transform: translate3d(-82px, -12px, 0); }
+  80%  { transform: translate3d(14px, -99px, 0); }
+  90%  { transform: translate3d(76px, -37px, 0); }
+  100% { transform: translate3d(-41px, 58px, 0); }
 }
 
 #bg-canvas {
@@ -31,11 +42,11 @@
   left: 0;
   width: 100%;
   height: 100%;
-  z-index: 1; /* Above the logo, below HTML glitch */
+  z-index: 1;
   pointer-events: none;
 }
 
-/* ===== SCAN LINES OVERLAY ===== */
+/* ===== SCAN LINES + BARRIDO V-SYNC ===== */
 .scan-lines {
   position: fixed;
   top: 0;
@@ -44,6 +55,7 @@
   height: 100%;
   z-index: 1;
   pointer-events: none;
+  overflow: hidden;
   background: repeating-linear-gradient(
     0deg,
     transparent,
@@ -54,41 +66,34 @@
   animation: scanFlicker 8s linear infinite;
 }
 
+/* La banda que baja por la pantalla (antes se pintaba en el canvas cada fotograma) */
+.scan-lines::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 12vh;
+  background: rgba(255, 255, 255, 0.025);
+  animation: barrido 8s linear infinite;
+  will-change: transform;
+}
+
 @keyframes scanFlicker {
   0%, 100% { opacity: 0.5; }
   50% { opacity: 0.3; }
   75% { opacity: 0.6; }
 }
 
-
-
-@keyframes static-noise-dance {
-  0% { transform: translate(0, 0); }
-  10% { transform: translate(-2%, -2%); }
-  20% { transform: translate(1%, 2%); }
-  30% { transform: translate(-1%, 1%); }
-  40% { transform: translate(2%, -1%); }
-  50% { transform: translate(-2%, 2%); }
-  60% { transform: translate(1%, -2%); }
-  70% { transform: translate(-1%, -1%); }
-  80% { transform: translate(2%, 2%); }
-  90% { transform: translate(-2%, 1%); }
-  100% { transform: translate(0, 0); }
+@keyframes barrido {
+  from { transform: translate3d(0, -12vh, 0); }
+  to   { transform: translate3d(0, 100vh, 0); }
 }
 
-/* ===== CRT GHOST VIDEO ===== */
-/* Video frames are now drawn directly onto #bg-canvas via ctx.drawImage().
-   No separate DOM layer is needed. */
-
-/* Glitch snap — applied to canvas only, never to the whole page */
-#bg-canvas.crt-glitch-moment {
-  animation: crt-snap 0.15s ease forwards;
-}
-
-@keyframes crt-snap {
-  0% { filter: hue-rotate(0deg) contrast(1); transform: translateY(0); }
-  50% { filter: hue-rotate(90deg) contrast(1.4); transform: translateY(3px); }
-  100% { filter: hue-rotate(0deg) contrast(1); transform: translateY(0); }
+@media (prefers-reduced-motion: reduce) {
+  .bg-grano,
+  .scan-lines { animation: none; }
+  .scan-lines::after { display: none; }
 }
 
 /* ===== CONTENT LAYER (above everything) ===== */

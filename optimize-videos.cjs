@@ -30,7 +30,7 @@ function processNext() {
   if (i >= files.length) {
     console.log('\n✅ ¡Todos los vídeos han sido optimizados y están listos para usarse!');
     console.log('📁 Carpeta de destino final: assets/videos/glitch/');
-    console.log('\n👻 Recuerda actualizar el array "ghostVideos" en assets/js/background.js con los nombres de estos nuevos archivos para que la web los reproduzca.\n');
+    console.log('\n👻 Recuerda añadir sus nombres a la lista VIDEOS de assets/js/background.js para que la web los reproduzca.\n');
     return;
   }
   
@@ -47,16 +47,25 @@ function processNext() {
   ffmpeg(inputPath)
     // Remove audio track completely
     .noAudio()
-    // Scale to width 854 (480p height adjusted proportionally) protecting aspect ratio
-    .size('854x?')
+    // 640 px de ancho, en GRIS y OSCURECIDO al 45 % de fábrica (2026-12-07).
+    // background.js ya no aplica filtros por fotograma: los pinta tal cual, así
+    // que un vídeo que no pase por aquí se vería en color y con todo su brillo.
+    .videoFilters([
+      'scale=640:-2:flags=lanczos',
+      'format=gray',
+      "lutyuv=y='16+(val-16)*0.45'",
+      'format=yuv420p',
+    ])
     // Set format to mp4
     .format('mp4')
-    // Fast encode, high compression (CRF 30 is low quality, perfect for CRT VHS look)
+    // High compression (CRF 30 is low quality, perfect for CRT VHS look)
     .outputOptions([
-      '-vcodec libx264', 
+      '-vcodec libx264',
       '-crf 30',          // Agresive compression
-      '-preset fast',     // Fast processing
+      '-preset slow',     // Más lento al convertir, menos peso para el visitante
       '-pix_fmt yuv420p', // Web standard pixel format
+      '-g 48',            // Un fotograma clave cada 2 s: saltar a un punto al azar es rápido
+      '-movflags +faststart', // El índice al principio: empieza a reproducirse sin bajar el final
       '-r 24'             // 24 FPS for cinematic/old look and less weight
     ])
     .on('end', () => {

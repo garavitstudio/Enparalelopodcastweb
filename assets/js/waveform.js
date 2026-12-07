@@ -24,6 +24,8 @@
   let animFrame = null;
   let triggered = false;
 
+  let enPantalla = false; // la sección se ve: solo entonces se anima
+
   function resize() {
     canvas.width = canvas.offsetWidth;
     canvas.height = canvas.offsetHeight;
@@ -65,7 +67,7 @@
       ctx.stroke();
     });
 
-    animFrame = requestAnimationFrame(drawIdleWave);
+    animFrame = enPantalla ? requestAnimationFrame(drawIdleWave) : 0;
   }
 
   // Active wave (with audio analyser)
@@ -113,7 +115,7 @@
     }
     ctx.stroke();
 
-    animFrame = requestAnimationFrame(drawActiveWave);
+    animFrame = enPantalla ? requestAnimationFrame(drawActiveWave) : 0;
   }
 
   function initAudio() {
@@ -166,22 +168,29 @@
 
   if (btn) btn.addEventListener('click', togglePlay);
 
+  // Solo se anima mientras la sección está en pantalla (2026-12-07). Antes la onda
+  // corría desde la carga aunque no se viera, y al aparecer arrancaba una segunda
+  // cadena de requestAnimationFrame que ya nunca se paraba.
+  function animar() {
+    cancelAnimationFrame(animFrame);
+    animFrame = 0;
+    if (enPantalla) (isPlaying ? drawActiveWave : drawIdleWave)();
+  }
+
   // Auto-trigger on scroll
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
-      if (entry.isIntersecting && !triggered) {
+      enPantalla = entry.isIntersecting;
+      animar();
+      if (entry.isIntersecting && entry.intersectionRatio >= 0.4 && !triggered) {
         triggered = true;
-        drawIdleWave();
         // Try auto-play after user interaction (may be blocked by browser)
         setTimeout(() => {
           togglePlay();
         }, 800);
       }
     });
-  }, { threshold: 0.4 });
+  }, { threshold: [0, 0.4] });
 
   observer.observe(section);
-
-  // Start idle animation immediately
-  drawIdleWave();
 })();

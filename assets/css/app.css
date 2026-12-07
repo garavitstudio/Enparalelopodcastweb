@@ -173,6 +173,20 @@
   }
 }
 
+/* Táctiles: sin backdrop-filter (ver el final de global.css). Un poco más de tinte
+   para que el texto se lea igual sin el desenfoque, y casi opacos los elementos
+   fijos, que tienen la página pasando por debajo. Va después del bloque móvil
+   para ganarle a sus variables. */
+@media (hover: none), (pointer: coarse) {
+  :root {
+    --glass-bg: rgba(14, 14, 14, 0.46);
+    --glass-bg-hover: rgba(22, 22, 22, 0.54);
+  }
+  #site-header,
+  #site-header.scrolled { background: rgba(14, 14, 14, 0.86); }
+  .ep-tabbar { background: rgba(12, 12, 12, 0.9); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .live-dot { animation: none; }
   .live-badge.glitching,

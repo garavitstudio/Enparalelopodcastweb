@@ -18,7 +18,10 @@ const V = '__V__'; // lo sustituye cache-bust-assets.cjs
 
 const DATOS = path.join(DIR, 'contenido', 'episodios.json');
 const episodios = JSON.parse(fs.readFileSync(DATOS, 'utf8'));
-const pie = fs.readFileSync(path.join(DIR, 'contenido', '_pie.html'), 'utf8');
+// Sin sus <script>: la lista única es la de `scripts` (más abajo). Con los dos, cada
+// página de episodio cargaba dos veces el fondo, el panda, app.js y utils.js (2026-12-07).
+const pie = fs.readFileSync(path.join(DIR, 'contenido', '_pie.html'), 'utf8')
+  .replace(/[ \t]*<script\b[^>]*>\s*<\/script>[ \t]*\r?\n?/g, '');
 
 const PLATAFORMAS = [
   ['YouTube', null], // se completa con el id del episodio
@@ -82,7 +85,7 @@ function cabecera({ titulo, desc, url, imagen, jsonld, activo }) {
   <meta name="google-site-verification" content="Y-yf8BwAHSARxnP3PtK5AOyoX5-Uar_PU6i9t7VG3Pw" />
   <link rel="canonical" href="${url}" />
 
-  <link rel="icon" href="/assets/images/logo.svg?v=${V}" type="image/svg+xml" />
+  <link rel="icon" href="/assets/images/favicon.svg?v=${V}" type="image/svg+xml" />
 
   <meta property="og:type" content="article" />
   <meta property="og:url" content="${url}" />
@@ -122,7 +125,7 @@ ${jsonld}
 
   <header id="site-header">
     <a href="/" class="neon-logo">
-      <img src="/assets/images/logo.svg?v=${V}" alt="En Paralelo Podcast" class="logo-img" />
+      <img src="/assets/images/logo-neon.svg?v=${V}" alt="En Paralelo Podcast" class="logo-img" />
     </a>
     <button class="hamburger" aria-label="Menú" aria-expanded="false"><span></span><span></span><span></span></button>
     <nav class="site-nav">
@@ -262,7 +265,7 @@ function paginaEpisodio(ep, i) {
 
         <div class="glass-panel content-panel reveal">
           <div class="ep-media" role="button" tabindex="0" data-yt="${ep.id}" aria-label="Reproducir el episodio con ${esc(ep.invitado)}">
-            <img src="${imagen}" alt="Episodio de En Paralelo con ${esc(ep.invitado)}" width="1280" height="720" />
+            <img src="https://img.youtube.com/vi_webp/${ep.id}/maxresdefault.webp" alt="Episodio de En Paralelo con ${esc(ep.invitado)}" width="1280" height="720" fetchpriority="high" />
             <span class="ep-play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.2v13.6L19 12z"/></svg></span>
           </div>
 
@@ -351,7 +354,7 @@ function paginaIndice() {
           <article class="glass-panel ep-card">
             <a href="/episodios/${ep.slug}" class="ep-card-link">
               <div class="ep-card-thumb">
-                <img src="https://img.youtube.com/vi/${ep.id}/maxresdefault.jpg" alt="Episodio con ${esc(ep.invitado)}" loading="lazy" width="480" height="270" />
+                <img src="https://img.youtube.com/vi_webp/${ep.id}/sddefault.webp" alt="Episodio con ${esc(ep.invitado)}" loading="lazy" width="480" height="270" />
               </div>
               <div class="ep-card-body">
                 <span class="ep-card-meta"><time datetime="${ep.fecha}">${fechaLarga(ep.fecha)}</time> · ${duracionTexto(ep.duracionSeg)}</span>

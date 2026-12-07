@@ -1,227 +1,254 @@
-// ===== ANALOG CRT BACKGROUND & GHOST VIDEOS (CANVAS-BASED) =====
+// ===== FONDO CRT ANALÓGICO: grano, barrido, cortes de señal y vídeos fantasma =====
+//
+// Rendimiento (2026-12-07). Antes todo se pintaba en un canvas a pantalla completa
+// 60 veces por segundo, con ctx.filter y una fusión 'color' en cada fotograma de
+// vídeo. En móvil daba tirones (también en un S24 Ultra) y obligaba a re-desenfocar
+// cada cristal con backdrop-filter en cada fotograma. Ahora el aspecto es el mismo
+// y el coste es casi nulo:
+//  - Grano: un lienzo que se pinta UNA vez y que mueve la GPU con transform (CSS).
+//  - Barrido: CSS puro (.scan-lines::after).
+//  - #bg-canvas solo pinta cuando hay algo que pintar: un vídeo fantasma (a 24 fps,
+//    la velocidad real del vídeo) o un corte de señal, que se borra al fotograma
+//    siguiente. El resto del tiempo está vacío y quieto.
+//  - Los vídeos vienen en gris y oscurecidos de fábrica (fantasma-N.mp4, ver
+//    assets/videos/glitch/README-VIDEOS.md): sin filtros por fotograma.
+//  - Nada arranca hasta que la página ha cargado: no compite con el primer pintado.
+//  - Movimiento reducido: grano quieto, sin cortes ni vídeos.
+//  - Ahorro de datos, red lenta o dispositivo muy modesto: sin vídeos.
+//  - El logo de fondo que se inyectaba aquí (logo.svg, 1 MB) quedaba tapado por el
+//    canvas opaco: no se veía nunca y se descargaba igual. Fuera.
 
 (function () {
-  // 1. Inject the background pulsing logo
-  const bgLogo = document.createElement('img');
-  bgLogo.src = 'assets/images/logo.svg';
-  bgLogo.className = 'bg-pulse-logo';
-  bgLogo.setAttribute('aria-hidden', 'true');
-  document.body.prepend(bgLogo);
+  'use strict';
 
-  // 2. Main canvas — ALL rendering happens here
   const canvas = document.getElementById('bg-canvas');
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
 
-  // 3. Create a hidden video element used as a texture source for drawImage
-  //    NOTE: We do NOT inject this into the DOM at a visible z-level.
-  //    The canvas reads its frames and paints them directly, bypassing all z-index / blend issues.
-  const ghostVideo = document.createElement('video');
-  ghostVideo.muted = true;
-  ghostVideo.playsInline = true;
-  ghostVideo.loop = false;
-  ghostVideo.crossOrigin = 'anonymous';
-  ghostVideo.style.display = 'none';
-  document.body.appendChild(ghostVideo); // Must be in DOM for play() to work
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const pantallaPequena = window.matchMedia('(max-width: 768px)');
+  const conn = navigator.connection || {};
+  const redLenta = conn.saveData === true || /2g|3g/.test(conn.effectiveType || '');
+  const muyModesto = (navigator.deviceMemory > 0 && navigator.deviceMemory <= 2) ||
+                     (navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 2);
+  const conVideos = !reduceMotion && !redLenta && !muyModesto;
 
-  let w, h;
-  let frame = 0;
-  // En móvil los paneles tapan casi todo: el fondo gana intensidad
-  // (más grano y vídeos glitch más visibles) para que se aprecie.
-  let smallScreen = window.innerWidth <= 768;
+  // ===== GRANO =====
+  // Tesela de ruido de 256 px, repetida sobre un lienzo más grande que la pantalla
+  // (MARGEN por lado) para que al moverse nunca enseñe el borde. El alto cubre
+  // también la pantalla sin la barra del navegador: así, cuando la barra se esconde
+  // al hacer scroll en el móvil, no hay que repintar nada.
+  const TESELA = 256;
+  const MARGEN = 128;
+  let grano = null;
+  let granoAncho = 0;
+  let granoAlto = 0;
+  let tesela = null;
 
-  // ===== STATIC NOISE TILE =====
-  // Pre-generate a tileable noise bitmap at startup (CPU-efficient)
-  const noiseSize = 256;
-  const noiseOffscreen = document.createElement('canvas');
-  noiseOffscreen.width = noiseSize;
-  noiseOffscreen.height = noiseSize;
-  const noiseCtx = noiseOffscreen.getContext('2d');
-  const noiseImg = noiseCtx.createImageData(noiseSize, noiseSize);
-  for (let i = 0; i < noiseImg.data.length; i += 4) {
-    const v = Math.random() * 255 | 0;
-    noiseImg.data[i]     = v;
-    noiseImg.data[i + 1] = v;
-    noiseImg.data[i + 2] = v;
-    noiseImg.data[i + 3] = 255;
+  function crearTesela() {
+    const c = document.createElement('canvas');
+    c.width = c.height = TESELA;
+    const t = c.getContext('2d');
+    const img = t.createImageData(TESELA, TESELA);
+    const d = img.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const v = Math.random() * 255 | 0;
+      d[i] = d[i + 1] = d[i + 2] = v;
+      d[i + 3] = 255;
+    }
+    t.putImageData(img, 0, 0);
+    return c;
   }
-  noiseCtx.putImageData(noiseImg, 0, 0);
-  let noisePattern = null;
 
-  // Brillo de los vídeos glitch (0 = negro, 1 = original)
-  const VIDEO_BRIGHTNESS = 0.45;
-  let canFilter = false;
-  try {
-    ctx.filter = 'brightness(0.5)';
-    canFilter = ctx.filter === 'brightness(0.5)';
-    ctx.filter = 'none';
-  } catch (e) { canFilter = false; }
-
-  function resize() {
-    w = canvas.width = window.innerWidth;
-    h = canvas.height = window.innerHeight;
-    smallScreen = window.innerWidth <= 768;
-    noisePattern = ctx.createPattern(noiseOffscreen, 'repeat');
+  // Solo crece: girar el móvil o agrandar la ventana lo repinta una vez;
+  // encoger no hace nada (lo que sobra queda fuera de la pantalla).
+  function dimensionarGrano() {
+    const ancho = Math.ceil(window.innerWidth) + MARGEN * 2;
+    const alto = Math.ceil(Math.max(window.innerHeight, screen.height || 0)) + MARGEN * 2;
+    if (ancho <= granoAncho && alto <= granoAlto) return;
+    granoAncho = Math.max(ancho, granoAncho);
+    granoAlto = Math.max(alto, granoAlto);
+    grano.width = granoAncho;
+    grano.height = granoAlto;
+    grano.style.width = granoAncho + 'px';
+    grano.style.height = granoAlto + 'px';
+    const g = grano.getContext('2d');
+    g.fillStyle = g.createPattern(tesela, 'repeat');
+    g.fillRect(0, 0, granoAncho, granoAlto);
   }
-  window.addEventListener('resize', resize);
-  resize();
 
-  // ===== VIDEO STATE =====
-  // ghostVideos array — add your filenames here
-  const ghostVideos = [
-    'video1.mp4',
-    'video2.mp4',
-    // 'video3.mp4',
-  ];
+  function crearGrano() {
+    tesela = crearTesela();
+    grano = document.createElement('canvas');
+    grano.className = 'bg-grano';
+    grano.setAttribute('aria-hidden', 'true');
+    dimensionarGrano();
+    canvas.parentNode.insertBefore(grano, canvas);
+    let espera = 0;
+    window.addEventListener('resize', () => {
+      clearTimeout(espera);
+      espera = setTimeout(dimensionarGrano, 250);
+    });
+  }
 
-  let videoIsPlaying = false;
-  let videoOpacity = 0; // Current opacity of the video overlay on the canvas (0 = invisible)
-  let videoFading = 'none'; // 'in' | 'out' | 'none'
+  // ===== CANVAS DE VÍDEO Y CORTES DE SEÑAL =====
+  let w = 0;
+  let h = 0;
+  function dimensionarCanvas() {
+    const nw = window.innerWidth;
+    const nh = window.innerHeight;
+    if (nw !== w || nh !== h) {
+      w = canvas.width = nw;
+      h = canvas.height = nh;
+    }
+  }
 
-  // ===== ANIMATION LOOP =====
-  function animate() {
-    frame++;
+  const PASO_VIDEO = 1000 / 24; // los vídeos van a 24 fps: pintar más rápido no aporta nada
+  let rafId = 0;
+  let ultimo = 0;
+  let sucio = false;      // el canvas tiene algo pintado que hay que borrar
+  let pendiente = null;   // 'cortes' | 'pulso'
+  let fantasma = null;    // <video> oculto que sirve de textura
+  let videoVisible = false;
+  let videoOpacidad = 0;
 
-    // --- Black base ---
+  function pedir() {
+    if (!rafId) rafId = requestAnimationFrame(fotograma);
+  }
+
+  function fotograma(t) {
+    rafId = 0;
+    const conVideo = videoVisible && fantasma && !fantasma.paused && !fantasma.ended &&
+                     fantasma.readyState >= 2;
+    if (conVideo && !pendiente && t - ultimo < PASO_VIDEO - 3) { pedir(); return; }
+    ultimo = t;
+
+    if (sucio) { ctx.clearRect(0, 0, w, h); sucio = false; }
+    if (conVideo || pendiente) dimensionarCanvas();
+    if (conVideo) { pintarVideo(); sucio = true; }
+    if (pendiente) { pintarEvento(pendiente); pendiente = null; sucio = true; }
+
+    // Con vídeo, seguimos; si solo quedó un corte pintado, el próximo fotograma lo borra.
+    if (conVideo || sucio) pedir();
+  }
+
+  function pintarVideo() {
+    // object-fit: cover
+    const vw = fantasma.videoWidth || w;
+    const vh = fantasma.videoHeight || h;
+    const escala = Math.max(w / vw, h / vh);
+    const sw = w / escala;
+    const sh = h / escala;
+    ctx.globalAlpha = videoOpacidad;
+    ctx.drawImage(fantasma, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, w, h);
     ctx.globalAlpha = 1;
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.fillStyle = '#080808';
-    ctx.fillRect(0, 0, w, h);
+  }
 
-    // --- Static grain (permanent, always visible) ---
-    if (noisePattern) {
-      ctx.save();
-      ctx.globalAlpha = smallScreen ? 0.15 : 0.10;
-      // Shift tile each frame for chaotic dancing effect
-      const ox = (Math.random() * noiseSize) | 0;
-      const oy = (Math.random() * noiseSize) | 0;
-      ctx.translate(ox, oy);
-      ctx.fillStyle = noisePattern;
-      ctx.fillRect(-noiseSize, -noiseSize, w + noiseSize * 2, h + noiseSize * 2);
-      ctx.restore();
-    }
-
-    ctx.globalAlpha = 1;
-
-    // --- Video ghost frame painted directly onto the canvas ---
-    if (videoIsPlaying && !ghostVideo.paused && !ghostVideo.ended && videoOpacity > 0) {
-      ctx.save();
-      ctx.globalAlpha = videoOpacity;
-      // === object-fit: cover logic ===
-      const vw = ghostVideo.videoWidth  || w;
-      const vh = ghostVideo.videoHeight || h;
-      const scale = Math.max(w / vw, h / vh); // scale UP to fill
-      const sw = w / scale;  // source region width
-      const sh = h / scale;  // source region height
-      const sx = (vw - sw) / 2; // center-crop X
-      const sy = (vh - sh) / 2; // center-crop Y
-      // Bajamos el brillo del vídeo para que sea una presencia fantasmal
-      // y no ilumine la pantalla (mantiene su presencia, pierde la luz).
-      if (canFilter) ctx.filter = 'brightness(' + VIDEO_BRIGHTNESS + ')';
-      ctx.drawImage(ghostVideo, sx, sy, sw, sh, 0, 0, w, h);
-      if (canFilter) ctx.filter = 'none';
-      // Desaturate by overlaying a color-mode black fill
-      ctx.globalCompositeOperation = 'color';
-      ctx.fillStyle = '#000000';
-      ctx.fillRect(0, 0, w, h);
-      if (!canFilter) {
-        // Navegadores sin ctx.filter: velo negro equivalente
-        ctx.globalCompositeOperation = 'source-over';
-        ctx.globalAlpha = videoOpacity * (1 - VIDEO_BRIGHTNESS);
-        ctx.fillStyle = '#000000';
-        ctx.fillRect(0, 0, w, h);
-      }
-      ctx.restore();
-    }
-
-    // Hard cut: video either fully visible or fully gone, no interpolation
-    if (videoFading === 'in') {
-      videoOpacity = smallScreen ? 0.78 : 0.6; // instant snap ON
-    } else if (videoFading === 'out') {
-      videoOpacity = 0;   // instant snap OFF
-    }
-
-    // --- V-Sync banding (scan sweep) ---
-    ctx.globalAlpha = 1;
-    ctx.globalCompositeOperation = 'source-over';
-    const bandY = (frame * 2) % h;
-    ctx.fillStyle = 'rgba(255,255,255,0.012)';
-    ctx.fillRect(0, bandY, w, h * 0.12);
-
-    // --- Occasional signal dropout stripes (horizontal) ---
-    if (Math.random() > 0.96) {
-      const n = Math.floor(Math.random() * 3) + 1;
-      for (let i = 0; i < n; i++) {
-        ctx.fillStyle = Math.random() > 0.4 ? 'rgba(0,0,0,0.7)' : 'rgba(255,255,255,0.015)';
-        ctx.fillRect(0, Math.random() * h, w, Math.random() * 80 + 5);
-      }
-    }
-
-    // --- Rare full-screen electrical pulse ---
-    if (Math.random() > 0.995) {
+  function pintarEvento(tipo) {
+    if (tipo === 'pulso') {
+      // Pulso eléctrico a pantalla completa, muy tenue
       ctx.fillStyle = 'rgba(255,255,255,0.04)';
       ctx.fillRect(0, 0, w, h);
+      return;
     }
-
-    requestAnimationFrame(animate);
+    // Cortes de señal: franjas horizontales que duran un fotograma
+    const n = (Math.random() * 3 | 0) + 1;
+    for (let i = 0; i < n; i++) {
+      ctx.fillStyle = Math.random() > 0.4 ? 'rgba(0,0,0,0.7)' : 'rgba(255,255,255,0.015)';
+      ctx.fillRect(0, Math.random() * h, w, Math.random() * 80 + 5);
+    }
   }
 
-  animate();
-
-  // ===== GHOST VIDEO CONTROLLER =====
-  function scheduleNext() {
-    const delay = Math.random() * 9000 + 1000; // 1–10s gap between appearances
-    setTimeout(triggerSignal, delay);
+  // Misma frecuencia que antes (0,04 y 0,005 por fotograma a 60 fps), comprobada
+  // 10 veces por segundo en lugar de 60.
+  function latido() {
+    if (document.hidden || pendiente) return;
+    const r = Math.random();
+    if (r < 0.24) pendiente = 'cortes';
+    else if (r < 0.27) pendiente = 'pulso';
+    else return;
+    pedir();
   }
 
-  function triggerSignal() {
-    if (ghostVideos.length === 0) return;
+  // ===== VÍDEOS FANTASMA =====
+  const VIDEOS = ['fantasma-1.mp4', 'fantasma-2.mp4'];
 
-    const file = ghostVideos[Math.floor(Math.random() * ghostVideos.length)];
-    ghostVideo.src = 'assets/videos/glitch/' + file;
+  function crearVideo() {
+    fantasma = document.createElement('video');
+    fantasma.muted = true;
+    fantasma.defaultMuted = true;
+    fantasma.playsInline = true;
+    fantasma.setAttribute('playsinline', '');
+    fantasma.loop = false;
+    fantasma.preload = 'metadata';
+    fantasma.setAttribute('aria-hidden', 'true');
+    fantasma.style.display = 'none';
+    document.body.appendChild(fantasma); // tiene que estar en el DOM para que play() funcione
+  }
 
-    ghostVideo.addEventListener('canplay', function onCanPlay() {
-      ghostVideo.removeEventListener('canplay', onCanPlay);
+  function siguiente() {
+    setTimeout(senal, Math.random() * 9000 + 1000); // 1-10 s entre apariciones
+  }
 
-      // Jump to a random timestamp (safely avoiding the last 3 seconds)
-      if (ghostVideo.duration > 4) {
-        ghostVideo.currentTime = Math.random() * (ghostVideo.duration - 4);
+  function cuandoVisible(fn) {
+    const alVolver = () => {
+      if (document.hidden) return;
+      document.removeEventListener('visibilitychange', alVolver);
+      fn();
+    };
+    document.addEventListener('visibilitychange', alVolver);
+  }
+
+  function senal() {
+    // Pestaña oculta: no descargamos ni reproducimos nada hasta que vuelva.
+    if (document.hidden) { cuandoVisible(senal); return; }
+
+    const ruta = '/assets/videos/glitch/' + VIDEOS[Math.random() * VIDEOS.length | 0];
+
+    const arrancar = () => {
+      if (fantasma.duration > 4) {
+        fantasma.currentTime = Math.random() * (fantasma.duration - 4);
       }
-
-      ghostVideo.play().then(() => {
-        videoIsPlaying = true;
-        videoFading = 'in';
-
-        // Show for 1.5–3.5 seconds then fade out
-        const showFor = Math.random() * 2000 + 4500; // 4.5–6.5 seconds visible
+      fantasma.play().then(() => {
+        videoVisible = true;
+        videoOpacidad = pantallaPequena.matches ? 0.78 : 0.6; // corte seco, sin fundido
+        pedir();
         setTimeout(() => {
-          videoFading = 'out';
-          // With a hard cut out, pause immediately
-          setTimeout(() => {
-            ghostVideo.pause();
-            videoIsPlaying = false;
-            videoOpacity = 0;
-            videoFading = 'none';
-            scheduleNext();
-          }, 50); // just one frame of buffer
-        }, showFor);
+          videoVisible = false;
+          fantasma.pause();
+          pedir(); // borra el último fotograma
+          siguiente();
+        }, Math.random() * 2000 + 4500); // 4,5-6,5 s visible
+      }).catch(siguiente);
+    };
 
-      }).catch(() => {
-        scheduleNext(); // Retry gracefully if play fails
-      });
-
-    }, { once: false });
-
-    ghostVideo.load();
+    if (fantasma.getAttribute('src') === ruta && fantasma.readyState >= 1) {
+      arrancar();
+      return;
+    }
+    const listo = () => { fantasma.removeEventListener('error', fallo); arrancar(); };
+    const fallo = () => { fantasma.removeEventListener('loadedmetadata', listo); siguiente(); };
+    fantasma.addEventListener('loadedmetadata', listo, { once: true });
+    fantasma.addEventListener('error', fallo, { once: true });
+    fantasma.src = ruta;
   }
 
-  // First trigger after 3–6 seconds.
-  // Respetamos prefers-reduced-motion y el modo ahorro de datos:
-  // en esos casos no se descargan ni reproducen los vídeos glitch.
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const saveData = navigator.connection && navigator.connection.saveData;
-  if (!reduceMotion && !saveData) {
-    setTimeout(triggerSignal, Math.random() * 3000 + 3000);
+  // ===== ARRANQUE =====
+  function iniciar() {
+    crearGrano();
+    if (reduceMotion) return; // grano quieto (lo para el CSS), sin cortes ni vídeos
+    setInterval(latido, 100);
+    if (conVideos) {
+      crearVideo();
+      setTimeout(senal, Math.random() * 3000 + 3000); // primera aparición a los 3-6 s
+    }
   }
 
+  function trasCargar() {
+    if ('requestIdleCallback' in window) requestIdleCallback(iniciar, { timeout: 1500 });
+    else setTimeout(iniciar, 200);
+  }
+
+  if (document.readyState === 'complete') trasCargar();
+  else window.addEventListener('load', trasCargar, { once: true });
 })();
