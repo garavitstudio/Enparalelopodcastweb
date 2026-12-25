@@ -50,6 +50,8 @@ Lo que **no** se hace:
 - Bucles de `requestAnimationFrame` sin paso fijo, o que no duermen cuando no hay nada que mover.
 - En lelo: transiciones dentro del dibujo mientras bota, temporizadores fuera de `poner()`, o cambiar de
   estado sin pasar por `cambiar()`: es lo que lo dejaba parado.
+- Animaciones con `el.animate` cuyo primer fotograma no esté en 0 exacto o el último en 1 exacto: los
+  navegadores anteriores a 2020 las rechazan enteras, y basta un redondeo de 0,9999999999999998.
 - `<script>` en línea: la CSP lo bloquea. Y espacios en los nombres de imagen: rompen el `srcset`.
 
 ## Cambios por fichero (2026-12-16 y 17)
