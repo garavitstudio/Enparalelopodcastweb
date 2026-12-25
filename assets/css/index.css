@@ -68,6 +68,9 @@
   .hero-side-panel.reveal {
     animation: entrada-arriba 0.7s ease both, floatPanel 7s ease-in-out 1.6s infinite;
   }
+  /* En modo ligero entran y se quedan quietos */
+  .ligero .hero-main-panel.reveal,
+  .ligero .hero-side-panel.reveal { animation: entrada-arriba 0.7s ease both; }
 }
 
 /* SIDE PANEL */

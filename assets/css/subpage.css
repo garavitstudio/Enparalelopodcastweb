@@ -1011,8 +1011,8 @@
   .ep-indice { columns: 1; }
 }
 
-/* Son más de cincuenta tarjetas: las que no están cerca de la pantalla ni se calculan */
-.ep-card { content-visibility: auto; contain-intrinsic-size: auto 560px; }
+/* Son más de cincuenta tarjetas, pero sin content-visibility: medido el 2026-12-25, aísla cada
+   una en su propia capa y la gráfica trabaja casi la mitad más (570 % frente a 389 %). */
 
 /* ===== TRANSCRIPCIÓN DEL EPISODIO =====
    Es el mayor multiplicador del SEO de un podcast: convierte un episodio de
