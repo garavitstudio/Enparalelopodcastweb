@@ -25,7 +25,10 @@ for (const ruta of rutas) {
   const titulo = (html.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || '';
   const desc = (html.match(/<meta name="description" content="([^"]*)"/) || [])[1] || '';
   const texto = (html.match(/<main[\s\S]*<\/main>/) || [''])[0].replace(/<(script|svg)[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
-  const huella = crypto.createHash('sha256').update([titulo, desc, texto].join('\n')).digest('hex').slice(0, 12);
+  // Google cuenta como cambio el texto, los datos estructurados y los enlaces
+  const datos = (html.match(/ld\+json">[\s\S]*?<\/script>/g) || []).join('').replace(/\s+/g, ' ');
+  const enlaces = [...(html.match(/<main[\s\S]*<\/main>/) || [''])[0].matchAll(/ href="([^"]+)"/g)].map(m => m[1]).join(' ');
+  const huella = crypto.createHash('sha256').update([titulo, desc, texto, datos, enlaces].join('\n')).digest('hex').slice(0, 12);
   const antes = registro[ruta];
   nuevo[ruta] = { huella, fecha: antes && antes.huella === huella ? antes.fecha : hoy };
 }

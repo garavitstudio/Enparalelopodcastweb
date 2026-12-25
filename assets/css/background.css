@@ -23,7 +23,6 @@ body::before {
   pointer-events: none;
   background: url('../images/grano.png') 0 0 / 128px 128px;
   opacity: 0.10;
-  will-change: transform;
 }
 
 @media (max-width: 768px) {
@@ -31,7 +30,7 @@ body::before {
   body::before { opacity: 0.15; }
 }
 
-.crt body::before { animation: grano-baile 0.83333s step-end infinite; } /* 10 pasos */
+.crt body::before { animation: grano-baile 0.83333s step-end infinite; will-change: transform; } /* 10 pasos */
 
 @keyframes grano-baile {
   0%   { transform: translate3d(0, 0, 0); }
@@ -114,10 +113,9 @@ body::before {
   height: 12vh;
   background: rgba(255, 255, 255, 0.025);
   transform: translate3d(0, -12vh, 0);
-  will-change: transform;
 }
 
-.crt .scan-lines::after { animation: barrido 8s steps(96, end) infinite; }
+.crt .scan-lines::after { animation: barrido 8s steps(96, end) infinite; will-change: transform; }
 
 @keyframes barrido {
   from { transform: translate3d(0, -12vh, 0); }

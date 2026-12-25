@@ -78,16 +78,20 @@
 
 (function () {
   const elements = document.querySelectorAll('.reveal');
-  if (!elements.length) return;
+  if (!elements.length || !('IntersectionObserver' in window)) return; // se queda todo a la vista
 
   const observer = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
+      const el = entry.target;
       if (entry.isIntersecting) {
-        const delay = entry.target.dataset.delay || 0;
+        observer.unobserve(el);
+        if (!el.classList.contains('espera')) return; // ya se veía al llegar
         setTimeout(() => {
-          entry.target.classList.add('visible');
-        }, parseInt(delay, 10));
-        observer.unobserve(entry.target);
+          el.classList.add('visible');
+          el.classList.remove('espera');
+        }, parseInt(el.dataset.delay || 0, 10));
+      } else if (entry.boundingClientRect.top > window.innerHeight) {
+        el.classList.add('espera'); // aún no ha salido en pantalla: nadie lo ve esconderse
       }
     });
   }, {
@@ -145,6 +149,10 @@
 
         // Ya nos has dejado el correo: a lelo se le pasa el enfado
         if (typeof window.leloPerdona === 'function') window.leloPerdona();
+        else try { // aún no ha salido: que lo sepa cuando salga
+          localStorage.setItem('lelo:correo', '1');
+          localStorage.removeItem('lelo:enfadado');
+        } catch (err) { /* sin almacenamiento */ }
       } catch (err) {
         btn.textContent = 'No se pudo enviar. Inténtalo de nuevo';
       }

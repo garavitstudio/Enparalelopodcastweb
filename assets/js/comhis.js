@@ -83,6 +83,15 @@
     }
   });
 
+  // Al volver atrás desde "gracias" el navegador trae la página tal como quedó
+  const boton = document.getElementById('comhis-btn');
+  const textoBoton = boton.textContent;
+  window.addEventListener('pageshow', (e) => {
+    if (!e.persisted) return;
+    boton.textContent = textoBoton;
+    boton.disabled = false;
+  });
+
   // Live clear error on input
   ['telefono-numero', 'telefono-prefijo'].forEach(function (id) {
     document.getElementById(id).addEventListener('input', function () {

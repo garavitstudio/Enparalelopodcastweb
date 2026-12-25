@@ -17,7 +17,8 @@
 //    página son los más caros para la gráfica y no se compite con ellos.
 //  - Modo ligero (.ligero en vez de .crt): mismo aspecto pero quieto y sin cristales
 //    desenfocados. Se activa en equipos muy modestos o si, medido en marcha, la página
-//    no llega a 40 fotogramas por segundo.
+//    no llega a 40 fotogramas por segundo. Al activarse se suelta todo: ni vídeo, ni
+//    cortes, ni temporizadores.
 //  - Movimiento reducido: todo quieto, sin cortes ni vídeos.
 //  - Ahorro de datos o red lenta: sin vídeos.
 
@@ -29,7 +30,13 @@
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const conn = navigator.connection || {};
-  const redLenta = conn.saveData === true || /2g|3g/.test(conn.effectiveType || '');
+  // Safari y Firefox no dicen qué red hay: si la página ha tardado en llegar, no sobra
+  // para bajar un vídeo de adorno que pesa diez veces más que ella.
+  function redLenta() {
+    if (conn.effectiveType) return conn.saveData === true || /2g|3g/.test(conn.effectiveType);
+    const t = performance.timing;
+    return !!t && t.loadEventStart - t.navigationStart > 2500;
+  }
   const muyModesto = (navigator.deviceMemory > 0 && navigator.deviceMemory <= 2) ||
                      (navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 2);
 
@@ -46,20 +53,32 @@
     raiz.classList.remove('crt');
     raiz.classList.add('ligero');
     try { sessionStorage.setItem(CLAVE, '1'); } catch (e) { /* sin almacenamiento */ }
+    clearInterval(latidos);
+    franjas.forEach((f) => { f.style.visibility = ''; });
+    if (fantasma) {
+      fantasma.classList.remove('se-ve');
+      fantasma.pause();
+      fantasma.removeAttribute('src');
+      fantasma.load(); // suelta la memoria del vídeo
+    }
   }
 
-  // Mide con todo en marcha: 90 fotogramas seguidos. Se usa la mediana para que un
-  // tirón suelto (una imagen que entra, otra pestaña) no cuente.
+  // Mide con todo en marcha, un segundo y medio como mucho: contando solo fotogramas, un
+  // equipo que va a 5 por segundo tardaba veinte segundos en aligerarse. Se usa la mediana
+  // para que un tirón suelto (una imagen que entra, otra pestaña) no cuente.
   function comprobarFluidez() {
     const huecos = [];
+    let inicio = 0;
     let antes = 0;
     function mide(t) {
-      if (document.hidden) return; // con la pestaña oculta la medida no vale
+      if (ligero) return;
+      if (document.hidden) { cuandoVisible(comprobarFluidez); return; } // así la medida no vale
       if (antes) huecos.push(t - antes);
+      else inicio = t;
       antes = t;
-      if (huecos.length < 90) { requestAnimationFrame(mide); return; }
+      if (huecos.length < 90 && t - inicio < 1500) { requestAnimationFrame(mide); return; }
       huecos.sort((a, b) => a - b);
-      if (huecos[45] > 25) aligerar();
+      if (huecos[huecos.length >> 1] > 25) aligerar();
     }
     requestAnimationFrame(mide);
   }
@@ -68,6 +87,7 @@
   // De una a tres franjas horizontales (o un pulso tenue a pantalla completa) que se
   // ven un instante: un fotograma a 60 Hz, dos a 120 Hz.
   const franjas = [];
+  let latidos = 0;
 
   function crearFranjas() {
     for (let i = 0; i < 3; i++) {
@@ -114,6 +134,7 @@
   // ===== VÍDEOS FANTASMA =====
   const VIDEOS = ['/assets/videos/glitch/fantasma-1.mp4', '/assets/videos/glitch/fantasma-2.mp4'];
   let fantasma = null;
+  let medidoConVideo = false;
 
   function crearVideo() {
     fantasma = document.createElement('video');
@@ -149,12 +170,17 @@
     const ruta = VIDEOS[Math.random() * VIDEOS.length | 0];
 
     const arrancar = () => {
+      if (ligero) return;
       if (fantasma.duration > 4) {
         fantasma.currentTime = Math.random() * (fantasma.duration - 4);
       }
       fantasma.play().then(() => {
+        if (ligero) return;
         fantasma.classList.add('se-ve'); // corte seco, sin fundido
+        // El vídeo es lo más caro del fondo: la primera vez se vuelve a medir con él
+        if (!medidoConVideo) { medidoConVideo = true; setTimeout(comprobarFluidez, 500); }
         setTimeout(() => {
+          if (ligero) return;
           fantasma.classList.remove('se-ve');
           fantasma.pause();
           siguiente();
@@ -178,9 +204,9 @@
     if (reduceMotion || ligero) return;
     raiz.classList.add('crt'); // todos los adornos arrancan en este mismo instante
     crearFranjas();
-    setInterval(latido, 100);
+    latidos = setInterval(latido, 100);
     setTimeout(comprobarFluidez, 1500);
-    if (!redLenta) {
+    if (!redLenta()) {
       crearVideo();
       setTimeout(aparecer, Math.random() * 3000 + 3000); // primera aparición a los 3-6 s
     }

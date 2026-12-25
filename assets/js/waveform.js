@@ -189,7 +189,11 @@
     }
   }
 
-  if (btn) btn.addEventListener('click', togglePlay);
+  // Quien ya ha tocado el botón manda: no vuelve a sonar sola aunque pase otra vez por aquí
+  let arranque = 0;
+  function mandaLaPersona() { triggered = true; clearTimeout(arranque); }
+  if (btn) btn.addEventListener('click', () => { mandaLaPersona(); togglePlay(); });
+  document.addEventListener('ep:video', () => { mandaLaPersona(); if (isPlaying) togglePlay(); });
 
   // Solo se anima mientras la sección está en pantalla (2026-12-07). Antes la onda
   // corría desde la carga aunque no se viera, y al aparecer arrancaba una segunda
@@ -212,7 +216,7 @@
         const toques = navigator.userActivation;
         if (toques && !toques.hasBeenActive) return;
         triggered = true;
-        setTimeout(() => { if (enPantalla && !isPlaying) togglePlay(); }, 800);
+        arranque = setTimeout(() => { if (enPantalla && !isPlaying) togglePlay(); }, 800);
       }
     });
   }, { threshold: [0, 0.4] });

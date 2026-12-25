@@ -59,7 +59,7 @@ const corto = ep => ep.invitado || ep.tituloSeo;
 const imagenDe = ep => ep.id ? `https://img.youtube.com/vi/${ep.id}/maxresdefault.jpg` : DOM + '/assets/images/og-cover.jpg';
 const altDe = ep => ep.invitado ? 'Episodio de En Paralelo con ' + esc(ep.invitado) : 'Tertulia de En Paralelo: ' + esc(ep.tituloSeo);
 
-function cabecera({ titulo, desc, url, imagen, jsonld, js, tipo = 'article' }) {
+function cabecera({ titulo, desc, url, imagen, jsonld, js, tipo = 'article', noindex = false }) {
   return `<!DOCTYPE html>
 <html lang="es">
 <head>
@@ -70,8 +70,7 @@ function cabecera({ titulo, desc, url, imagen, jsonld, js, tipo = 'article' }) {
   <meta name="author" content="En Paralelo Podcast" />
   <meta name="theme-color" content="#080808" />
   <meta name="google-site-verification" content="Y-yf8BwAHSARxnP3PtK5AOyoX5-Uar_PU6i9t7VG3Pw" />
-  <link rel="canonical" href="${url}" />
-
+${noindex ? '' : `  <link rel="canonical" href="${url}" />\n`}
   <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="/assets/images/favicon-48.png" sizes="48x48" type="image/png" />
   <link rel="icon" href="/assets/images/favicon-192.png" sizes="192x192" type="image/png" />
@@ -90,12 +89,12 @@ function cabecera({ titulo, desc, url, imagen, jsonld, js, tipo = 'article' }) {
   <meta name="twitter:description" content="${esc(desc)}" />
   <meta name="twitter:image" content="${imagen}" />
 
-${carga({ css: 'pagina', js, panda: true })}
-
+${carga({ css: 'pagina', js, panda: true, noindex })}
+${jsonld ? `
   <script type="application/ld+json">
 ${jsonld}
   </script>
-</head>
+` : ''}</head>
 <body>
 ${menu(url.replace(DOM, ''))}
 `;
@@ -180,11 +179,12 @@ function datosEpisodio(ep, url) {
     inLanguage: 'es',
     image: imagenDe(ep),
     partOfSeries: { '@type': 'PodcastSeries', '@id': DOM + '/#podcast', name: 'EN PARALELO', url: DOM + '/' },
+    // Con el mismo @id que en la portada y en Nosotros: para un buscador son los de siempre
     author: [
-      { '@type': 'Person', name: 'Enara Jiménez' },
-      { '@type': 'Person', name: 'José Luis Garavito', alternateName: 'Selu' },
+      { '@type': 'Person', '@id': DOM + '/nosotros#enara', name: 'Enara Jiménez', url: DOM + '/nosotros' },
+      { '@type': 'Person', '@id': DOM + '/nosotros#selu', name: 'José Luis Garavito', alternateName: 'Selu', url: DOM + '/nosotros' },
     ],
-    publisher: { '@type': 'Organization', name: 'En Paralelo Podcast', url: DOM + '/' },
+    publisher: { '@type': 'Organization', '@id': DOM + '/#organizacion', name: 'En Paralelo Podcast', url: DOM + '/' },
     sameAs: PLATAFORMAS(ep).slice(0, ep.id ? 2 : 1).map(p => p[1]),
   };
   if (invitados.length) episodio.actor = invitados.length > 1 ? invitados : invitados[0];
@@ -406,6 +406,41 @@ function paginaIndice() {
 ${final()}`;
 }
 
+// ---------- 404 ----------
+// Vercel la sirve sola, con su código 404, para cualquier dirección que no exista.
+function pagina404() {
+  return cabecera({
+    titulo: 'Página no encontrada | En Paralelo',
+    desc: 'Esta página no existe o ha cambiado de sitio.',
+    url: DOM + '/404', imagen: DOM + '/assets/images/og-cover.jpg', tipo: 'website', noindex: true,
+  }) + `
+  <main id="app">
+    <section class="subpage-hero">
+      <div class="section-wrapper">
+        <div class="subpage-hero-inner reveal">
+          <span class="neon-label">Error 404</span>
+          <h1>Esta página<br />no existe.</h1>
+          <p class="subpage-subtitle">Puede que el enlace sea antiguo o esté mal escrito. Si venías buscando un episodio, están todos en la lista.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="subpage-content">
+      <div class="section-wrapper">
+        <div class="glass-panel content-panel">
+          <span class="neon-label">Los últimos episodios</span>
+          <div class="ep-nav" style="margin-top:20px;">
+            ${episodios.slice(0, 3).map(e => `<a href="/episodios/${e.slug}" class="ep-nav-item"><span>${fechaLarga(e.fecha)}</span><strong>${esc(corto(e))}</strong></a>`).join('\n            ')}
+            <a href="/episodios" class="ep-nav-item"><span>Ver</span><strong>Todos los episodios</strong></a>
+            <a href="/" class="ep-nav-item"><span>Volver</span><strong>A la portada</strong></a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+${final()}`;
+}
+
 // ---------- LLMS.TXT ----------
 // El texto se escribe en contenido/_llms.txt; la lista de episodios sale sola.
 function llms() {
@@ -421,6 +456,7 @@ if (!fs.existsSync(dir)) fs.mkdirSync(dir);
 
 episodios.forEach((ep, i) => fs.writeFileSync(path.join(dir, ep.slug + '.html'), paginaEpisodio(ep, i)));
 fs.writeFileSync(path.join(DIR, 'episodios.html'), paginaIndice());
+fs.writeFileSync(path.join(DIR, '404.html'), pagina404());
 fs.writeFileSync(path.join(DIR, 'llms.txt'), llms());
 
 const sobran = fs.readdirSync(dir).filter(f => f.endsWith('.html') && !episodios.some(e => e.slug + '.html' === f));

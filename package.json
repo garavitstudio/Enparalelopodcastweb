@@ -8,6 +8,7 @@
     "optimize-images": "node optimize-images.cjs",
     "optimize-videos": "node optimize-videos.cjs",
     "episodios": "node traer-episodios.cjs",
+    "avisar": "node avisar-buscadores.cjs",
     "miniaturas": "node build-imagenes.cjs --miniaturas && npm run publicar",
     "publicar": "node build-imagenes.cjs && node build-episodios.cjs && node build-paginas.cjs && node build-assets.cjs && node build-sitemap.cjs && node cache-bust-assets.cjs"
   },

@@ -104,8 +104,15 @@
 
   const abierta = () => modal.classList.contains('open');
 
+  // Con el vídeo abierto, lo de detrás no se puede tocar ni recorrer con el tabulador
+  function fondo(quieto) {
+    Array.from(document.body.children).forEach((n) => { if (n !== modal) n.inert = quieto; });
+  }
+
   function abrir(id, titulo, boton) {
+    if (abierta()) return;
     quienAbrio = boton;
+    document.dispatchEvent(new Event('ep:video')); // para el audio de la portada (waveform.js)
     const f = document.createElement('iframe');
     f.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
     f.title = titulo;
@@ -114,6 +121,7 @@
     marco.appendChild(f);
     modal.classList.add('open');
     document.body.style.overflow = 'hidden';
+    fondo(true);
     cerrarBtn.focus();
     // El botón "atrás" del móvil cierra el vídeo en vez de sacar de la web
     history.pushState({ video: id }, '');
@@ -121,10 +129,10 @@
 
   function quitar() {
     // Se quita el iframe entero: vaciarle el src dejaba pasos de más en el historial
-    const f = marco.querySelector('iframe');
-    if (f) f.remove();
+    marco.querySelectorAll('iframe').forEach((f) => f.remove());
     modal.classList.remove('open');
     document.body.style.overflow = '';
+    fondo(false);
     if (quienAbrio) quienAbrio.focus({ preventScroll: true });
   }
 

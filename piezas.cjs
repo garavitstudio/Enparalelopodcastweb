@@ -55,10 +55,10 @@ function marca(href, ruta, clase) {
 // el dedo encima). Solo el HTML: todo lo demás ya está en la caché del navegador.
 const ADELANTAR = '{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/api/*"}},{"not":{"href_matches":"/assets/*"}}]},"eagerness":"moderate"}]}';
 
-function carga({ css, js = [], panda = false, suelta = false }) {
+function carga({ css, js = [], panda = false, suelta = false, noindex = false }) {
   const L = [];
   // Sin esto Google enseña la imagen de la página en pequeño (y en Discover, no la enseña)
-  if (!suelta) L.push('<meta name="robots" content="max-image-preview:large" />');
+  if (!suelta) L.push(`<meta name="robots" content="${noindex ? 'noindex' : 'max-image-preview:large'}" />`);
   // Las dos fuentes que se ven nada más entrar. La tercera es de textos pequeños.
   for (const f of ['outfit', 'inter']) L.push(`<link rel="preload" href="/assets/fonts/${f}.woff2" as="font" type="font/woff2" crossorigin />`);
   L.push('<link rel="stylesheet" href="/assets/dist/comun.css" />');

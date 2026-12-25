@@ -60,7 +60,7 @@
   const yaLoHaceElNavegador = window.HTMLScriptElement && HTMLScriptElement.supports &&
     HTMLScriptElement.supports('speculationrules');
   const conn = navigator.connection || {};
-  if (!yaLoHaceElNavegador && !conn.saveData) {
+  if (!yaLoHaceElNavegador && !conn.saveData && !/2g|3g/.test(conn.effectiveType || '')) {
     const pedidas = new Set([location.pathname]);
     const adelantar = (e) => {
       const a = e.target.closest && e.target.closest('a[href^="/"]');
@@ -68,7 +68,10 @@
       pedidas.add(a.pathname);
       fetch(a.pathname, { credentials: 'same-origin' }).catch(() => pedidas.delete(a.pathname));
     };
-    document.addEventListener('touchstart', adelantar, { passive: true });
+    // Con el dedo, solo si se queda quieto: si se mueve, es que está bajando por la página
+    let espera = 0;
+    document.addEventListener('touchstart', (e) => { espera = setTimeout(() => adelantar(e), 70); }, { passive: true });
+    document.addEventListener('touchmove', () => clearTimeout(espera), { passive: true });
     document.addEventListener('mouseover', adelantar, { passive: true });
   }
 })();

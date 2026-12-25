@@ -369,14 +369,18 @@
   backdrop-filter: blur(4px);
 }
 
-.episode-card:hover .episode-play-btn,
+/* Por separado: un navegador que no conozca :focus-visible tiraría también el :hover */
+.episode-card:hover .episode-play-btn { opacity: 1; }
 .episode-thumb:focus-visible .episode-play-btn { opacity: 1; }
 
 /* Con el dedo no hay "pasar por encima": el botón se ve siempre, pequeño y en una
    esquina, para que se sepa que la miniatura se toca sin taparla. */
 @media (hover: none) {
   .episode-play-btn {
-    inset: auto auto 12px 12px;
+    top: auto;
+    right: auto;
+    bottom: 12px;
+    left: 12px;
     width: 44px;
     height: 44px;
     padding-left: 3px;
@@ -506,6 +510,8 @@
 
 .yt-modal-inner {
   position: relative;
+  width: 90vw;
+  max-width: 960px;
   width: min(90vw, 960px, 130vh); /* 130vh: con el móvil tumbado cabe entero */
   aspect-ratio: 16/9;
 }
@@ -516,6 +522,12 @@
   border: 0;
   border-radius: var(--radius-lg);
   box-shadow: 0 32px 80px rgba(0,0,0,0.8);
+}
+
+/* Sin aspect-ratio (iOS 13 y 14, Chrome anterior al 88) se abría con 150 px de alto */
+@supports not (aspect-ratio: 1) {
+  .yt-modal-inner { height: 0; padding-top: 56.25%; }
+  .yt-modal-inner iframe { position: absolute; top: 0; left: 0; }
 }
 
 /* Estaba en top: -40px dentro de una caja que recortaba lo que se salía: no se veía */
@@ -837,7 +849,7 @@
   margin-top: 2px;
 }
 
-.profile-card h4 {
+.profile-card h3 {
   font-size: 0.95rem;
   margin-bottom: 4px;
 }
