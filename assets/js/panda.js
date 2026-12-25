@@ -795,15 +795,8 @@ function lelo() {
     // Debajo queda escrito el final: si algo cancela la animación, no da un salto atrás
     escribir(tr.x, tr.y);
 
-    // Hacia dónde mira: el giro empieza en el impulso o al tocar la pared. Si el de antes
-    // estaba esperando a una pared que ya no toca, se olvida
-    var tg = aire && giroAnim ? Number(giroAnim.currentTime) || 0 : Infinity;
-    if (tg < giroRetraso) {
-      retirar(giroAnim);
-      giroAnim = null;
-      if (tg >= giroIda) facingLeft = !facingLeft;
-      el.classList.toggle('face-left', facingLeft);
-    }
+    // Hacia dónde mira: el giro empieza en el impulso o al tocar la pared
+    olvidarGiro();
     var ida = aire ? 0 : Math.max(0, C - 90);
     var vuelta = d1 !== d0 && tr.giros.length ? C + tr.giros[tr.giros.length - 1] - 60 : 0;
     if (!vuelta) girar(d0 < 0, ida);
@@ -838,6 +831,13 @@ function lelo() {
     if (plan.caido) { x = plan.tr.x; y = plan.tr.y; vx = plan.tr.ux; vy = 0; }
   }
 
+  // Donde se le ve ahora mismo, midiéndolo: para cuando lo que lo mueve no es un salto
+  function leerDibujado() {
+    var r = el.getBoundingClientRect();
+    x = r.left;
+    y = r.bottom - H;
+  }
+
   // Cogiendo impulso: el salto está calculado, pero los pies siguen abajo
   function enContacto() {
     return !!plan && !plan.caido && (Number(plan.y.currentTime) || 0) + plan.tarde < plan.C;
@@ -863,14 +863,24 @@ function lelo() {
     }
     descansando = false;
     if (ms) {
-      poses.concat(giroAnim ? [giroAnim] : []).forEach(retirar);
+      poses.forEach(retirar);
       poses = [];
-      giroAnim = null;
+      olvidarGiro(); // el que ya va a medias, que termine
     }
     if (antes) ARTICULADAS.forEach(function (n, i) {
       if (antes[i] !== REPOSO) poses.push(n.animate([{ transform: antes[i], easing: 'cubic-bezier(0.3, 1.5, 0.5, 1)' }, { transform: REPOSO }], { duration: ms }));
     });
     pintar();
+  }
+
+  // Si el último giro estaba esperando a una pared que ya no va a tocar, se queda como mira ahora
+  function olvidarGiro() {
+    var t = giroAnim ? Number(giroAnim.currentTime) || 0 : Infinity;
+    if (t >= giroRetraso) return;
+    retirar(giroAnim);
+    giroAnim = null;
+    if (t >= giroIda) facingLeft = !facingLeft;
+    el.classList.toggle('face-left', facingLeft);
   }
 
   // El giro no es un volteo seco: la cabeza se estrecha un poco, cambia de lado y se abre
@@ -941,15 +951,18 @@ function lelo() {
   }
 
   // Ha cambiado algo en pleno salto: sigue desde el punto y la velocidad que lleva
-  function replantear() {
+  function replantear(paneles) {
     if (dormido || mode !== 'bounce' || !plan || plan.caido) return;
     leer();
-    if (enContacto()) vy = plan.tr.tramos[0].vy; // aún no ha despegado: que no pierda el salto
+    // Aún no ha despegado: que no pierda el salto ni el impulso que ya había cogido. Empezando
+    // de cero, estirar la ventana sin parar lo dejaba agachado hasta que se soltaba
+    var agachado = enContacto() ? (Number(plan.y.currentTime) || 0) + plan.tarde : 0;
+    if (agachado) vy = plan.tr.tramos[0].vy;
     var cuela = tunnelArmed || (plan.colandose && y > suelo - 1);
     acotarSuave(cuela);
-    if (y >= suelo - 2 && !cuela) { botar('reposo'); return; }
+    if (y >= suelo - 2 && !cuela) { botar('reposo', agachado); return; }
     var colandose = plan.colandose;
-    lanzar(trayecto(x, y, vx, vy, cuela, panelesSolidos()), { desde: 'aire' });
+    lanzar(trayecto(x, y, vx, vy, cuela, paneles || panelesSolidos()), { desde: 'aire' });
     plan.colandose = colandose || cuela;
     tunnelArmed = false;
   }
@@ -958,8 +971,12 @@ function lelo() {
   function caer() {
     var p = plan;
     if (!p || p.caido) return;
-    var t0 = typeof p.y.startTime === 'number' ? p.y.startTime : p.t0;
-    var tarde = clamp(ahora() - (t0 + p.Z - p.tarde), 0, 1000);
+    // Cuánto tarde llega el aviso. Con el reloj de la propia animación si lo hay: tras volver con
+    // «atrás», el de la página puede ir por otro lado
+    var ini = p.y.startTime, reloj = p.y.timeline;
+    var t = typeof ini !== 'number' ? ahora() - p.t0
+      : (reloj && typeof reloj.currentTime === 'number' ? reloj.currentTime : ahora()) - ini;
+    var tarde = clamp(t + p.tarde - p.Z, 0, 1000);
     p.caido = true;
     leer();
     if (p.alCaer) { p.alCaer(); return; }
@@ -1163,7 +1180,7 @@ function lelo() {
     var arriba = H + y - ph;
     globoDx = clamp(x + pw * 0.55, 8, Math.max(8, W - bubbleW - 8)) - x;
     var debajo = arriba - bubbleH - 18 < 8;
-    globoDy = debajo ? 18 + bubbleH : -ph - 18;
+    globoDy = debajo ? Math.min(18 + bubbleH, -8 - y) : -ph - 18; // sin salirse por abajo
     bubble.classList.toggle('below', debajo);
     globo.style.transform = 'translate3d(' + (x + globoDx + origen.x).toFixed(1) + 'px, 0, 0)';
     globoY.style.transform = 'translate3d(0, ' + (y + globoDy + origen.y).toFixed(1) + 'px, 0)';
@@ -1206,13 +1223,19 @@ function lelo() {
     return { x: sx, y: r.bottom - H };
   }
 
-  function punish() {
+  function punish(soloTocado) {
     var x0 = x, y0 = y;
     tunnelArmed = false;
     cambiar('punished');
     boxShow(true);
     boxHot(false); // el resalte es solo mientras lo arrastras por encima
     colocar();
+    scheduleGrumble(true);
+    if (soloTocado) {
+      // Ya estaba dentro: se queda un rato lo que acaba de decir, con su enlace al formulario
+      poner('bocadillo', hideBubble, 9000);
+      return;
+    }
     if (!sentado) {
       // Cae dentro
       poses.push(carril.animate([{ transform: 'translate3d(' + x0 + 'px, 0, 0)' }, { transform: 'translate3d(' + x + 'px, 0, 0)' }], { duration: 190, easing: 'ease-out' }));
@@ -1224,7 +1247,6 @@ function lelo() {
     poner('arrebato', function () { el.classList.remove('tantrum'); }, 900);
 
     showBubble('¡Oye! ¿En serio?', 2600);
-    scheduleGrumble(true);
   }
 
   function scheduleGrumble(first) {
@@ -1329,7 +1351,7 @@ function lelo() {
       if (mode === 'sulk') {
         cambiar('bounce');
         vx = (x > W / 2 ? -1 : 1) * 0.15;
-        respirar();
+        if (!dormido) respirar(); // con el teclado abierto no se le ve: lo dirá al volver
         return;
       }
       panelsMutedUntil = ahora() + 2500;
@@ -1433,10 +1455,16 @@ function lelo() {
     // El botón «atrás» del móvil cierra el formulario en vez de sacar de la web
     history.pushState({ lelo: true }, '');
     setTimeout(function () {
-      var primero = panel.querySelector('input[name="name"]');
-      if (primero) primero.focus();
+      // Ya lo ha cerrado, o ya está escribiendo en otro campo
+      if (!panelAbierto || panel.contains(document.activeElement)) return;
+      panel.querySelector('input[name="name"]').focus();
     }, 260);
   }
+
+  // Donde no existe inert (navegadores de antes de 2022), el tabulador se saldría del formulario
+  document.addEventListener('focusin', function (e) {
+    if (panelAbierto && !panel.contains(e.target)) panel.querySelector('.lelo-panel-close').focus();
+  });
 
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && panelAbierto) cerrarPanel();
@@ -1448,8 +1476,12 @@ function lelo() {
     fondoQuieto(false);
     panelAbierto = false;
     apartar();
-    if (abiertoConTeclado) el.focus({ preventScroll: true });
+    // El foco vuelve a quien lo abrió. Con el dedo o el ratón, sin el marco amarillo del teclado
+    el.classList.toggle('sin-marco', !abiertoConTeclado);
+    el.focus({ preventScroll: true });
   }
+
+  el.addEventListener('blur', function () { el.classList.remove('sin-marco'); });
 
   function cerrarPanel() {
     if (!panelAbierto) return;
@@ -1496,8 +1528,12 @@ function lelo() {
   // ---------- INTERACCIÓN: atraparlo y arrastrarlo ----------
   var drag = null; // { id, offX, offY, startX, startY, lastX, lastY, lastT, vx, vy, moved }
 
+  var asoma = null; // el pasito con el que entra si lo coges medio fuera
+
   function catchPanda(desdeCaja) {
-    leer(); // el punto exacto del salto en el que lo has cogido
+    // El punto exacto en el que lo has cogido: sale de la fórmula del salto o, si estaba
+    // cayendo en la caja, de donde se le ve
+    if (plan) leer(); else leerDibujado();
     // Si lo atrapan mientras se cuela por abajo, se cancela el efecto
     // (si no, al soltarlo seguiría cayendo fuera de la pantalla).
     if (tunnelArmed || (plan && plan.colandose)) scheduleTunnel();
@@ -1505,7 +1541,14 @@ function lelo() {
     porDecir = '';
     cambiar('caught');
     y = Math.min(y, suelo);
+    // Si lo coges asomando por un lado, entra entero: medio escondido no hay quien lo lea
+    var x0 = x;
+    x = clamp(x, 0, Math.max(0, W - pw));
     pintar();
+    if (x !== x0 && !sentado) {
+      asoma = carril.animate([{ transform: 'translate3d(' + x0 + 'px, 0, 0)' }, { transform: 'translate3d(' + x + 'px, 0, 0)' }], { duration: 180, easing: 'ease-out' });
+      poses.push(asoma);
+    }
     if (yaNosDioCorreo()) {
       showBubble(MSG_AMIGO[Math.floor(Math.random() * MSG_AMIGO.length)], 4000);
       return;
@@ -1545,8 +1588,13 @@ function lelo() {
 
   function soltarLuego(ms) { poner('reanudar', function () { releasePanda(); }, ms); }
 
+  var ultimoToque = -1e4;
+
   el.addEventListener('pointerdown', function (e) {
+    if (drag && !e.isPrimary) return; // un segundo dedo no le quita el sitio al primero
+    if (e.button > 0) return;         // el botón derecho abre su menú: no lo coge
     e.preventDefault();
+    ultimoToque = ahora();
     try { el.setPointerCapture(e.pointerId); } catch (err) {}
     var desde = mode;
     var desdeCaja = desde === 'punished';
@@ -1572,9 +1620,10 @@ function lelo() {
   el.addEventListener('pointermove', function (e) {
     if (!drag || e.pointerId !== drag.id) return;
     x = clamp(e.clientX - drag.offX, 0, W - pw);
-    y = clamp(e.clientY - drag.offY, ph - H, 0);
+    y = clamp(e.clientY - drag.offY, ph - H, suelo); // sin meterse detrás de la barra
     if (!drag.moved && Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > 8) {
       drag.moved = true;
+      if (asoma) { retirar(asoma); asoma = null; } // desde aquí manda el dedo
     }
     if (!drag.pinta) {
       drag.pinta = requestAnimationFrame(function () {
@@ -1596,6 +1645,7 @@ function lelo() {
 
   function onPointerRelease(e) {
     if (!drag || e.pointerId !== drag.id) return;
+    ultimoToque = ahora();
     var wasDrag = drag.moved;
     var tvx = drag.vx;
     var tvy = drag.vy;
@@ -1608,7 +1658,7 @@ function lelo() {
 
     if (onBox) {
       // Soltado sobre la caja: a pensar en lo que ha hecho
-      punish();
+      punish(!wasDrag);
       return;
     }
 
@@ -1620,22 +1670,42 @@ function lelo() {
     // Toque simple: se queda un momento para que leas el bocadillo
     else soltarLuego(3500);
   }
+  // El sistema ha cortado el gesto a medias (una llamada, la pestaña que se esconde…). Nadie lo ha
+  // soltado: ni cuenta como castigo, ni como lanzamiento, ni se enfada
+  function cortarGesto(e) {
+    if (!drag || (e && e.pointerId !== drag.id)) return;
+    var desde = drag.desde;
+    drag = null;
+    if (desde === 'punished') { punish(); return; } // estaba en la caja: vuelve a ella
+    pintar();
+    boxShow(false);
+    soltarLuego(2500);
+  }
   el.addEventListener('pointerup', onPointerRelease);
-  el.addEventListener('pointercancel', onPointerRelease);
-  el.addEventListener('lostpointercapture', onPointerRelease);
+  el.addEventListener('pointercancel', cortarGesto);
+  el.addEventListener('lostpointercapture', cortarGesto);
+
+  function activar() {
+    if (mode === 'punished') {
+      guardarEnfado();
+      boxShow(false);
+      catchPanda(true);
+      soltarLuego(5000);
+    }
+    else if (mode === 'caught') releasePanda();
+    else { catchPanda(); soltarLuego(5000); }
+  }
 
   el.addEventListener('keydown', function (e) {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
-      if (mode === 'punished') {
-        guardarEnfado();
-        boxShow(false);
-        catchPanda(true);
-        soltarLuego(5000);
-      }
-      else if (mode === 'caught') releasePanda();
-      else { catchPanda(); soltarLuego(5000); }
+      activar();
     }
+  });
+  // Los lectores de pantalla y los iPhone que se quedaron en iOS 12 solo mandan el clic. Los
+  // demás ya lo han tocado con el puntero: ese clic es el mismo toque y no cuenta otra vez
+  el.addEventListener('click', function () {
+    if (ahora() - ultimoToque > 700) activar();
   });
 
   // Responder a lelo abre el formulario aquí mismo. El href apunta de todas
@@ -1689,13 +1759,28 @@ function lelo() {
   var wfSection = document.getElementById('waveform-section');
   var wfPanel = wfSection ? (wfSection.querySelector('.waveform-glass') || wfSection) : null;
 
+  // Se vigila el borde donde va a poner los pies, no la sección: va cuando cabe de pie encima y se
+  // baja en cuanto el borde se acerca al techo o se esconde tras la barra. Mirando la sección
+  // entera, seguía posado (y fuera de la pantalla) mientras quedara a la vista un trozo de ella.
+  var ojo = null;
+  var borde = null;
   if (wfPanel && !sentado && 'IntersectionObserver' in window) {
-    new IntersectionObserver(function (entries) {
+    borde = document.createElement('i');
+    borde.setAttribute('aria-hidden', 'true');
+    borde.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:1px;pointer-events:none';
+    wfPanel.appendChild(borde);
+  }
+
+  function vigilarAudio() {
+    if (!borde) return;
+    if (ojo) ojo.disconnect();
+    ojo = new IntersectionObserver(function (entries) {
       audioALaVista = entries[entries.length - 1].isIntersecting;
       if (dormido) return;
       if (audioALaVista && !perchDone && mode === 'bounce') startFlyToPerch();
       else if (!audioALaVista && mode === 'perched') hopOff();
-    }, { threshold: 0.35 }).observe(wfSection);
+    }, { rootMargin: -Math.round(ph) + 'px 0px ' + Math.round(suelo - 40) + 'px 0px' });
+    ojo.observe(borde);
   }
 
   // Se mide la maqueta y no lo que se ve: la sección entra deslizándose al aparecer y, si se
@@ -1742,12 +1827,10 @@ function lelo() {
   }
 
   function soltarseDelDocumento() {
-    var r = el.getBoundingClientRect();
+    leerDibujado();
     carril.classList.remove('posado');
     globo.classList.remove('posado');
     origen = { x: 0, y: 0 };
-    x = r.left;
-    y = r.bottom - H;
   }
 
   function hopOff() {
@@ -1789,7 +1872,7 @@ function lelo() {
     var d = escondido || document.hidden;
     if (d === dormido) return;
     if (d) {
-      if (drag) { drag = null; boxShow(false); soltarLuego(2500); } // a la vuelta se suelta solo
+      cortarGesto(); // si lo tenías cogido, a la vuelta se suelta solo
       pararRelojes();
       dormido = true;
       detener(1);
@@ -1823,6 +1906,7 @@ function lelo() {
     // La barra del navegador del móvil, en pleno scroll: todo cuelga de abajo y nada cambia
     if (enMovil && W === w0 && pw === p0 && Math.abs(suelo - s0) < 2) return;
     if (W === w0 && H === h0 && Math.abs(suelo - s0) < 2) return;
+    if (W !== w0) vigilarAudio(); // otro tamaño de lelo, otra barra
     colocar();
     poner('giro', function () { // tras girar el móvil, la barra tarda en colocarse
       var s = suelo;
@@ -1842,11 +1926,12 @@ function lelo() {
       if (enContacto()) { poner('scroll', mirar, 140); return; } // que despegue primero
       leer();
       if (y >= suelo - 2 || plan.colandose) return;
-      var nuevo = trayecto(x, y, vx, vy, false, panelesSolidos());
+      var paneles = panelesSolidos();
+      var nuevo = trayecto(x, y, vx, vy, false, paneles);
       var quedan = plan.Z - clamp((Number(plan.y.currentTime) || 0) + plan.tarde, 0, plan.Z);
       // Cae en el mismo sitio y a la vez: se queda como está
       if (Math.abs(nuevo.fin - quedan) < 24 && Math.abs(nuevo.x - plan.tr.x) < 6 && Math.abs(nuevo.y - plan.tr.y) < 6) return;
-      replantear();
+      replantear(paneles);
     }, 140);
   }, { passive: true });
 
@@ -1858,6 +1943,8 @@ function lelo() {
 
   function vigilar() {
     poner('vigilante', vigilar, 1000);
+    // Si el cruce del suelo se quedó a medias (la pestaña se escondió), habrá otro
+    if (!relojes.tunel && !tunnelArmed && !(plan && plan.colandose)) scheduleTunnel();
     if (drag) return;
     if (mode === 'caught' && !relojes.reanudar) { soltarLuego(2500); return; }
     if (mode !== 'bounce' && mode !== 'flyTo') return;
@@ -1902,6 +1989,7 @@ function lelo() {
   else if (sentado) park();
   else colocar();
   if (!sentado) {
+    vigilarAudio();
     scheduleTunnel(true);
     scheduleTaunt(true);
     vigilar();

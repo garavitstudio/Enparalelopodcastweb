@@ -60,6 +60,8 @@
   border-radius: 12px;
 }
 
+#lelo-panda.sin-marco:focus-visible { outline: none; }
+
 /* Reflejo en el suelo: encoge y se apaga al subir. Es lo que le da peso. Claro a propósito:
    una sombra oscura no se ve sobre una web negra. */
 .lelo-sombra {
@@ -350,7 +352,7 @@
 .lelo-panel {
   position: fixed;
   inset: 0;
-  z-index: 20010; /* por encima del panda y de su caja */
+  z-index: 22000; /* por encima del panda y de la barra de pestañas (21000), bajo el vídeo (99999) */
   display: flex;
   align-items: center;
   justify-content: center;
@@ -374,7 +376,7 @@
   gap: 10px;
   width: 100%;
   max-width: 760px;
-  max-height: calc(100vh - 48px);
+  max-height: 100%; /* del hueco que deja el margen: 100vh no descuenta la barra del navegador del móvil */
   overflow-y: auto;
   padding: 40px 44px;
   border-radius: 26px;
@@ -463,7 +465,7 @@
 .lelo-panel-nota {
   margin-top: 12px;
   font-size: 0.76rem;
-  color: rgba(240, 240, 240, 0.45);
+  color: var(--text-dim);
   text-align: center;
 }
 
@@ -475,7 +477,6 @@
     grid-template-columns: 1fr;
     gap: 0;
     padding: 26px 22px 30px;
-    max-height: calc(100vh - 28px);
   }
 
   .lelo-panel-mascota {
