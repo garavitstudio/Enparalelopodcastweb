@@ -19,6 +19,8 @@
 //    desenfocados. Se activa en equipos muy modestos o si, medido en marcha, la página
 //    no llega a 40 fotogramas por segundo. Al activarse se suelta todo: ni vídeo, ni
 //    cortes, ni temporizadores.
+//  - El glitch es la firma de la web: solo lo pierde quien de verdad no puede con él. Un
+//    ordenador ocupado con otra cosa lo apaga un rato y lo vuelve a encender solo.
 //  - Movimiento reducido: todo quieto, sin cortes ni vídeos.
 //  - Ahorro de datos o red lenta: sin vídeos.
 
@@ -45,18 +47,31 @@
                      (navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 2);
 
   // ===== MODO LIGERO =====
-  // Se recuerda mientras dure la visita para que la página siguiente ya nazca ligera.
+  // Cuántas veces se le vuelve a dar una oportunidad al fondo después de apagarlo. A un equipo
+  // sobrado, siempre: si va a tirones es que está ocupado con otra cosa (montando un vídeo, por
+  // ejemplo) y se le pasará. A un ordenador justo, y a un móvil que no dice su memoria (los iPhone),
+  // una. A los demás móviles, ninguna. Se recuerda mientras dure la visita, para que la página
+  // siguiente ya nazca ligera.
+  const dedo = window.matchMedia('(pointer: coarse)').matches;
+  const memoria = navigator.deviceMemory || 0;
+  const sobrado = memoria ? memoria >= 8 : !dedo;
+  const oportunidades = sobrado ? Infinity : dedo && memoria ? 0 : 1;
+
   const raiz = document.documentElement;
-  const CLAVE = 'ep:ligero';
+  const CLAVE = 'ep:ligero2';
   let ligero = muyModesto;
-  try { ligero = ligero || sessionStorage.getItem(CLAVE) === '1'; } catch (e) { /* sin almacenamiento */ }
+  try { ligero = ligero || (!sobrado && sessionStorage.getItem(CLAVE) === '1'); } catch (e) { /* sin almacenamiento */ }
   if (ligero) raiz.classList.add('ligero');
+
+  let apagones = 0;
+  let turno = 0; // cambia al apagar y al encender: lo que quedara a medias de antes ya no cuenta
 
   function aligerar() {
     ligero = true;
+    turno++;
+    apagones++;
     raiz.classList.remove('crt');
     raiz.classList.add('ligero');
-    try { sessionStorage.setItem(CLAVE, '1'); } catch (e) { /* sin almacenamiento */ }
     clearInterval(latidos);
     franjas.forEach((f) => { f.style.visibility = ''; });
     if (fantasma) {
@@ -65,6 +80,21 @@
       fantasma.removeAttribute('src');
       fantasma.load(); // suelta la memoria del vídeo
     }
+    if (apagones <= oportunidades) {
+      setTimeout(otraOportunidad, Math.min(apagones * apagones * 6000, 60000)); // 6 s, 24 s, 54 s y cada minuto
+      return;
+    }
+    try { sessionStorage.setItem(CLAVE, '1'); } catch (e) { /* sin almacenamiento */ }
+  }
+
+  // Si ahora, sin adornos, la página va suelta, el fondo vuelve. Si sigue a tirones, se espera más
+  function otraOportunidad() {
+    enCalma(() => medir((bien) => {
+      if (!bien) { setTimeout(otraOportunidad, 6000); return; }
+      raiz.classList.remove('ligero');
+      ligero = false;
+      encender();
+    }));
   }
 
   // Con la pestaña oculta no hay fotogramas, y al volver el hueco dura lo que se haya estado fuera:
@@ -72,30 +102,38 @@
   let ocultaciones = 0;
   document.addEventListener('visibilitychange', () => { if (document.hidden) ocultaciones++; });
 
-  // Mide con todo en marcha, un segundo y medio como mucho: contando solo fotogramas, un
+  // ¿Va suelta la página? Mide un segundo y medio como mucho: contando solo fotogramas, un
   // equipo que va a 5 por segundo tardaba veinte segundos en aligerarse. Manda la mediana, y
   // también la media sin los tres peores huecos: así un tirón suelto (una imagen que entra) no
   // cuenta, pero sí uno de cada pocos fotogramas, que la mediana no ve.
-  function comprobarFluidez() {
-    if (document.hidden) { cuandoVisible(comprobarFluidez); return; }
+  // Una ventana tapada por otra, o con la pantalla apagada, puede no darse por oculta y recibir un
+  // fotograma por segundo. Eso no dice nada del equipo: se mide otra vez más tarde. En un móvil no
+  // hay ventanas encima, así que a la segunda sí se da por malo.
+  function medir(fn, vacias) {
+    if (document.hidden) { cuandoVisible(() => medir(fn, vacias)); return; }
     const vista = ocultaciones;
     const huecos = [];
     let inicio = 0;
     let antes = 0;
-    function mide(t) {
-      if (ligero) return;
-      if (ocultaciones !== vista) { comprobarFluidez(); return; }
+    requestAnimationFrame(function mide(t) {
+      if (ocultaciones !== vista) { medir(fn, vacias); return; }
       if (antes) huecos.push(t - antes);
       else inicio = t;
       antes = t;
       if (huecos.length < 90 && t - inicio < 1500) { requestAnimationFrame(mide); return; }
+      if (huecos.length < 5 && !(dedo && vacias)) { setTimeout(() => medir(fn, true), 2500); return; }
       huecos.sort((a, b) => a - b);
       const tope = aTreinta ? 42 : 25;
       const normales = huecos.slice(0, -3);
       const media = normales.reduce((suma, h) => suma + h, 0) / (normales.length || 1);
-      if (huecos[huecos.length >> 1] > tope || media > tope * 1.3) aligerar();
-    }
-    requestAnimationFrame(mide);
+      fn(huecos[huecos.length >> 1] <= tope && media <= tope * 1.3);
+    });
+  }
+
+  // Con todo en marcha. Si va a tirones, fuera adornos
+  function comprobarFluidez() {
+    const mio = turno;
+    medir((bien) => { if (mio === turno && !bien) aligerar(); });
   }
 
   // ===== CORTES DE SEÑAL =====
@@ -164,8 +202,17 @@
     senal.insertBefore(fantasma, senal.firstChild); // por debajo de los cortes
   }
 
+  // En un equipo sobrado salen aunque se esté bajando; en los demás esperan a que la página pare
+  function dentroDe(ms) {
+    const mio = turno;
+    setTimeout(() => {
+      const sale = () => { if (mio === turno) aparecer(); };
+      if (sobrado && medidoConVideo) sale(); else enCalma(sale);
+    }, ms);
+  }
+
   function siguiente() {
-    setTimeout(() => enCalma(aparecer), Math.random() * 9000 + 1000); // 1-10 s entre apariciones
+    dentroDe(Math.random() * 9000 + 1000); // 1-10 s entre apariciones
   }
 
   function cuandoVisible(fn) {
@@ -179,28 +226,29 @@
 
   function aparecer() {
     if (ligero) return;
+    const mio = turno;
     // Pestaña oculta: no descargamos ni reproducimos nada hasta que vuelva.
-    if (document.hidden) { cuandoVisible(aparecer); return; }
+    if (document.hidden) { cuandoVisible(() => { if (mio === turno) aparecer(); }); return; }
 
     const ruta = VIDEOS[Math.random() * VIDEOS.length | 0];
 
     const arrancar = () => {
-      if (ligero) return;
+      if (mio !== turno) return;
       if (fantasma.duration > 4) {
         fantasma.currentTime = Math.random() * (fantasma.duration - 4);
       }
       fantasma.play().then(() => {
-        if (ligero) return;
+        if (mio !== turno) return;
         fantasma.classList.add('se-ve'); // corte seco, sin fundido
         // El vídeo es lo más caro del fondo: la primera vez se vuelve a medir con él
         if (!medidoConVideo) { medidoConVideo = true; setTimeout(comprobarFluidez, 500); }
         setTimeout(() => {
-          if (ligero) return;
+          if (mio !== turno) return;
           fantasma.classList.remove('se-ve');
           fantasma.pause();
           siguiente();
         }, Math.random() * 2000 + 4500); // 4,5-6,5 s visible
-      }).catch(siguiente);
+      }).catch(() => { if (mio === turno) siguiente(); });
     };
 
     if (fantasma.getAttribute('src') === ruta && fantasma.readyState >= 1) {
@@ -208,7 +256,7 @@
       return;
     }
     const listo = () => { fantasma.removeEventListener('error', fallo); arrancar(); };
-    const fallo = () => { fantasma.removeEventListener('loadedmetadata', listo); siguiente(); };
+    const fallo = () => { fantasma.removeEventListener('loadedmetadata', listo); if (mio === turno) siguiente(); };
     fantasma.addEventListener('loadedmetadata', listo, { once: true });
     fantasma.addEventListener('error', fallo, { once: true });
     fantasma.src = ruta;
@@ -236,14 +284,19 @@
 
   // ===== ARRANQUE =====
   function iniciar() {
-    raiz.classList.add('crt'); // todos los adornos arrancan en este mismo instante
     crearFranjas();
+    if (!redLenta()) crearVideo();
+    encender();
+  }
+
+  function encender() {
+    turno++;
+    medidoConVideo = false;
+    raiz.classList.add('crt'); // todos los adornos arrancan en este mismo instante
+    clearInterval(latidos);
     latidos = setInterval(latido, 100);
     setTimeout(comprobarFluidez, 1500);
-    if (!redLenta()) {
-      crearVideo();
-      setTimeout(() => enCalma(aparecer), Math.random() * 3000 + 3000); // primera aparición a los 3-6 s
-    }
+    if (fantasma) dentroDe(Math.random() * 1500 + 1500); // la primera, enseguida: es la firma de la web
   }
 
   function trasCargar() {
