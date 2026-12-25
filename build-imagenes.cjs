@@ -14,11 +14,15 @@
 // 2. FOTOS PROPIAS. Cada una en los anchos a los que se ve, recortada a la proporción
 //    de su marco (lo que el marco tapa no se descarga), en AVIF y WebP.
 //
+//    Si se cambia una foto original por otra con el mismo nombre, se rehacen: su huella está
+//    apuntada en contenido/fotos.json. El JPG de respaldo (el del <img>) se cambia a mano.
+//
 // Los nombres no llevan espacios a propósito: un espacio dentro de srcset rompe la
 // etiqueta y el navegador se va al JPG sin avisar.
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
+const { createHash } = require('crypto');
 
 const DIR = __dirname;
 const IMAGENES = path.join(DIR, 'assets', 'images');
@@ -38,6 +42,9 @@ const FOTOS = [
 ];
 
 const existe = f => fs.existsSync(path.join(DIR, f));
+
+const HUELLAS = path.join(DIR, 'contenido', 'fotos.json');
+const huella = f => createHash('sha256').update(fs.readFileSync(path.join(DIR, f))).digest('hex').slice(0, 16);
 
 async function versiones(sharp, entrada, salida, anchos, marco, calidad) {
   let hechas = 0;
@@ -71,7 +78,21 @@ async function run() {
   const pendientes = episodiosUsados().filter(id => rehacer ||
     !fs.existsSync(path.join(MINIATURAS, `${id}-640.jpg`)) ||
     ANCHOS_MINIATURA.some(a => !fs.existsSync(path.join(MINIATURAS, `${id}-${a}.avif`)) || !fs.existsSync(path.join(MINIATURAS, `${id}-${a}.webp`))));
-  const fotos = FOTOS.filter(f => f.anchos.some(a => !existe(`assets/images/${f.base}-${a}.avif`) || !existe(`assets/images/${f.base}-${a}.webp`)));
+  // Solo se compara con la huella del mismo fichero: en otro ordenador puede no estar _originals/
+  // y salir de la copia del repo, y eso no es haber cambiado la foto
+  const huellas = fs.existsSync(HUELLAS) ? JSON.parse(fs.readFileSync(HUELLAS, 'utf8')) : {};
+  const antes = JSON.stringify(huellas);
+  const cambiadas = new Set();
+  for (const f of FOTOS) {
+    const origen = f.de.find(existe);
+    if (!origen) continue;
+    const ahora = huella(origen), apuntada = huellas[f.base];
+    if (apuntada && apuntada.de === origen && apuntada.huella !== ahora) cambiadas.add(f.base);
+    if (!apuntada || apuntada.de === origen) huellas[f.base] = { de: origen, huella: ahora };
+  }
+  const apuntar = () => { if (JSON.stringify(huellas) !== antes) fs.writeFileSync(HUELLAS, JSON.stringify(huellas, null, 2) + '\n'); };
+  const fotos = FOTOS.filter(f => cambiadas.has(f.base) || f.anchos.some(a => !existe(`assets/images/${f.base}-${a}.avif`) || !existe(`assets/images/${f.base}-${a}.webp`)));
+  if (!fotos.length) apuntar();
   if (!pendientes.length && !fotos.length) return console.log('imagenes: todo al día');
 
   const sharp = require('sharp');
@@ -97,9 +118,11 @@ async function run() {
   for (const f of fotos) {
     const origen = f.de.find(existe);
     if (!origen) throw new Error(`Falta la foto original de ${f.base}: ${f.de.join(' o ')}`);
+    if (cambiadas.has(f.base)) for (const a of f.anchos) for (const e of ['avif', 'webp']) fs.rmSync(path.join(IMAGENES, `${f.base}-${a}.${e}`), { force: true });
     const n = await versiones(sharp, path.join(DIR, origen), path.join(IMAGENES, f.base), f.anchos, f.marco, { avif: 55, webp: 78 });
-    console.log(`imagenes: ${f.base} (${n} archivos, desde ${origen})`);
+    console.log(`imagenes: ${f.base} (${n} archivos, desde ${origen})${cambiadas.has(f.base) ? '. La foto ha cambiado: cambia también su JPG de respaldo' : ''}`);
   }
+  apuntar(); // después de rehacerlas: si algo falla a medias, la próxima vez lo vuelve a intentar
 }
 
 run().catch(e => { console.error('\n' + e.message); process.exit(1); });

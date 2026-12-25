@@ -11,7 +11,7 @@ En Paralelo es un podcast en español sobre propósito, espiritualidad, autocono
 ## Tecnologías
 
 - HTML5, CSS3, JavaScript vanilla (sin frameworks)
-- Estética glassmorphism / CRT con Canvas API (fondo animado + visualizador de audio)
+- Estética glassmorphism / CRT: el fondo es CSS y un vídeo ya oscurecido; Canvas, solo para la onda del audio
 - Fuentes autoalojadas (Outfit, Inter, Space Grotesk — sin peticiones a Google Fonts)
 - Formularios vía [Formspree](https://formspree.io)
 - Despliegue en [Vercel](https://vercel.com) con `cleanUrls` (las URLs públicas no llevan `.html`)
@@ -22,6 +22,10 @@ En Paralelo es un podcast en español sobre propósito, espiritualidad, autocono
 en-paralelo/
 ├── index.html              ← Página principal
 ├── nosotros.html           ← Nosotros
+├── episodios.html          ← Índice de episodios (se genera)
+├── episodios/              ← Una ficha por episodio (se generan)
+├── contenido/              ← De donde salen: episodios.json, pie, llms.txt
+├── piezas.cjs              ← Cabecera, carga y barra, iguales en todas las páginas
 ├── invitados.html          ← Ser un invitado
 ├── comunidad.html          ← Comunidad
 ├── patrocinadores.html     ← Patrocinadores
@@ -37,8 +41,9 @@ en-paralelo/
 └── assets/
     ├── css/                ← Estilos (fonts.css = fuentes autoalojadas)
     ├── js/                 ← Scripts
+    ├── dist/               ← CSS y JS empaquetados, lo que pide la web: no se toca a mano
     ├── fonts/              ← Fuentes variables .woff2
-    ├── images/             ← Imágenes optimizadas (WebP + fallback)
+    ├── images/             ← Imágenes en AVIF, WebP y JPG a varios anchos
     ├── audio/              ← Clip de audio
     └── videos/glitch/      ← Vídeos del fondo (los originales van en _raw/, fuera de git)
 ```
@@ -55,9 +60,12 @@ npx serve .
 
 ```bash
 npm install                  # una sola vez
+npm run publicar             # compila y repasa todo: ANTES DE CADA COMMIT
+npm run episodios            # trae del RSS los episodios nuevos, como borrador
+npm run miniaturas           # vuelve a bajar las miniaturas de YouTube
+npm run avisar               # avisa a los buscadores (IndexNow), solo después de desplegar
 npm run optimize-images      # comprime imágenes (usa sharp)
 npm run optimize-videos      # comprime los vídeos de _raw/ (usa ffmpeg)
-node cache-bust-assets.cjs   # regenera el ?v= de CSS/JS tras cambiarlos
 ```
 
 ## Despliegue
@@ -73,7 +81,6 @@ npx vercel --prod   # deploy manual alternativo
 - Metaetiquetas canónicas, Open Graph y Twitter Card en todas las páginas.
 - Datos estructurados JSON-LD (`PodcastSeries`, `PodcastEpisode`, `AboutPage`, `BreadcrumbList`).
 - `sitemap.xml`, `robots.txt` (abierto a rastreadores de IA) y `llms.txt`.
-- Al conectar el dominio definitivo, buscar y reemplazar `enparalelopodcast.com` por el nuevo dominio en todos los archivos.
 
 ## Escucha el podcast
 

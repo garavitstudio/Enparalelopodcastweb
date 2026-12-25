@@ -40,11 +40,11 @@
   <meta name="robots" content="max-image-preview:large" />
   <link rel="preload" href="/assets/fonts/outfit.woff2?v=5decd354" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/assets/fonts/inter.woff2?v=119ebcb6" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="/assets/dist/comun.css?v=6cffc05e" />
+  <link rel="stylesheet" href="/assets/dist/comun.css?v=69314d80" />
   <link rel="stylesheet" href="/assets/dist/portada.css?v=9d67cc24" />
-  <script defer src="/assets/dist/base.js?v=0a872f4f"></script>
+  <script defer src="/assets/dist/base.js?v=f8b58eea"></script>
   <script defer src="/assets/dist/portada.js?v=e9dd62e2"></script>
-  <script defer src="/assets/dist/panda.js?v=db16c5f7" fetchpriority="low"></script>
+  <script defer src="/assets/dist/panda.js?v=050875fd" fetchpriority="low"></script>
   <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/api/*"}},{"not":{"href_matches":"/assets/*"}}]},"eagerness":"moderate"}]}</script>
   <!--[/carga]-->
 
@@ -415,11 +415,11 @@
                 <input type="text" name="_gotcha" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
                 <div class="form-group">
                   <label for="name-c">Tu nombre</label>
-                  <input type="text" id="name-c" name="name" class="form-input" placeholder="¿Cómo te llamamos?" required />
+                  <input type="text" id="name-c" name="name" class="form-input" placeholder="¿Cómo te llamamos?" required maxlength="200" autocomplete="name" />
                 </div>
                 <div class="form-group">
                   <label for="email-c">Tu email</label>
-                  <input type="email" id="email-c" name="email" class="form-input" placeholder="tu@email.com" required />
+                  <input type="email" id="email-c" name="email" class="form-input" placeholder="tu@email.com" required maxlength="254" autocomplete="email" />
                 </div>
                 <label class="form-consent">
                   <input type="checkbox" name="consentimiento" value="sí" required />
@@ -801,11 +801,11 @@
                 <input type="text" name="_gotcha" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
                 <div class="form-group">
                   <label for="name-j">Nombre</label>
-                  <input type="text" id="name-j" name="name" class="form-input" placeholder="Tu nombre" required />
+                  <input type="text" id="name-j" name="name" class="form-input" placeholder="Tu nombre" required maxlength="200" autocomplete="name" />
                 </div>
                 <div class="form-group">
                   <label for="email-j">Email</label>
-                  <input type="email" id="email-j" name="email" class="form-input" placeholder="tu@email.com" required />
+                  <input type="email" id="email-j" name="email" class="form-input" placeholder="tu@email.com" required maxlength="254" autocomplete="email" />
                 </div>
                 <div class="form-group">
                   <label for="perfil-j">¿Quién eres?</label>
@@ -818,7 +818,7 @@
                 </div>
                 <div class="form-group">
                   <label for="mensaje-j">Mensaje (opcional)</label>
-                  <textarea id="mensaje-j" name="mensaje" class="form-input" rows="3" placeholder="¿Qué te trae por aquí?"></textarea>
+                  <textarea id="mensaje-j" name="mensaje" class="form-input" rows="3" placeholder="¿Qué te trae por aquí?" maxlength="10000"></textarea>
                 </div>
                 <label class="form-consent">
                   <input type="checkbox" name="consentimiento" value="sí" required />

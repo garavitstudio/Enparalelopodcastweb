@@ -1,0 +1,30 @@
+{
+  "enara-retrato": {
+    "de": "assets/images/enara-retrato.jpg",
+    "huella": "bdc0c7e3bac91d09"
+  },
+  "jose-retrato": {
+    "de": "assets/images/jose-retrato.jpg",
+    "huella": "8a3f0035f9525403"
+  },
+  "enara-jose-1": {
+    "de": "_originals/Enara y jose 1.JPG",
+    "huella": "a2800faa8ec9f114"
+  },
+  "enara-jose-2": {
+    "de": "_originals/Enara y jose 2.JPG",
+    "huella": "d205db83103a22d2"
+  },
+  "enara-jose-3": {
+    "de": "_originals/Enara y jose 3.png",
+    "huella": "5555ffc623891ea0"
+  },
+  "se-un-invitado": {
+    "de": "_originals/Sé un invitado .jpg",
+    "huella": "9074f33445861576"
+  },
+  "porque-nacio": {
+    "de": "assets/images/porque-nacio.jpg",
+    "huella": "9195eeb628a18bab"
+  }
+}

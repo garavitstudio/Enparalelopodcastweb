@@ -454,6 +454,17 @@ textarea.form-input {
   text-underline-offset: 2px;
 }
 
+/* El recado de un formulario, debajo de su botón (epAviso, en formularios.js) */
+.form-aviso {
+  margin-top: 12px;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--text-primary);
+}
+.form-aviso:empty { display: none; }
+.form-aviso--mal { color: #ff9d8f; }
+
 /* Honeypot antispam: oculto para humanos, visible para bots */
 .hp-field {
   position: absolute !important;

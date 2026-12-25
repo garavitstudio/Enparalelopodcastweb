@@ -1360,7 +1360,7 @@ function lelo() {
   }
 
   // Puente para el resto de la web: al enviar un formulario con correo se
-  // le perdona. Vive en window porque quien lo llama es utils.js.
+  // le perdona. Vive en window porque quien lo llama es formularios.js.
   window.leloPerdona = function () {
     apuntarCorreo();
     borrarEnfado();
@@ -1394,11 +1394,11 @@ function lelo() {
             '<input type="hidden" name="origen" value="lelo" />' +
             '<label class="lelo-panel-field">' +
               '<span>¿Cómo te llamamos?</span>' +
-              '<input type="text" name="name" class="form-input" placeholder="Tu nombre" required autocomplete="name" />' +
+              '<input type="text" name="name" class="form-input" placeholder="Tu nombre" required maxlength="200" autocomplete="name" />' +
             '</label>' +
             '<label class="lelo-panel-field">' +
               '<span>Tu correo</span>' +
-              '<input type="email" name="email" class="form-input" placeholder="tu@email.com" required autocomplete="email" />' +
+              '<input type="email" name="email" class="form-input" placeholder="tu@email.com" required maxlength="254" autocomplete="email" />' +
             '</label>' +
             // Obligatorio a propósito: si viniera con un valor por defecto,
             // todo el mundo quedaría registrado como lo que pusiéramos aquí.
@@ -1501,13 +1501,9 @@ function lelo() {
 
     btn.textContent = 'Enviando…';
     btn.disabled = true;
+    window.epAviso(form, '');
 
-    fetch('https://formspree.io/f/xpqkqnrg', {
-      method: 'POST',
-      body: new FormData(form),
-      headers: { 'Accept': 'application/json' }
-    }).then(function (res) {
-      if (!res.ok) throw new Error('HTTP ' + res.status);
+    window.epEnviar(form).then(function () { // las dos están en formularios.js
       btn.textContent = '✓ ¡Hecho! Ya somos amigos';
       form.reset();
       setTimeout(function () {
@@ -1516,12 +1512,10 @@ function lelo() {
         btn.disabled = false;
         window.leloPerdona();
       }, 1400);
-    }).catch(function () {
-      btn.textContent = 'No se pudo enviar. Inténtalo de nuevo';
-      setTimeout(function () {
-        btn.textContent = original;
-        btn.disabled = false;
-      }, 3500);
+    }, function (err) {
+      window.epAviso(form, err.message, true);
+      btn.textContent = original;
+      btn.disabled = false;
     });
   }
 

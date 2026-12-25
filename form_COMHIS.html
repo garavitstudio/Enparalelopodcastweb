@@ -18,9 +18,9 @@
   <!--[carga] la escribe build-paginas.cjs desde piezas.cjs: no editar aquí -->
   <link rel="preload" href="/assets/fonts/outfit.woff2?v=5decd354" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/assets/fonts/inter.woff2?v=119ebcb6" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="/assets/dist/comun.css?v=6cffc05e" />
+  <link rel="stylesheet" href="/assets/dist/comun.css?v=69314d80" />
   <script defer src="/assets/dist/fondo.js?v=498d1f41"></script>
-  <script defer src="/assets/dist/comhis.js?v=febf0645"></script>
+  <script defer src="/assets/dist/comhis.js?v=40018f1f"></script>
   <!--[/carga]-->
 
   <style>
@@ -109,7 +109,7 @@
       font-weight: 600;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: rgba(255, 255, 255, 0.45);
+      color: var(--text-muted);
       margin-bottom: 4px;
       display: block;
     }
@@ -128,7 +128,21 @@
     }
 
     .comhis-form input::placeholder {
-      color: rgba(255, 255, 255, 0.2);
+      color: var(--text-dim);
+    }
+
+    /* La casilla usa el mismo aspecto que en el resto de la web (global.css) */
+    .comhis-form label.form-consent {
+      display: flex;
+      font-family: var(--letra-texto);
+      font-weight: 400;
+      letter-spacing: 0;
+      text-transform: none;
+      margin: 0;
+    }
+    .comhis-form .form-consent input {
+      width: 16px;
+      padding: 0;
     }
 
     .comhis-form input:focus {
@@ -218,7 +232,7 @@
     .data-note {
       margin-top: 16px;
       font-size: 12px;
-      color: rgba(255, 255, 255, 0.3);
+      color: var(--text-dim);
       font-family: 'Inter', sans-serif;
       line-height: 1.5;
       text-align: center;
@@ -230,7 +244,7 @@
       text-align: center;
       font-family: 'Inter', sans-serif;
       font-size: 13px;
-      color: rgba(255, 255, 255, 0.25);
+      color: var(--text-dim);
     }
 
     @media (max-width: 500px) {
@@ -284,17 +298,6 @@
       <div class="comhis-divider"></div>
 
       <!-- Form -->
-      <!-- 
-        DÓNDE VAN LOS DATOS:
-        Los datos se envían a Formspree (formspree.io), un servicio gratuito que los reenvía
-        directamente a tu email. Cada vez que alguien rellene el formulario recibirás un email.
-        Todos los envíos también quedan recogidos en tu dashboard de Formspree.
-        
-        PARA ACTIVARLO:
-        1. Ve a https://formspree.io y crea una cuenta gratuita
-        2. Crea un nuevo formulario apuntando a tu email
-        3. Sustituye YOUR_FORM_ID en el action de abajo por el ID que te dan (ej: xkgwabcd)
-      -->
       <form id="comhis-form" class="comhis-form" action="https://formspree.io/f/xpqkqnrg" method="POST">
 
         <input type="hidden" name="origen" value="Formulario COMHIS" />
@@ -308,6 +311,7 @@
             name="nombre"
             placeholder="Tu nombre"
             required
+            maxlength="200"
             autocomplete="given-name"
           />
         </div>
@@ -329,6 +333,7 @@
               id="telefono-numero"
               name="telefono-numero"
               placeholder="600 000 000"
+              maxlength="20"
               autocomplete="tel-national"
             />
           </div>
@@ -344,10 +349,16 @@
             name="email"
             placeholder="tuemail@ejemplo.com"
             required
+            maxlength="254"
             autocomplete="email"
           />
           <span class="field-error" id="error-email"><svg class="ui-icon ui-icon--inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.4 21.2 19.4H2.8z"/><path d="M12 9.6v4.2"/><path d="M12 16.8h.01"/></svg>Introduce un correo electrónico válido</span>
         </div>
+
+        <label class="form-consent">
+          <input type="checkbox" name="consentimiento" value="sí" required />
+          <span>He leído y acepto la <a href="/privacidad" target="_blank" rel="noopener">política de privacidad</a>.</span>
+        </label>
 
         <button type="submit" id="comhis-btn" class="comhis-submit">Estoy dentro →</button>
 

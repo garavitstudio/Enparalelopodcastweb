@@ -20,13 +20,13 @@ const GRUPOS = {
   'portada.css': ['index', 'panda', 'app'],
   'pagina.css': ['subpage', 'panda', 'app'],
 
-  'base.js': ['background', 'utils', 'app'],
+  'base.js': ['background', 'utils', 'formularios', 'app'],
   'portada.js': ['carousel', 'waveform'],
   'invitados.js': ['guests'],
   'episodio.js': ['episodio'],
   'panda.js': ['panda'],
   'fondo.js': ['background'],
-  'comhis.js': ['comhis'],
+  'comhis.js': ['formularios', 'comhis'],
 };
 
 fs.mkdirSync(DIST, { recursive: true });

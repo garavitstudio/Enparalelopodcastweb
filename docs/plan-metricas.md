@@ -4,7 +4,10 @@ Replicar en enparalelopodcast.com lo que ya funciona en Divéniz: medición prop
 mapa de calor y panel privado. Sin Google Analytics, sin terceros, sin vender nada
 a nadie.
 
-**Estado:** propuesta, pendiente del OK de Selu. Fecha: 2026-09-14.
+**Estado (2026-12-25):** fase 1 en producción desde el 2026-09-14; de la 2 en adelante, sin empezar. El
+panel (fases 5 a 7) ya no se hace en esta web: va en el admin del podcast, que entra con Google.
+Plan escrito el 2026-09-14: donde hable de «17 páginas» o de «sin build», hoy son 67 y se compila con
+`npm run publicar`; lo común a todas se pone una vez en `piezas.cjs`.
 
 ---
 
@@ -272,9 +275,9 @@ Pequeñas y numeradas, para retomar sesión a sesión. El estado se mantiene en 
 | # | Qué | Quién | Estado |
 |---|---|---|---|
 | 0.1 | Mover el repo fuera de `.gemini\antigravity\scratch\` (carpeta temporal de Antigravity) | Claude | ✅ En `Documents\Trasteando con claude\En paralelo web`. Copiado, verificado con `git fsck` (commit `bcd3dfa`, remoto intacto, `_originals` completo) y el original borrado. VSCode bloqueaba el `mv` directo, por eso se copió primero |
-| 0.2 | Acceso al CLI de Vercel | — | ✅ Token de Selu en `Documents\Trasteando con claude\Vercel\Tokens.txt`. Cuenta `garavitstudio-7391` |
+| 0.2 | Acceso al CLI de Vercel | — | ✅ Token de Selu, fuera del repo |
 | 0.3 | Almacenamiento | — | ✅ No hace falta crear nada: ver D1 |
-| 0.4 | Contraseña del panel | Selu | Pendiente |
+| 0.4 | Contraseña del panel | — | Ya no hace falta: el panel va en el admin |
 
 ### Fase 1 · Cimientos — ✅ hecha y verificada en producción (2026-09-14)
 
@@ -378,6 +381,5 @@ Casi nada, tras la Fase 0. Solo queda:
 Lo demás está resuelto: el repo ya está movido, el token da acceso al CLI y el
 almacenamiento no hay que crearlo.
 
-> **Sobre el token:** vive en `Documents\Trasteando con claude\Vercel\Tokens.txt` y
-> da acceso completo a los 7 proyectos de la cuenta. No se escribe en ningún
-> fichero del repo ni se pasa por la línea de comandos: se lee de ahí en cada uso.
+> **Sobre el token:** vive fuera del repo, en el ordenador de Selu. No se escribe en ningún
+> fichero ni se pasa por la línea de comandos: se lee de su sitio en cada uso.

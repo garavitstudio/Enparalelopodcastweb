@@ -5,8 +5,10 @@
 (function () {
   const form = document.getElementById('comhis-form');
   if (!form) return;
+  const boton = document.getElementById('comhis-btn');
+  const textoBoton = boton.textContent;
 
-  form.addEventListener('submit', async function (e) {
+  form.addEventListener('submit', function (e) {
     e.preventDefault();
 
     const nombreEl = document.getElementById('nombre');
@@ -58,34 +60,21 @@
 
     if (!valid) return; // Stop here if anything is wrong
 
-    // --- All good, send ---
-    btn.textContent = 'Enviando...';
+    // --- Todo bien: se manda (epEnviar y epAviso están en formularios.js) ---
+    btn.textContent = 'Enviando…';
     btn.disabled = true;
+    window.epAviso(form, '');
 
-    const data = new FormData(form);
-
-    try {
-      const res = await fetch('https://formspree.io/f/xpqkqnrg', {
-        method: 'POST',
-        body: data,
-        headers: { 'Accept': 'application/json' }
-      });
-
-      if (res.ok) {
-        window.location.href = '/gracias_COMHIS';
-      } else {
-        btn.textContent = 'Error del servidor, inténtalo de nuevo';
-        btn.disabled = false;
-      }
-    } catch (err) {
-      btn.textContent = 'Error de red, inténtalo de nuevo';
+    window.epEnviar(form).then(() => {
+      window.location.href = '/gracias_COMHIS';
+    }, (err) => {
+      window.epAviso(form, err.message, true);
+      btn.textContent = textoBoton;
       btn.disabled = false;
-    }
+    });
   });
 
   // Al volver atrás desde "gracias" el navegador trae la página tal como quedó
-  const boton = document.getElementById('comhis-btn');
-  const textoBoton = boton.textContent;
   window.addEventListener('pageshow', (e) => {
     if (!e.persisted) return;
     boton.textContent = textoBoton;
