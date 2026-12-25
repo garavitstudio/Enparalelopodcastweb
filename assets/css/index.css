@@ -29,6 +29,7 @@
   background-clip: text;
   margin: 12px 0 8px;
 }
+@media (max-width: 430px) { .hero-title { font-size: 10.7vw; } }
 
 .hero-subtitle {
   font-size: 1.2rem;
