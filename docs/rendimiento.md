@@ -124,6 +124,8 @@ Fluidez con CPU ÷6 y gráfica por software, una pasada y con el ordenador compa
 |---|---|---|
 | Producción | 8 fps | 9 fps · parón p95 467 ms |
 | Rama, antes del lelo nuevo | 48 fps | 52 fps · 33 ms |
+| Producción, ordenador libre, 2 pasadas | 9 y 12 fps | 9 y 10 fps · 533 ms |
+| Rama terminada, ordenador libre, 4 pasadas | 41-59 fps | 43-59 fps · 33-133 ms |
 
 Lelo solo, dentro de cada salto en móvil (traza), antes → ahora: cálculos de estilo 13,3 → 0,4, pintados
 1,5 → 0, llamadas a JavaScript 23 → 0,9. En la página entera la diferencia se pierde en el ruido.
@@ -145,6 +147,6 @@ sitemap, canonical, `lang`, un `h1`, `noindex` solo en COMHIS, JSON-LD y Open Gr
 
 1. **Publicar** (decisión de Selu) y después `npm run avisar`, que manda las direcciones a Bing por IndexNow.
 2. Probar en un móvil viejo y en un iPhone: lelo, el teclado, «atrás» y las fuentes.
-3. Repetir `fluidez.mjs` con el ordenador libre, y Lighthouse con y sin el `preload` de Inter.
+3. Medir con Lighthouse el `preload` de Inter, con y sin él.
 4. `gap` en flex no existe en iOS 14 ni en Chrome 83: ahí algunos bloques salen pegados, pero se leen.
 5. Transcripciones: el RSS trae las automáticas de 34 episodios. Es lo que más sumaría en buscadores.
