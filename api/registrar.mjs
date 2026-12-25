@@ -39,6 +39,12 @@ import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypt
 import { waitUntil } from '@vercel/functions';
 import { sql } from './_db.mjs';
 
+/**
+ * Apagado hasta que la web mida (fase 2 de docs/plan-metricas.md). Hoy no lo llama ninguna página, y
+ * abierto solo sirve para que alguien llene la base, que se comparte con la app de horarios de Zuaina.
+ */
+const ENCENDIDO = false;
+
 /** Lo que aceptamos. Cualquier otra cosa se descarta sin más. */
 const TIPOS = new Set([
 	'vista',
@@ -213,6 +219,10 @@ function resolverVisitante(cookies) {
 
 export default async function handler(peticion, respuesta) {
 	respuesta.setHeader('X-Robots-Tag', 'noindex');
+	if (!ENCENDIDO) {
+		respuesta.status(204).end();
+		return;
+	}
 
 	// Solo desde la propia web. Se aceptan las peticiones sin Origin porque
 	// las hay legítimas (sendBeacon al cerrar la página, en algunos
