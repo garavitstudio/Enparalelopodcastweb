@@ -1,33 +1,55 @@
 /* ============================================
    LELO — la mascota de En Paralelo 🐼
-   Panda interactivo que rebota por la pantalla.
-   El sprite SVG lo inyecta assets/js/panda.js.
+   Panda interactivo que bota por la pantalla.
+   Las piezas y los saltos los pone assets/js/panda.js.
    ============================================ */
 
-#lelo-panda {
+/* Regla de la casa: en un salto solo cambian transform y opacity, y cada pieza es una capa
+   pequeña. Aquí no hay sombras con desenfoque ni transiciones dentro del dibujo que corran
+   mientras bota: eso obligaba a repintarlo entero en cada fotograma. */
+
+/* El carril lleva lo horizontal y #lelo-panda lo vertical. Cuelga del borde de abajo, igual
+   que la barra de pestañas: cuando el móvil esconde la suya no hay que recolocar nada. */
+.lelo-carril,
+.lelo-globo {
   position: fixed;
-  top: 0;
   left: 0;
+  bottom: 0;
+  width: 0;
+  height: 0;
+  z-index: 20000; /* sobre el contenido (10) y el header (9999), bajo el modal (99999) */
+  will-change: transform;
+}
+.lelo-globo { z-index: 20005; pointer-events: none; } /* por encima del frente de la caja */
+
+/* Posado en el audio se queda pegado al documento y se mueve con la página, sin JavaScript */
+.lelo-carril.posado,
+.lelo-globo.posado {
+  position: absolute;
+  top: 0;
+  bottom: auto;
+}
+
+#lelo-panda,
+.lelo-globo-y {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  will-change: transform;
+}
+
+#lelo-panda {
   width: 92px;
   height: 118px;
-  z-index: 20000; /* sobre el contenido (10) y el header (9999), bajo el modal (99999) */
   cursor: grab;
   user-select: none;
   -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
   touch-action: none;
-  will-change: transform;
-  filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.45));
 }
-
-/* En móvil, sin sombra: sobre un fondo negro no se ve y la GPU tendría que
-   desenfocarla otra vez en cada fotograma del salto. */
-@media (hover: none), (pointer: coarse), (max-width: 768px), (max-height: 480px) {
-  #lelo-panda { filter: none; }
-}
-.ligero #lelo-panda { filter: none; }
 
 /* Entra cuando la página ya ha cargado (ver el principio de panda.js) */
-#lelo-panda svg { animation: leloEntra 0.4s ease both; }
+.lelo-carril { animation: leloEntra 0.4s ease both; }
 @keyframes leloEntra { from { opacity: 0; } }
 
 #lelo-panda:active { cursor: grabbing; }
@@ -38,56 +60,71 @@
   border-radius: 12px;
 }
 
-#lelo-panda svg {
+/* Reflejo en el suelo: encoge y se apaga al subir. Es lo que le da peso. Claro a propósito:
+   una sombra oscura no se ve sobre una web negra. */
+.lelo-sombra {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 58px;
+  height: 11px;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255, 240, 170, 0.34), rgba(255, 240, 170, 0.13) 55%, rgba(255, 240, 170, 0));
+  will-change: transform, opacity;
+}
+
+/* ===== LAS PIEZAS =====
+   El dibujo mide 248 × 300 unidades; cada pieza ocupa justo su trozo, en porcentaje. */
+#lelo-panda .p-dibujo {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 92px;
+  height: 111.29px;
+  margin-top: -55.645px;
+  transform-origin: 50% 96.3%; /* los pies */
+  pointer-events: none;
+  will-change: transform;
+}
+#lelo-panda .p-torso {
+  position: absolute;
+  left: 0;
+  top: 0;
   width: 100%;
   height: 100%;
-  display: block;
-  overflow: visible;
+  transform-origin: 50% 84%; /* las caderas */
+  will-change: transform;
 }
+#lelo-panda .p-capa { position: absolute; will-change: transform; }
+#lelo-panda .p-capa svg { display: block; width: 100%; height: 100%; overflow: visible; }
 
-/* Espejo horizontal según la dirección del movimiento */
-#lelo-panda.face-left svg { transform: scaleX(-1); }
+#lelo-panda .p-pata-i { left: 34.274%; top: 78%; width: 16.129%; height: 19.333%; transform-origin: 50% 18%; }
+#lelo-panda .p-pata-d { left: 49.597%; top: 78%; width: 16.129%; height: 19.333%; transform-origin: 50% 18%; }
+#lelo-panda .p-cuerpo { left: 26.613%; top: 46%; width: 46.774%; height: 42.667%; }
+#lelo-panda .p-brazo-i { left: 19.355%; top: 49.333%; width: 17.742%; height: 25.333%; transform-origin: 72% 20%; }
+#lelo-panda .p-brazo-d { left: 62.903%; top: 49.333%; width: 17.742%; height: 25.333%; transform-origin: 28% 20%; }
+#lelo-panda .p-orejas { left: 10.484%; top: 3.333%; width: 79.032%; height: 20%; transform-origin: 50% 110%; }
+#lelo-panda .p-cabeza { left: 11.29%; top: 0; width: 77.419%; height: 54%; transform-origin: 50% 92%; }
+#lelo-panda .p-cuerpo svg { overflow: hidden; } /* si no, la caja del texto agranda la capa */
+#lelo-panda .p-giro { width: 100%; height: 100%; }
 
-/* El "lelo" de la camiseta se contra-espeja para que siempre se lea bien */
-#lelo-panda .p-tee {
-  transform-box: fill-box;
-  transform-origin: 50% 50%;
-}
-#lelo-panda.face-left .p-tee { transform: scaleX(-1); }
+/* Para dónde mira. Solo cambia la cabeza: el cuerpo es simétrico y así el "lelo" de la
+   camiseta no se lee nunca en espejo. */
+#lelo-panda.face-left .p-giro { transform: scaleX(-1); }
 
-/* Aplastamiento/estiramiento del cuerpo entero (origen: los pies) */
-#lelo-panda .p-sprite {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  transition: transform 0.16s ease-out;
-}
-#lelo-panda.squash .p-sprite { transform: scale(1.12, 0.84); }
-#lelo-panda.stretch .p-sprite { transform: scale(0.92, 1.08); }
-
-/* Extremidades animables */
-#lelo-panda .p-arm-l,
-#lelo-panda .p-arm-r,
-#lelo-panda .p-leg-l,
-#lelo-panda .p-leg-r {
-  transform-box: fill-box;
-  transition: transform 0.25s ease;
-}
-#lelo-panda .p-arm-l { transform-origin: 80% 15%; }
-#lelo-panda .p-arm-r { transform-origin: 20% 15%; }
-#lelo-panda .p-leg-l,
-#lelo-panda .p-leg-r { transform-origin: 50% 10%; }
-
-/* En el aire: brazos arriba y patas recogidas → gesto de salto */
-#lelo-panda.airborne .p-arm-l { transform: rotate(32deg); }
-#lelo-panda.airborne .p-arm-r { transform: rotate(-32deg); }
-#lelo-panda.airborne .p-leg-l { transform: rotate(-10deg); }
-#lelo-panda.airborne .p-leg-r { transform: rotate(10deg); }
+/* Modo ligero: brazos, patas y cabeza van en la misma capa que el cuerpo y solo se mueve el
+   conjunto (se aplasta, se estira y se inclina). Menos piezas para la gráfica. */
+.ligero #lelo-panda .p-torso,
+.ligero #lelo-panda .p-capa { will-change: auto; }
 
 /* ===== Cambio de pose: gafas bajadas + mirada de juicio ===== */
 #lelo-panda .p-eyes,
 #lelo-panda .p-brows,
 #lelo-panda .p-mouth-flat,
-#lelo-panda .p-temples-up { opacity: 0; }
+#lelo-panda .p-temples-up,
+.p-lids,
+.p-mouth-yawn { opacity: 0; }
 
 #lelo-panda .p-glasses {
   transform-box: fill-box;
@@ -96,7 +133,6 @@
 #lelo-panda .p-eyes,
 #lelo-panda .p-brows,
 #lelo-panda .p-mouth-flat,
-#lelo-panda .p-mouth-smile,
 #lelo-panda .p-temples-up,
 #lelo-panda .p-temples-flat { transition: opacity 0.15s ease; }
 
@@ -107,6 +143,11 @@
 #lelo-panda.caught .p-temples-up { opacity: 1; }
 #lelo-panda.caught .p-mouth-smile,
 #lelo-panda.caught .p-temples-flat { opacity: 0; }
+
+/* Gestos de cuando descansa: dos estados, sin transición (un pintado al entrar y otro al salir) */
+#lelo-panda.parpado .p-lids { opacity: 1; }
+#lelo-panda.bosteza .p-mouth-yawn { opacity: 1; }
+#lelo-panda.bosteza .p-mouth-smile { opacity: 0; }
 
 /* ===== CAJA DE CASTIGO =====
    Va en dos piezas: el fondo detrás del panda y el frente delante, así el
@@ -164,7 +205,7 @@
 #lelo-panda.punished .p-glasses { transform: translateY(36px); }
 
 /* Pequeño arrebato al entrar en la caja */
-#lelo-panda.tantrum .p-sprite { animation: leloTantrum 0.42s ease-in-out 2; }
+#lelo-panda.tantrum .p-dibujo { animation: leloTantrum 0.42s ease-in-out 2; }
 
 @keyframes leloTantrum {
   0%, 100% { transform: rotate(0deg); }
@@ -182,16 +223,16 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #lelo-panda.tantrum .p-sprite,
-  #lelo-panda svg { animation: none; }
+  #lelo-panda.tantrum .p-dibujo,
+  .lelo-carril { animation: none; }
 }
 
 /* ===== Bocadillo de cómic ===== */
 .lelo-bubble {
-  position: fixed;
-  top: 0; /* panda.js lo coloca con la propiedad translate */
+  position: absolute; /* dentro de .lelo-globo, que es quien lo coloca */
   left: 0;
-  z-index: 20005; /* por encima del frente de la caja */
+  bottom: 0;
+  width: max-content;
   max-width: 240px;
   background: #fdfcf7;
   color: #141414;
@@ -270,6 +311,8 @@
 
 @media (max-width: 640px) {
   #lelo-panda { width: 68px; height: 87px; }
+  #lelo-panda .p-dibujo { width: 68px; height: 82.26px; margin-top: -41.13px; }
+  .lelo-sombra { width: 44px; height: 9px; }
 
   /* Un bocadillo de 240px sobre una pantalla de móvil tapa media web. Se
      encoge para que siga leyéndose sin comerse lo que hay detrás. */
@@ -317,10 +360,11 @@
   -webkit-backdrop-filter: blur(10px);
   opacity: 0;
   visibility: hidden;
+  pointer-events: none; /* al cerrarse sigue ahí un momento: que no cace el dedo */
   transition: opacity 0.28s ease, visibility 0.28s;
 }
 
-.lelo-panel.open { opacity: 1; visibility: visible; }
+.lelo-panel.open { opacity: 1; visibility: visible; pointer-events: auto; }
 
 .lelo-panel-card {
   position: relative;

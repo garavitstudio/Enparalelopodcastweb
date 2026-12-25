@@ -24,36 +24,35 @@ function lelo() {
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var mobileMq = window.matchMedia('(max-width: 768px)');
 
-  // ---------- SPRITE ----------
-  var SVG =
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 248 300" aria-hidden="true">' +
-    '<g class="p-sprite">' +
-    '<g stroke="#14120f" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">' +
-    // patas
-    '<rect class="p-leg-l" x="90" y="240" width="30" height="46" rx="14" fill="#2b2b2e"/>' +
-    '<rect class="p-leg-r" x="128" y="240" width="30" height="46" rx="14" fill="#2b2b2e"/>' +
+
+  // ---------- EL DIBUJO, POR PIEZAS ----------
+  // Cada pieza es una capa pequeña que la gráfica mueve entera, sin volver a pintarla. Antes
+  // brazos y patas se movían dentro de un solo SVG y el navegador repintaba a lelo en cada
+  // fotograma. El orden importa: es el de delante a atrás del dibujo original.
+  var PATA_I = '<rect class="p-leg-l" x="90" y="240" width="30" height="46" rx="14" fill="#2b2b2e"/>';
+  var PATA_D = '<rect class="p-leg-r" x="128" y="240" width="30" height="46" rx="14" fill="#2b2b2e"/>';
+  var CUERPO =
     // cuerpo blanco
     '<path d="M78 188 Q72 258 124 260 Q176 258 170 188 Z" fill="#f5f1e8"/>' +
     // camiseta
     '<path d="M72 158 Q70 146 84 142 L164 142 Q178 146 176 158 L172 212 Q124 222 76 212 Z" fill="#191919"/>' +
-    // El nombre va aquí, antes que los brazos: así al cruzarlos quedan por
-    // delante y lo tapan, como pasaría de verdad.
-    '<text class="p-tee" x="124" y="186" text-anchor="middle" font-family="Outfit, Arial, sans-serif" font-weight="700" font-size="28" fill="#f2ecc9" stroke="none">lelo</text>' +
-    // brazos
-    '<path class="p-arm-l" d="M78 154 Q54 174 57 206 Q58 219 71 217 Q83 213 83 194 L86 162 Z" fill="#2b2b2e"/>' +
-    '<path class="p-arm-r" d="M170 154 Q194 174 191 206 Q190 219 177 217 Q165 213 165 194 L162 162 Z" fill="#2b2b2e"/>' +
-    // brazos cruzados (pose de castigo), en tonos algo más claros para
-    // que se distingan de la camiseta negra
+    // El cuerpo no se espeja nunca (solo gira la cabeza): el nombre se lee siempre bien
+    '<text class="p-tee" x="124" y="186" text-anchor="middle" font-family="Outfit, Arial, sans-serif" font-weight="700" font-size="28" fill="#f2ecc9" stroke="none">lelo</text>';
+  var BRAZO_I = '<path class="p-arm-l" d="M78 154 Q54 174 57 206 Q58 219 71 217 Q83 213 83 194 L86 162 Z" fill="#2b2b2e"/>';
+  var BRAZO_D = '<path class="p-arm-r" d="M170 154 Q194 174 191 206 Q190 219 177 217 Q165 213 165 194 L162 162 Z" fill="#2b2b2e"/>';
+  // Brazos cruzados (pose de castigo), algo más claros para que se distingan de la
+  // camiseta negra. Van detrás del nombre: lo tapan, como pasaría de verdad.
+  var BRAZOS_CRUZADOS =
     '<g class="p-arms-crossed">' +
     '<path d="M74 174 Q104 166 150 182 Q157 189 150 197 Q104 185 74 193 Q67 185 74 174 Z" fill="#3d3d43"/>' +
     '<path d="M174 166 Q144 158 98 174 Q91 181 98 189 Q144 177 174 185 Q181 177 174 166 Z" fill="#4a4a51"/>' +
-    '</g>' +
-    // cabeza
-    '<g>' +
+    '</g>';
+  var OREJAS =
     '<circle cx="56" cy="40" r="25" fill="#2b2b2e"/>' +
     '<circle cx="192" cy="40" r="25" fill="#2b2b2e"/>' +
     '<circle cx="54" cy="38" r="12" fill="#17171a" stroke="none"/>' +
-    '<circle cx="194" cy="38" r="12" fill="#17171a" stroke="none"/>' +
+    '<circle cx="194" cy="38" r="12" fill="#17171a" stroke="none"/>';
+  var CABEZA =
     '<path d="M34 94 Q32 16 124 16 Q216 16 214 94 Q214 154 124 156 Q34 154 34 94 Z" fill="#f5f1e8"/>' +
     '<path d="M103 21 Q109 4 120 13 Q126 1 134 13 Q144 6 145 21 Q134 14 124 18 Q113 12 103 21 Z" fill="#f5f1e8"/>' +
     '<ellipse cx="86" cy="90" rx="27" ry="33" transform="rotate(-12 86 90)" fill="#26262a" stroke="none"/>' +
@@ -89,6 +88,7 @@ function lelo() {
     '<path class="p-mouth-smile" d="M112 140 Q124 148 136 140" fill="none"/>' +
     '<path class="p-mouth-flat" d="M112 143 Q124 147 138 137" fill="none"/>' +
     '<path class="p-mouth-angry" d="M110 148 Q124 138 138 148" fill="none"/>' +
+    '<ellipse class="p-mouth-yawn" cx="124" cy="140" rx="9" ry="8" fill="#5a2430" stroke-width="5"/>' +
     // gafas (grupo desplazable) + patillas de cada pose
     '<g class="p-temples-flat">' +
     '<path d="M62 86 L36 78" stroke="#c79a62" stroke-width="6"/>' +
@@ -103,14 +103,38 @@ function lelo() {
     '<circle cx="162" cy="90" r="21" fill="#17694a" stroke="none"/>' +
     '<ellipse cx="78" cy="82" rx="7" ry="4" transform="rotate(-28 78 82)" fill="#2fa26b" stroke="none"/>' +
     '<ellipse cx="154" cy="82" rx="7" ry="4" transform="rotate(-28 154 82)" fill="#2fa26b" stroke="none"/>' +
+    // párpados cerrados que se adivinan tras el cristal: solo en el parpadeo
+    '<path class="p-lids" d="M75 92 Q86 101 97 92 M151 92 Q162 101 173 92" stroke="#0b3827" stroke-width="5" fill="none"/>' +
     '<circle cx="86" cy="90" r="24" fill="none" stroke="#c79a62" stroke-width="8"/>' +
     '<circle cx="162" cy="90" r="24" fill="none" stroke="#c79a62" stroke-width="8"/>' +
     '<path d="M108 86 Q124 78 140 86" fill="none" stroke="#c79a62" stroke-width="6"/>' +
-    '</g>' +
-    '</g>' +
-    '</g>' +
-    '</g>' +
-    '</svg>';
+    '</g>';
+
+  function svg(caja, dentro) {
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + caja + '" aria-hidden="true">' +
+      '<g stroke="#14120f" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">' + dentro + '</g></svg>';
+  }
+  // Una pieza: su sitio y su tamaño están en panda.css (clase .p-capa)
+  function capa(clase, caja, dentro) {
+    return '<div class="p-capa ' + clase + '">' + svg(caja, dentro) + '</div>';
+  }
+
+  // Entero, para el panel del correo
+  var SVG = svg('0 0 248 300', PATA_I + PATA_D + CUERPO + BRAZO_I + BRAZO_D + BRAZOS_CRUZADOS + OREJAS + CABEZA);
+
+  // Por piezas, para el que bota
+  var PIEZAS =
+    '<div class="p-dibujo">' +
+      capa('p-pata-i', '85 234 40 58', PATA_I) +
+      capa('p-pata-d', '123 234 40 58', PATA_D) +
+      '<div class="p-torso">' +
+        capa('p-cuerpo', '66 138 116 128', CUERPO + BRAZOS_CRUZADOS) +
+        capa('p-brazo-i', '48 148 44 76', BRAZO_I) +
+        capa('p-brazo-d', '156 148 44 76', BRAZO_D) +
+        capa('p-orejas', '26 10 196 60', OREJAS) +
+        '<div class="p-capa p-cabeza"><div class="p-giro">' + svg('28 0 192 162', CABEZA) + '</div></div>' +
+      '</div>' +
+    '</div>';
 
   // Refunfuños desde la caja
   var MSG_ANGRY = [
@@ -212,15 +236,33 @@ function lelo() {
   var MSG_VOLUMEN = 'Sube el volumen, anda… 🎧';
 
   // ---------- DOM ----------
+  // Dos elementos anidados: el carril lleva lo horizontal y #lelo-panda lo vertical. Así cada
+  // eje tiene su propia curva y la parábola sale exacta con dos o tres claves.
+  var carril = document.createElement('div');
+  carril.className = 'lelo-carril';
+
+  var sombra = document.createElement('div');
+  sombra.className = 'lelo-sombra';
+  sombra.setAttribute('aria-hidden', 'true');
+
   var el = document.createElement('div');
   el.id = 'lelo-panda';
   el.setAttribute('role', 'button');
   el.setAttribute('aria-label', 'lelo, la mascota de En Paralelo. Púlsame');
   el.tabIndex = 0;
-  el.innerHTML = SVG;
+  el.innerHTML = PIEZAS;
+  carril.appendChild(sombra);
+  carril.appendChild(el);
 
+  // El bocadillo lleva los mismos dos ejes: si lo suelta botando, va con él sin JavaScript
+  var globo = document.createElement('div');
+  globo.className = 'lelo-globo';
+  var globoY = document.createElement('div');
+  globoY.className = 'lelo-globo-y';
   var bubble = document.createElement('div');
   bubble.className = 'lelo-bubble';
+  globoY.appendChild(bubble);
+  globo.appendChild(globoY);
 
   // ---------- CAJA DE CASTIGO ----------
   // Dos piezas para que el panda quede DENTRO: el fondo se pinta detrás
@@ -264,72 +306,125 @@ function lelo() {
 
   document.body.appendChild(boxBack);
   document.body.appendChild(boxFront);
-  document.body.appendChild(el);
-  document.body.appendChild(bubble);
+  document.body.appendChild(carril);
+  document.body.appendChild(globo);
 
   var modal = document.getElementById('yt-modal');
   var joinHref = document.getElementById('comunidad') ? '#comunidad' : '/comunidad';
+  var raiz = document.documentElement;
 
-  // ---------- ESTADO ----------
+  // Sin animaciones del navegador, o con movimiento reducido, lelo se queda sentado en su
+  // esquina, vivo al toque. Nada de física por fotograma en un móvil que no puede con ella.
+  var sentado = reduceMotion || typeof el.animate !== 'function';
+
+  function pieza(clase) { return el.querySelector('.' + clase); }
+  var dibujo = pieza('p-dibujo');
+  var torso = pieza('p-torso');
+  var pataI = pieza('p-pata-i');
+  var pataD = pieza('p-pata-d');
+  var brazoI = pieza('p-brazo-i');
+  var brazoD = pieza('p-brazo-d');
+  var orejas = pieza('p-orejas');
+  var cabeza = pieza('p-cabeza');
+  var giro = pieza('p-giro');
+  var ARTICULADAS = [dibujo, torso, pataI, pataD, brazoI, brazoD, orejas, cabeza];
+
+  // ---------- MEDIDAS ----------
+  // Todo cuelga del borde de ABAJO de la pantalla: x es el lado izquierdo de lelo; y, la altura
+  // de sus pies (0 = borde inferior, negativo = más arriba). La barra de pestañas también cuelga
+  // de abajo, así que cuando el móvil esconde o enseña la suya no hay nada que recalcular.
   var W = window.innerWidth;
   var H = window.innerHeight;
-  var pw = el.offsetWidth || 92;
-  var ph = el.offsetHeight || 118;
+  var pw = 92, ph = 118;
+  var u = pw / 248;        // píxeles por unidad del dibujo
+  var suelo = 0;           // altura de los pies cuando pisa el suelo
+  var enMovil = false;
 
-  // La física está pensada a 60 pasos por segundo. Antes daba un paso por fotograma:
-  // en un móvil de 120 Hz lelo iba al doble de velocidad (gastando el doble) y en uno
-  // lento, a cámara lenta. Ahora el paso dura siempre lo mismo (2026-12-16).
-  var PASO = 1000 / 60;
-  var GRAVITY = 0.14;
-  var MAX_FALL = 11;
-
-  var x = Math.max(8, W * 0.72);
-  var y = H - ph - 8;
-  var vx = 2.4;
-  var vy = -7;
-  var mode = 'bounce'; // bounce | caught | flyTo | perched | parked
-  var facingLeft = false;
-
-  var resumeTimer = null;
-  var bubbleTimer = null;
-  var perchDone = false;
-  var perchedSince = 0;
-  var fly = null; // datos del vuelo hacia el posadero
-  var tunnelArmed = false; // el próximo aterrizaje atraviesa el suelo
-  var tunneling = false;   // está cayendo fuera de la pantalla
-  var landings = [];       // aterrizajes recientes, para detectar atascos
-  var panelsMutedUntil = 0;
-  var grumbleTimer = null; // refunfuños mientras está castigado
-  var caducidadTimer = null; // vigila cuándo se le pasa el enfado
-  var morrosDichos = 0;      // refunfuños soltados, para repetir el enlace
-  var panelAbierto = false;  // formulario a pantalla completa a la vista
-
-  var arco = null;          // salto en marcha que mueve la GPU (solo móvil, ver SALTOS)
-  var rafId = 0;            // bucle: 0 = dormido
-  var despiertoHasta = 0;
-  var antes = 0;            // marca del último fotograma, para el paso fijo
-  var acumulado = 0;
-  var xPrevia = x;
-  var yPrevia = y;
-  var puesto = '';          // último transform escrito
-  var escondido = false;
-
-  var panelEls = [];
-  var panelRects = []; // [{r, el}]
-  var lastRectRefresh = 0;
-  var groundTop = H; // en móvil, el borde superior de la barra de pestañas
-
-  function refreshGround() {
-    groundTop = H;
-    if (mobileMq.matches) {
+  function medir() {
+    enMovil = mobileMq.matches;
+    W = window.innerWidth;
+    H = window.innerHeight;
+    pw = el.offsetWidth || pw;
+    ph = el.offsetHeight || ph;
+    u = pw / 248;
+    if (bubble.classList.contains('show')) { bubbleW = bubble.offsetWidth; bubbleH = bubble.offsetHeight; }
+    var arriba = H;
+    if (enMovil) {
       var tb = document.querySelector('.ep-tabbar');
       if (tb && getComputedStyle(tb).display !== 'none') {
         var r = tb.getBoundingClientRect();
-        if (r.top > 100) groundTop = r.top; // el panda bota sobre la barra
+        if (r.top > 100) arriba = r.top; // bota sobre la barra
       }
     }
+    suelo = arriba - H + 3; // el dibujo trae un margen bajo los pies: así los apoya
   }
 
+  function clamp(v, min, max) { return Math.min(Math.max(v, min), max); }
+  function azar(a, b) { return a + Math.random() * (b - a); }
+  function ahora() { return performance.now(); }
+
+  medir();
+
+  // ---------- ESTADO ----------
+  var mode = 'bounce'; // bounce | caught | flyTo | perched | parked | punished | sulk
+  var x = Math.max(8, W * 0.72);
+  var y = suelo;
+  var vx = 0.13;           // px por milisegundo
+  var vy = 0;
+  var facingLeft = false;
+
+  var plan = null;         // salto en marcha: lo mueve la gráfica (ver EL SALTO)
+  var poses = [];          // animaciones sueltas de postura (asentarse, gestos)
+  var giroAnim = null;
+  var giroRetraso = 0;
+  var vuelo = null;        // salto con destino: el audio o el sitio de los morros
+  var descansando = false;
+  var previsto = 0;        // cuándo tiene que haber acabado lo que esté haciendo
+  var hastaRespiro = 4;    // saltos que faltan para tomarse un respiro
+  var porDecir = '';       // provocación que soltará en cuanto pise suelo
+
+  var perchDone = false;
+  var audioALaVista = false;
+  var tunnelArmed = false; // la próxima caída atraviesa el suelo
+  var morrosDichos = 0;    // refunfuños soltados, para repetir el enlace
+  var panelAbierto = false;
+  var escondido = false;   // apartado: vídeo, panel del correo o teclado
+  var dormido = false;     // escondido o con la pestaña oculta: nada corre
+  var landings = [];       // aterrizajes recientes, para detectar atascos
+  var panelsMutedUntil = 0;
+
+  // ---------- RELOJES ----------
+  // Un solo sitio para los temporizadores. Cada uno tiene nombre: ponerlo otra vez sustituye al
+  // anterior (no se acumulan) y con la pestaña oculta se paran todos y siguen por donde iban.
+  var relojes = {};
+
+  function poner(nombre, fn, ms) {
+    quitar(nombre);
+    relojes[nombre] = { fn: fn, quedan: ms, desde: 0, id: 0 };
+    if (!dormido) armar(nombre);
+  }
+  function armar(nombre) {
+    var r = relojes[nombre];
+    r.desde = ahora();
+    r.id = setTimeout(function () {
+      if (relojes[nombre] !== r) return;
+      delete relojes[nombre];
+      r.fn();
+    }, Math.max(0, r.quedan));
+  }
+  function quitar(nombre) {
+    if (!relojes[nombre]) return;
+    clearTimeout(relojes[nombre].id);
+    delete relojes[nombre];
+  }
+  function pararRelojes() {
+    Object.keys(relojes).forEach(function (n) {
+      clearTimeout(relojes[n].id);
+      relojes[n].quedan -= ahora() - relojes[n].desde;
+    });
+  }
+
+  // ---------- PANELES (solo ordenador) ----------
   // Solidez aleatoria: cada panel decide por su cuenta, durante unos segundos,
   // si el panda puede apoyarse en él o lo atraviesa. Sin patrón fijo: cada
   // decisión caduca en un momento aleatorio distinto.
@@ -347,39 +442,662 @@ function lelo() {
   // (tarjetas dentro de un panel grande) y, al decidir cada uno su solidez
   // por separado, el panda podía quedar encajado rebotando entre el de fuera
   // y el de dentro.
-  function refreshPanels() {
-    var all = Array.prototype.slice.call(document.querySelectorAll('.glass-panel'));
-    panelEls = all.filter(function (candidate) {
-      for (var i = 0; i < all.length; i++) {
-        if (all[i] !== candidate && all[i].contains(candidate)) return false;
-      }
-      return true;
-    });
-  }
+  var panelEls = Array.prototype.slice.call(document.querySelectorAll('.glass-panel'));
+  panelEls = panelEls.filter(function (candidate) {
+    for (var i = 0; i < panelEls.length; i++) {
+      if (panelEls[i] !== candidate && panelEls[i].contains(candidate)) return false;
+    }
+    return true;
+  });
 
-  function refreshRects() {
-    panelRects = [];
+  // Los que ahora mismo son sólidos, con sus bordes medidos como la altura de lelo
+  function panelesSolidos() {
+    var t = ahora(), lista = [];
+    if (enMovil || t < panelsMutedUntil) return lista;
     for (var i = 0; i < panelEls.length; i++) {
       var r = panelEls[i].getBoundingClientRect();
       if (r.width < 150 || r.height < 90) continue;       // ignora tarjetitas
-      if (r.bottom < 40 || r.top > H - 40) continue;       // fuera de pantalla
-      panelRects.push({ r: r, el: panelEls[i] });
+      if (r.bottom < 40 || r.top > H - 40) continue;      // fuera de pantalla
+      if (!isSolid(panelEls[i], t)) continue;
+      lista.push({ el: panelEls[i], izq: r.left, der: r.right, alto: r.top - H, bajo: r.bottom - H });
+    }
+    return lista;
+  }
+
+  // ---------- TRAYECTO ----------
+  // Un salto entero se calcula de una vez, sin simular paso a paso: se busca cuándo toca suelo,
+  // techo, pared o panel, y cada trozo entre dos golpes es una parábola exacta.
+  var G = 0.00125;         // gravedad, px/ms²: que pese
+
+  // Cuándo pasa por una altura, subiendo o bajando
+  function alcanza(y0, v0, nivel, bajando, g) {
+    var d = v0 * v0 - 2 * g * (y0 - nivel);
+    if (d < 0) return Infinity;
+    var t = (-v0 + (bajando ? 1 : -1) * Math.sqrt(d)) / g;
+    return t > 0.5 ? t : Infinity;
+  }
+
+  function trayecto(cx, cy, ux, uy, cuela, paneles) {
+    var tr = { tramos: [], fin: 0, giros: [], golpes: [], sobre: null, colado: 0, ux: ux, uy: 0 };
+    var techo = ph - H, t = 0, n = 0, i, p;
+    if (!cuela) cy = Math.min(cy, suelo);
+
+    while (n++ < 16) {
+      if (uy < 0 && cy <= techo + 1) uy = Math.abs(uy) * 0.35; // ya está arriba del todo
+      var ev = { d: Infinity, tipo: 'suelo' };
+      var probar = function (d, tipo, panel) { if (d < ev.d) ev = { d: d, tipo: tipo, panel: panel }; };
+
+      probar(alcanza(cy, uy, cuela ? ph + 14 : suelo, true, G), 'suelo');
+      if (ev.d === Infinity) ev.d = 0; // ya está en el suelo (o por debajo)
+
+      if (n < 12) {
+        if (uy < 0) probar(alcanza(cy, uy, techo, false, G), 'techo');
+        if (enMovil) {
+          // Túnel lateral: sale por un lado y entra por el otro
+          if (ux) probar(Math.max(0, ux > 0 ? (W - cx) / ux : (-pw - cx) / ux), 'lado');
+        } else if (ux) {
+          probar(Math.max(0, ux > 0 ? (W - pw - cx) / ux : -cx / ux), 'pared');
+        }
+        if (!cuela) for (i = 0; i < paneles.length; i++) {
+          p = paneles[i];
+          var ta = cy <= p.alto + 1 ? alcanza(cy, uy, p.alto, true, G) : Infinity;
+          if (ta < ev.d && p.alto - ph > -H) { // que quepa de pie encima
+            var xa = cx + ux * ta;
+            if (xa + pw * 0.75 > p.izq && xa + pw * 0.25 < p.der) probar(ta, 'panel', p);
+          }
+          var tb = uy < 0 && cy - ph >= p.bajo - 1 ? alcanza(cy, uy, p.bajo + ph, false, G) : Infinity;
+          // Si empujarlo hacia abajo lo dejaría sin hueco hasta el suelo, se le deja pasar
+          if (tb < ev.d && p.bajo + ph < suelo - 60) {
+            var xb = cx + ux * tb;
+            if (xb + pw * 0.8 > p.izq && xb + pw * 0.2 < p.der) probar(tb, 'bajo');
+          }
+          var tc = ux > 0 && cx + pw <= p.izq + 1 ? (p.izq - pw - cx) / ux
+            : ux < 0 && cx >= p.der - 1 ? (p.der - cx) / ux : Infinity;
+          if (tc < ev.d && tc >= 0) {
+            var yc = cy + uy * tc + G * tc * tc / 2;
+            if (yc - ph * 0.8 < p.bajo && yc - ph * 0.12 > p.alto) probar(tc, 'pared');
+          }
+        }
+      }
+
+      if (ev.d > 0) tr.tramos.push({ t: t, d: ev.d, x: cx, y: cy, vx: ux, vy: uy, g: G });
+      cx += ux * ev.d;
+      cy += uy * ev.d + G * ev.d * ev.d / 2;
+      uy += G * ev.d;
+      t += ev.d;
+
+      if (ev.tipo === 'techo') uy = Math.abs(uy) * 0.35;
+      else if (ev.tipo === 'bajo') uy = Math.abs(uy) * 0.45;
+      else if (ev.tipo === 'lado') cx = ux > 0 ? -pw + 1 : W - 1;
+      else if (ev.tipo === 'pared') { ux = -ux; tr.giros.push(t); tr.golpes.push(t); }
+      else if (ev.tipo === 'suelo' && cuela) {
+        // Se ha colado por abajo: entra de nuevo por arriba, cayendo
+        cuela = false;
+        tr.colado = t;
+        cy = -H;
+        uy = clamp(uy * 0.3, 0.15, 0.4);
+      } else {
+        cy = ev.panel ? ev.panel.alto : suelo;
+        tr.sobre = ev.panel || null;
+        break;
+      }
+    }
+    if (!tr.tramos.length) tr.tramos.push({ t: 0, d: 1, x: cx, y: cy, vx: ux, vy: 0, g: 0 });
+    tr.fin = Math.max(t, 1);
+    tr.x = cx; tr.y = cy; tr.ux = ux; tr.uy = uy;
+    return tr;
+  }
+
+  // ---------- EL SALTO ----------
+  // Un salto son tres momentos: el impulso en el suelo (o la reacción al caer, si encadena), el
+  // vuelo y la cola, en la que se aplasta y se asienta. Se calcula al despegar y se le entrega
+  // entero al navegador: hasta que vuelve a pisar no corre JavaScript ni se pinta nada. La cola
+  // hace de colchón: si el móvil va ahogado y tarda en pedirle otro salto, lelo se queda de pie
+  // descansando, no congelado en el aire.
+  var COLA = 440;
+  var SALE = 'cubic-bezier(0.2, 0.7, 0.3, 1)';
+  var SUAVE = 'cubic-bezier(0.45, 0, 0.4, 1)';
+  var CAE = 'cubic-bezier(0.5, 0, 0.8, 0.5)';
+  var REPOSO = 'translate3d(0px, 0px, 0) rotate(0deg) scale(1, 1)';
+
+  function P(tx, ty, rot, sx, sy) { // en unidades del dibujo
+    return 'translate3d(' + (tx * u).toFixed(2) + 'px, ' + (ty * u).toFixed(2) + 'px, 0) rotate(' +
+      rot.toFixed(2) + 'deg) scale(' + (sx === undefined ? 1 : sx).toFixed(3) + ', ' + (sy === undefined ? 1 : sy).toFixed(3) + ')';
+  }
+
+  // Trozo de parábola como curva de Bézier. Subiendo hasta arriba da (1/3, 2/3, 2/3, 1);
+  // cayendo desde arriba, (1/3, 0, 2/3, 1/3); y vale para cualquier trozo intermedio.
+  function parabola(v0, d, dy) {
+    if (Math.abs(dy) < 0.01) return 'linear';
+    var a = v0 * d / dy;
+    return 'cubic-bezier(0.33333, ' + (a / 3).toFixed(5) + ', 0.66667, ' + ((a + 1) / 3).toFixed(5) + ')';
+  }
+
+  // Claves [ms, valor, curva del trozo que empieza ahí] → animación
+  function animar(nodo, claves, total, tarde, alAcabar) {
+    var va = 0; // los tiempos no pueden retroceder ni por un redondeo: el navegador lo rechaza
+    var a = nodo.animate(claves.map(function (c) {
+      va = Math.max(va, clamp(c[0] / total, 0, 1));
+      return Object.assign({ transform: c[1], offset: va, easing: c[2] || 'linear' }, c[3] || {});
+    }), { duration: total, delay: -tarde, fill: 'both' });
+    if (alAcabar) a.onfinish = alAcabar;
+    return a;
+  }
+
+  function posturaActual() {
+    return ARTICULADAS.map(function (n) {
+      var t = getComputedStyle(n).transform;
+      return !t || t === 'none' ? REPOSO : t;
+    });
+  }
+
+  // o.desde: 'cadena' (acaba de caer y rebota), 'reposo' (de pie: coge impulso) o 'aire'
+  function lanzar(tr, o) {
+    var aire = o.desde === 'aire', cadena = o.desde === 'cadena';
+    var tarde = o.tarde || 0;
+    var ligero = raiz.classList.contains('ligero');
+    var antes = cadena && plan ? plan.alCaerPostura : posturaActual();
+    var viejas = (plan ? plan.ejes.concat(plan.pistas) : []).concat(poses);
+
+    var C = aire ? 0 : cadena ? 118 : 270;      // pies en el suelo
+    var Z = C + tr.fin;                         // vuelve a pisar
+    var FIN = Z + COLA;
+
+    // --- Los dos ejes y la sombra ---
+    var kx = [[0, tr.tramos[0].x]], ky = [[0, tr.tramos[0].y]], ks = [];
+    var gs = sombra.offsetHeight / 2 - (ph - 300 * u) / 2 - 11 * u;
+    var xs = (pw - sombra.offsetWidth) / 2;
+    var cima = 0;
+    function sombraEn(altura, nivel) {
+      var f = clamp((nivel - altura) / 260, 0, 1);
+      return ['translate3d(' + xs.toFixed(1) + 'px, ' + (nivel + gs).toFixed(1) + 'px, 0) scale(' + (1 - 0.55 * f).toFixed(3) + ')', (0.9 - 0.72 * f).toFixed(3)];
+    }
+    var niv0 = aire ? tr.y : tr.tramos[0].y, s0 = sombraEn(tr.tramos[0].y, niv0);
+    ks.push([0, s0[0], 'linear', { opacity: s0[1] }]);
+    tr.tramos.forEach(function (s) {
+      var t = C + s.t, y1 = s.y + s.vy * s.d + s.g * s.d * s.d / 2;
+      var dc = -s.vy / s.g; // lo que tarda en llegar arriba
+      kx.push([t, s.x], [t + s.d, s.x + s.vx * s.d]);
+      var a = sombraEn(s.y, niv0), z = sombraEn(y1, tr.y);
+      if (dc > 1 && dc < s.d - 1) {
+        var yc = s.y - s.vy * s.vy / (2 * s.g);
+        var m0 = sombraEn(yc, niv0), m1 = sombraEn(yc, tr.y);
+        cima = t + dc;
+        ky.push([t, s.y, parabola(s.vy, dc, yc - s.y)], [t + dc, yc, parabola(0, s.d - dc, y1 - yc)]);
+        ks.push([t, a[0], parabola(s.vy, dc, yc - s.y), { opacity: a[1] }],
+          [t + dc, m0[0], 'linear', { opacity: m0[1] }],
+          [t + dc, m1[0], parabola(0, s.d - dc, y1 - yc), { opacity: m1[1] }]);
+      } else {
+        ky.push([t, s.y, parabola(s.vy, s.d, y1 - s.y)]);
+        ks.push([t, a[0], parabola(s.vy, s.d, y1 - s.y), { opacity: a[1] }]);
+      }
+      ky.push([t + s.d, y1]);
+      ks.push([t + s.d, z[0], 'linear', { opacity: z[1] }]);
+    });
+    if (!cima) cima = C;
+    if (tr.colado) cima = Math.min(cima, C + tr.colado);
+    function ejeX(d) { return kx.map(function (k) { return [k[0], 'translate3d(' + (k[1] + d).toFixed(2) + 'px, 0, 0)']; }); }
+    function ejeY(d) { return ky.map(function (k) { return [k[0], 'translate3d(0, ' + (k[1] + d).toFixed(2) + 'px, 0)', k[2]]; }); }
+
+    var anims = [animar(carril, ejeX(0), Z, tarde), animar(sombra, ks, Z, tarde)];
+
+    // --- La postura ---
+    // Las claves van por tiempos absolutos. S y B son lo que dura subir y bajar; f, la energía
+    // del salto; k, la fuerza con la que va a caer; d, hacia dónde va.
+    var S = cima - C, B = Z - cima;
+    var d0 = tr.tramos[0].vx < 0 ? -1 : 1, d1 = tr.ux < 0 ? -1 : 1;
+    var f = clamp(S / 560, 0.45, 1.15);
+    var k = clamp(tr.uy / 0.72, 0.55, 1.5);
+    var k0 = cadena ? (plan ? plan.k : 1) : 0.95;
+    var pistas = [];
+    // Junta los tres momentos y tira las claves que no caben (saltos muy cortos)
+    function pista(i, impulso, vuelo, cola) {
+      var todo = [[0, antes[i], impulso.ini || SALE]];
+      if (!aire) impulso.forEach(function (c) { todo.push(c); });
+      vuelo.concat(cola).forEach(function (c) { if (c[0] > (aire ? 70 : C + 30)) todo.push(c); });
+      var limpio = [];
+      todo.sort(function (a, b) { return a[0] - b[0]; }).forEach(function (c) { limpio.push(c); });
+      limpio.push([FIN, REPOSO]);
+      pistas.push(animar(ARTICULADAS[i], limpio, FIN, tarde));
+      return limpio;
+    }
+    var q = cadena ? 52 : 150; // momento más agachado del impulso
+
+    // Todo el cuerpo, desde los pies: se aplasta, se estira y se inclina hacia donde va
+    pista(0, [
+      [q, P(0, 0, d0 * 1.5, 1 + 0.125 * k0, 1 - 0.165 * k0), cadena ? SUAVE : 'linear'],
+      cadena ? [q + 1, P(0, 0, d0 * 1.5, 1 + 0.125 * k0, 1 - 0.165 * k0), CAE] : [C - 78, P(0, 0, d0 * 2.5, 1.125, 0.845), CAE],
+      [C, P(0, 0, d0 * 5 * f, 0.925, 1.095), SALE]
+    ], [
+      [C + S * 0.5, P(0, 0, d0 * 3.5 * f, 0.975, 1.03), SUAVE],
+      [cima, P(0, 0, 0, 1.02, 0.985), SUAVE],
+      [cima + B * 0.6, P(0, 0, -d1 * 2.5 * f, 0.975, 1.028), 'ease-in'],
+      [Z, P(0, 0, -d1 * 2 * f, 0.945, 1.065), 'cubic-bezier(0.1, 0.6, 0.3, 1)']
+    ], [
+      [Z + 56, P(0, 0, d1 * 1.5, 1 + 0.125 * k, 1 - 0.165 * k), SUAVE],
+      [Z + 190, P(0, 0, 0, 0.972, 1.034), SUAVE],
+      [Z + 310, P(0, 0, 0, 1.012, 0.988), SUAVE]
+    ]);
+
+    if (!ligero) {
+      // Torso: baja al agacharse (las patas ceden) y llega arriba con un poco de retraso
+      pista(1, [
+        [q + 8, P(0, 9 * k0, d0 * 2), SUAVE],
+        [C, P(0, 1, d0 * 1.5), SALE]
+      ], [
+        [C + S * 0.4, P(0, -2, 0), SUAVE],
+        [cima, P(0, 0, d1 * 1.5), SUAVE],
+        [Z, P(0, -2, d1 * 2), SALE]
+      ], [
+        [Z + 64, P(0, 9 * k, d1 * 2), SUAVE],
+        [Z + 200, P(0, -2.5, 0), SUAVE],
+        [Z + 320, P(0, 1, 0), SUAVE]
+      ]);
+
+      // Patas: ceden con los pies quietos, empujan, se recogen arriba y buscan el suelo
+      [[2, 1], [3, -1]].forEach(function (p) {
+        var lado = p[1], delante = (lado < 0) === (d1 > 0);
+        pista(p[0], [
+          [q + 4, P(0, 9 * k0, lado * 5, 1.08, 1 - 0.2 * k0), SUAVE],
+          [C, P(0, 0, d0 * 9, 0.95, 1.13), SALE]
+        ], [
+          [C + S * 0.34, P(0, -1, d0 * 13, 1, 0.97), SUAVE],
+          [cima + (delante ? -30 : 20), P(0, -9 * f, lado * 13 * f, 1.06, 0.76), SUAVE],
+          [cima + B * 0.62, P(0, -3, delante ? -d1 * 15 : d1 * 4, 1, 0.98), SUAVE],
+          [Z - 45, P(0, 0, delante ? -d1 * 10 : d1 * 3, 0.95, 1.12), 'linear'],
+          [Z, P(0, 0, delante ? -d1 * 6 : d1 * 2, 0.97, 1.05), 'cubic-bezier(0.1, 0.6, 0.3, 1)']
+        ], [
+          [Z + 58, P(0, 9 * k, lado * 6, 1.1, 1 - 0.2 * k), SUAVE],
+          [Z + 200, P(0, -1, lado, 0.98, 1.03), SUAVE]
+        ]);
+      });
+
+      // Brazos: siempre llegan tarde. Se quedan abajo al salir, flotan arriba y suben al caer
+      [[4, 1, 0], [5, -1, 26]].forEach(function (p) {
+        var s = p[1], r = p[2];
+        var mas = (s > 0) === (d1 < 0) ? 8 : 0; // el de delante se abre un poco más
+        function b(grados, ty) { return P(0, ty || 0, s * grados); }
+        pista(p[0], [
+          cadena ? [q, b(40 * k0, 2), SUAVE] : [q + r, b(-13, 1), SUAVE],
+          [C - (cadena ? 0 : 20), cadena ? b(6, 3) : b(-17, 2), SUAVE]
+        ], [
+          [C + S * 0.3 + r, b(-9, 3), SUAVE],
+          [cima + r, b((30 + mas) * f), 'ease-in-out'],
+          [cima + B * 0.6 + r, b((62 + mas) * f, -2), SUAVE],
+          [Z, b((56 + mas) * f, -2), SUAVE]
+        ], [
+          [Z + 62 + r, b(38 * k, 1), 'ease-in'],
+          [Z + 176 + r, b(-10 * k, 3), SUAVE],
+          [Z + 300 + r, b(4), SUAVE]
+        ]);
+      });
+
+      // Orejas: blandas, lo último en llegar
+      pista(6, [
+        [q + 6, P(0, -3, 0, 1, 1.05), SUAVE],
+        [C, P(0, 5, 0, 1.03, 0.9), SUAVE]
+      ], [
+        [C + S * 0.4, P(0, 4, -d0 * 1.5, 1.02, 0.93), SUAVE],
+        [cima + 40, P(0, -1, 0, 1, 1.02), SUAVE],
+        [cima + B * 0.7, P(0, -5, d1, 0.99, 1.07), SUAVE],
+        [Z, P(0, -4, d1, 0.99, 1.06), 'linear']
+      ], [
+        [Z + 48, P(0, -3, d1, 1, 1.05), 'ease-in'],
+        [Z + 126, P(0, 8 * k, 0, 1.03, 0.88), SUAVE],
+        [Z + 240, P(0, -3, 0, 0.99, 1.05), SUAVE],
+        [Z + 345, P(0, 1, 0), SUAVE]
+      ]);
+
+      // Cabeza: compensa la inclinación, mira a dónde va a caer y pesa al aterrizar
+      pista(7, [
+        [q + 14, P(d0 * 2, 6 * k0, d0 * 2), SUAVE],
+        [C, P(d0 * 2, 4, -d0 * 2), SUAVE]
+      ], [
+        [C + S * 0.4, P(d0 * 3, 3, -d0 * 5 * f), SUAVE],
+        [cima, P(d1 * 4, -2, d1 * 1), SUAVE],
+        [cima + B * 0.6, P(d1 * 4, -2, d1 * 5 * f), SUAVE],
+        [Z, P(d1 * 3, -1, d1 * 4 * f), SALE]
+      ], [
+        [Z + 74, P(d1 * 3, 8 * k, d1 * 4), SUAVE],
+        [Z + 205, P(d1, -3, -d1 * 1.5), SUAVE],
+        [Z + 330, P(0, 1, 0), SUAVE]
+      ]);
+    }
+
+    var animY = animar(el, ejeY(0), Z, tarde, caer);
+    anims.push(animY);
+
+    // El bocadillo, si lo lleva puesto, va con él; si no cabe en el recorrido, se queda atrás
+    if (bubble.classList.contains('show')) {
+      var gx = kx.map(function (c) { return c[1] + globoDx; }), gy = ky.map(function (c) { return c[1] + globoDy; });
+      if (Math.min.apply(null, gx) < 4 || Math.max.apply(null, gx) + bubbleW > W - 4 || tr.colado ||
+          Math.min.apply(null, gy) - bubbleH + H < 4) hideBubble();
+      else anims.push(animar(globo, ejeX(globoDx), Z, tarde), animar(globoY, ejeY(globoDy), Z, tarde));
+    }
+
+    // Lo viejo se retira cuando lo nuevo ya manda
+    if (plan) plan.y.onfinish = null;
+    viejas.forEach(retirar);
+    poses = [];
+
+    plan = {
+      y: animY, ejes: anims, pistas: pistas, tr: tr, C: C, Z: Z, k: k, tarde: tarde,
+      t0: ahora(), alCaer: o.alCaer || null, caido: false,
+      // Con qué postura toca el suelo: de ahí parte el salto siguiente
+      alCaerPostura: null
+    };
+    plan.alCaerPostura = ligero ? ARTICULADAS.map(function (n, i) { return i ? REPOSO : P(0, 0, -d1 * 2 * f, 0.945, 1.065); }) : posturaAlCaer(d1, f);
+    descansando = false;
+    previsto = plan.t0 + Z + 60;
+    // Debajo queda escrito el final: si algo cancela la animación, no da un salto atrás
+    escribir(tr.x, tr.y);
+
+    // Hacia dónde mira: el giro empieza en el impulso o al tocar la pared. Si el de antes
+    // estaba esperando a una pared que ya no toca, se olvida
+    if (aire && giroAnim && (Number(giroAnim.currentTime) || 0) < giroRetraso) {
+      retirar(giroAnim);
+      giroAnim = null;
+      facingLeft = !facingLeft;
+      el.classList.toggle('face-left', facingLeft);
+    }
+    girar(d0 < 0, aire ? 0 : Math.max(0, C - 90));
+    if (d1 !== d0 && tr.giros.length) girar(d1 < 0, C + tr.giros[tr.giros.length - 1] - 60);
+  }
+
+  // La misma postura que la clave Z de cada pista (ver lanzar)
+  function posturaAlCaer(d, f) {
+    function pata(lado) { return P(0, 0, (lado < 0) === (d > 0) ? -d * 6 : d * 2, 0.97, 1.05); }
+    function brazo(s) { return P(0, -2, s * (56 + ((s > 0) === (d < 0) ? 8 : 0)) * f); }
+    return [
+      P(0, 0, -d * 2 * f, 0.945, 1.065), P(0, -2, d * 2), pata(1), pata(-1), brazo(1), brazo(-1),
+      P(0, -4, d, 0.99, 1.06), P(d * 3, -1, d * 4 * f)
+    ];
+  }
+
+  // Dónde está ahora mismo, sin tocar nada: sale de la propia fórmula
+  function leer() {
+    if (!plan) return;
+    var t = plan.caido ? plan.Z : clamp((Number(plan.y.currentTime) || 0) + plan.tarde, 0, plan.Z) ;
+    t -= plan.C;
+    var ts = plan.tr.tramos, s = ts[0];
+    if (t <= 0) { x = s.x; y = s.y; vx = s.vx; vy = 0; return; }
+    for (var i = 1; i < ts.length && ts[i].t <= t; i++) s = ts[i];
+    var d = Math.min(t - s.t, s.d);
+    x = s.x + s.vx * d;
+    y = s.y + s.vy * d + s.g * d * d / 2;
+    vx = s.vx;
+    vy = s.vy + s.g * d;
+    if (plan.caido) { x = plan.tr.x; y = plan.tr.y; vx = plan.tr.ux; vy = 0; }
+  }
+
+  function escribir(px, py) {
+    carril.style.transform = 'translate3d(' + (px + origen.x).toFixed(2) + 'px, 0, 0)';
+    el.style.transform = 'translate3d(0, ' + (py + origen.y).toFixed(2) + 'px, 0)';
+  }
+
+  function retirar(a) { a.onfinish = null; a.cancel(); }
+
+  // Lo para donde esté. Con ms, la postura se asienta en ese tiempo; sin ms, se deja como va
+  // porque enseguida sale otro salto, que parte de ella
+  function detener(ms) {
+    leer();
+    var antes = ms && !sentado ? posturaActual() : null;
+    if (plan) {
+      plan.y.onfinish = null;
+      plan.ejes.forEach(retirar);
+      poses = poses.concat(plan.pistas);
+      plan = null;
+    }
+    descansando = false;
+    if (ms) {
+      poses.concat(giroAnim ? [giroAnim] : []).forEach(retirar);
+      poses = [];
+      giroAnim = null;
+    }
+    if (antes) ARTICULADAS.forEach(function (n, i) {
+      if (antes[i] !== REPOSO) poses.push(n.animate([{ transform: antes[i], easing: 'cubic-bezier(0.3, 1.5, 0.5, 1)' }, { transform: REPOSO }], { duration: ms }));
+    });
+    pintar();
+  }
+
+  // El giro no es un volteo seco: la cabeza se estrecha un poco, cambia de lado y se abre
+  function girar(izq, retraso) {
+    if (izq === facingLeft) return;
+    facingLeft = izq;
+    el.classList.toggle('face-left', izq);
+    if (sentado) return;
+    var a = izq ? 1 : -1;
+    if (giroAnim) giroAnim.cancel();
+    giroRetraso = retraso || 0;
+    giroAnim = giro.animate([
+      { transform: 'translate3d(0, 0, 0) scale(' + a + ', 1)', offset: 0, easing: 'ease-in' },
+      { transform: 'translate3d(0, ' + (2 * u).toFixed(2) + 'px, 0) scale(' + a * 0.8 + ', 1.015)', offset: 0.45 },
+      { transform: 'translate3d(0, ' + (2 * u).toFixed(2) + 'px, 0) scale(' + -a * 0.8 + ', 1.015)', offset: 0.45, easing: 'ease-out' },
+      { transform: 'translate3d(0, 0, 0) scale(' + -a + ', 1)', offset: 1 }
+    ], { duration: 230, delay: retraso || 0, fill: 'backwards' });
+  }
+
+  // ---------- BOTAR ----------
+  function impulso() {
+    var r = Math.random();
+    // Alturas distintas: saltitos, saltos normales y alguno grande
+    var alto = r < 0.28 ? azar(60, 105) : r < 0.8 ? azar(135, 215) : azar(235, 300);
+    var sitio = y - (ph - H) - 8;
+    if (bubble.classList.contains('show')) sitio -= bubbleH + 26;
+    alto = clamp(alto, 34, Math.max(34, sitio));
+    vy = -Math.sqrt(2 * G * alto);
+    if (Math.abs(vx) > 0.22) vx *= 0.75;            // lo que le quede de un lanzamiento
+    if (!vx || Math.random() < 0.35) {              // a veces cambia de rumbo
+      vx = (Math.random() < 0.5 ? -1 : 1) * azar(0.1, 0.2);
     }
   }
 
-  refreshPanels();
-  refreshGround();
-  y = yPrevia = groundTop - ph; // de pie en el suelo: en móvil, sobre la barra
+  function botar(desde, tarde) {
+    if (dormido || sentado || mode !== 'bounce') return;
+    quitar('respiro'); quitar('gesto');
+    if (desde !== 'aire') {
+      impulso();
+      noteLanding(ahora());
+    }
+    lanzar(trayecto(x, y, vx, vy, tunnelArmed, panelesSolidos()), { desde: desde, tarde: tarde });
+    if (tunnelArmed) { tunnelArmed = false; plan.colandose = true; }
+    el.classList.add('airborne');
+  }
+
+  // Ha cambiado algo en pleno salto: sigue desde el punto y la velocidad que lleva
+  function replantear() {
+    if (dormido || mode !== 'bounce' || !plan || plan.caido) return;
+    leer();
+    var cuela = tunnelArmed || (plan.colandose && y > suelo - 1);
+    acotarSuave(cuela);
+    if (y >= suelo - 2 && !cuela) { botar('reposo'); return; }
+    var colandose = plan.colandose;
+    lanzar(trayecto(x, y, vx, vy, cuela, panelesSolidos()), { desde: 'aire' });
+    plan.colandose = colandose || cuela;
+    tunnelArmed = false;
+  }
+
+  // Ha pisado
+  function caer() {
+    var p = plan;
+    if (!p || p.caido) return;
+    var t0 = typeof p.y.startTime === 'number' ? p.y.startTime : p.t0;
+    var tarde = clamp(ahora() - (t0 + p.Z - p.tarde), 0, 1000);
+    p.caido = true;
+    leer();
+    if (p.alCaer) { p.alCaer(); return; }
+    if (mode !== 'bounce') return;
+    if (p.colandose) scheduleTunnel();
+    if (audioALaVista && !perchDone) { startFlyToPerch(); return; }
+    hastaRespiro--;
+    var enSuelo = !p.tr.sobre;
+    if (enSuelo && (porDecir || hastaRespiro <= 0 || p.colandose)) { respirar(); return; }
+    // Si el equipo va ahogado y llega tarde, ya se ha asentado: coge impulso de nuevas
+    if (tarde > 70) botar('reposo'); else botar('cadena', tarde);
+  }
+
+  // Un respiro quieto en el suelo. La cola del salto lo deja asentado; luego, un gesto
+  function respirar() {
+    var ligero = raiz.classList.contains('ligero');
+    descansando = true;
+    el.classList.remove('airborne');
+    hastaRespiro = ligero ? 2 + (Math.random() * 2 | 0) : 3 + (Math.random() * 4 | 0);
+    var ms = ligero ? azar(1900, 2900) : azar(1100, 2200);
+    if (porDecir) {
+      showBubble(porDecir, 3000);
+      porDecir = '';
+      ms = 3200;
+    }
+    previsto = ahora() + ms;
+    poner('respiro', function () { botar('reposo'); }, ms);
+    poner('gesto', gesto, 520);
+  }
+
+  // Red de seguridad: si encadena aterrizajes en muy poco tiempo es que se
+  // ha quedado encajado en algún hueco. Se ignoran los paneles un momento y
+  // se le da un impulso franco para que salga sin que parezca un fallo.
+  function noteLanding(now) {
+    landings.push(now);
+    while (landings.length && now - landings[0] > 1600) landings.shift();
+    if (landings.length >= 4) {
+      landings.length = 0;
+      panelsMutedUntil = now + 1800;
+      vy = -Math.sqrt(2 * G * clamp(y - (ph - H) - 8, 34, 260));
+      vx = (vx >= 0 ? 1 : -1) * 0.2;
+    }
+  }
+
+  // ---------- GESTOS ----------
+  // Lo que cambia dentro del dibujo (párpados, boca) son dos estados, no una animación:
+  // un pintado al entrar y otro al salir, siempre quieto en el suelo.
+  function gestoDe(nodo, claves, ms) { poses.push(animar(nodo, claves, ms, 0)); }
+
+  function parpadeo(veces) {
+    el.classList.add('parpado');
+    poner('parpado', function () {
+      el.classList.remove('parpado');
+      if (veces > 1) poner('parpado', function () { parpadeo(veces - 1); }, 130);
+    }, 120);
+  }
+
+  function gesto() {
+    if (!descansando || dormido) return;
+    var r = Math.random(), d = Math.random() < 0.5 ? -1 : 1;
+    parpadeo(r < 0.4 ? 2 : 1);
+    if (raiz.classList.contains('ligero')) return;
+    if (r > 0.78 && !bubble.classList.contains('show')) {
+      // Bostezo: cabeza atrás, boca abierta y brazos que se estiran
+      poner('boca', function () {
+        el.classList.add('bosteza');
+        poner('boca', function () { el.classList.remove('bosteza'); }, 560);
+      }, 150);
+      gestoDe(cabeza, [[0, REPOSO, SUAVE], [260, P(0, -5, -d * 6), SUAVE], [620, P(0, -6, -d * 7), SUAVE], [900, P(0, 3, d), SUAVE], [1050, REPOSO]], 1050);
+      gestoDe(torso, [[0, REPOSO, SUAVE], [300, P(0, -3, 0, 0.98, 1.03), SUAVE], [650, P(0, -3, 0, 0.98, 1.03), SUAVE], [1050, REPOSO]], 1050);
+      gestoDe(brazoI, [[0, REPOSO, SUAVE], [340, P(0, -2, 46), SUAVE], [640, P(0, -2, 52), SUAVE], [1050, REPOSO]], 1050);
+      gestoDe(brazoD, [[0, REPOSO, SUAVE], [380, P(0, -2, -38), SUAVE], [660, P(0, -2, -44), SUAVE], [1050, REPOSO]], 1050);
+    } else {
+      // Mira a un lado, con las orejas detrás
+      gestoDe(cabeza, [[0, REPOSO, SUAVE], [240, P(d * 6, 1, d * 5), SUAVE], [760, P(d * 6, 1, d * 6), SUAVE], [1000, REPOSO]], 1000);
+      gestoDe(orejas, [[0, REPOSO, SUAVE], [300, P(d * 3, 1, d * 4), SUAVE], [800, P(d * 3, 1, d * 4), SUAVE], [1080, REPOSO]], 1080);
+    }
+  }
+
+  // ---------- SALTO CON DESTINO ----------
+  // Para posarse en el audio o plantarse junto a la caja. Si el destino se mueve mientras
+  // va de camino (alguien baja la página), al llegar corrige con otro salto.
+  function volarA(destino, alto, alLlegar, intentos) {
+    var d = destino();
+    var cima = Math.min(y, d.y) - alto;
+    // La gravedad se ajusta para que un salto largo no se haga eterno
+    var raices = Math.sqrt(y - cima) + Math.sqrt(d.y - cima);
+    var g = Math.max(G * 1.3, 2 * raices * raices / (840 * 840));
+    var v0 = -Math.sqrt(2 * g * (y - cima));
+    var T = -v0 / g + Math.sqrt(2 * (d.y - cima) / g);
+    var ux = (d.x - x) / T;
+    var deUnSalto = plan && !plan.caido && y < suelo - 4;
+    vuelo = { destino: destino, alto: alto, alLlegar: alLlegar };
+    el.classList.add('airborne');
+    lanzar({
+      tramos: [{ t: 0, d: T, x: x, y: y, vx: ux, vy: v0, g: g }], fin: T, giros: [], golpes: [],
+      sobre: null, colado: 0, x: d.x, y: d.y, ux: ux, uy: v0 + g * T
+    }, {
+      desde: deUnSalto ? 'aire' : 'reposo',
+      alCaer: function () {
+        var z = destino();
+        if (Math.abs(z.x - x) + Math.abs(z.y - y) > 14 && (intentos || 0) < 4) {
+          volarA(destino, 34, alLlegar, (intentos || 0) + 1);
+          return;
+        }
+        vuelo = null;
+        alLlegar();
+      }
+    });
+  }
+
+  // ---------- LA PUERTA DE LOS ESTADOS ----------
+  // Se cambia de estado por aquí y solo por aquí: borra los temporizadores del anterior, para
+  // lo que se estuviera moviendo (dejando a lelo justo donde está) y pone las clases del nuevo.
+  var DEL_ESTADO = ['reanudar', 'refunfuno', 'caducidad', 'posado', 'respiro', 'gesto', 'parpado', 'boca', 'arrebato', 'scroll'];
+
+  // conCola: acaba de caer donde quería, así que se deja que la cola del salto lo asiente
+  function cambiar(nuevo, enfurrunado, conCola) {
+    DEL_ESTADO.forEach(quitar);
+    if (mode === 'perched') soltarseDelDocumento();
+    detener(conCola || nuevo === 'bounce' || nuevo === 'flyTo' ? 0 : 200);
+    vuelo = null;
+    mode = nuevo;
+    var c = el.classList;
+    c.toggle('caught', nuevo === 'caught');
+    c.toggle('airborne', nuevo === 'bounce' || nuevo === 'flyTo');
+    c.toggle('punished', nuevo === 'punished' || nuevo === 'sulk' || !!enfurrunado);
+    c.toggle('sulking', nuevo === 'sulk');
+    c.remove('tantrum', 'parpado', 'bosteza');
+    if (nuevo === 'punished' || nuevo === 'sulk') girar(false);
+  }
+
+  // Coloca a lelo (y su bocadillo) en x, y. En pleno salto no hace falta: manda la animación
+  function pintar() {
+    if (plan) return;
+    escribir(x, y);
+    placeBubble();
+  }
+
+  // Donde le toca estar según lo que esté haciendo: tras un giro, un cambio de tamaño o al volver
+  function colocar() {
+    var d = mode === 'punished' ? asientoCaja() : mode === 'sulk' ? morrosTarget() : null;
+    if (mode === 'parked') d = { x: W - pw - 14, y: suelo - 13 };
+    if (mode === 'perched') { posarse(true); return; }
+    if (mode === 'flyTo' && vuelo) {
+      var v = vuelo;
+      detener();
+      acotar();
+      volarA(v.destino, v.alto, v.alLlegar);
+      return;
+    }
+    if (mode === 'bounce') {
+      if (plan && !plan.caido) { replantear(); return; }
+      detener();
+      acotar();
+      if (y < suelo - 2) botar('aire'); else botar('reposo');
+      return;
+    }
+    detener();
+    if (d) { x = d.x; y = d.y; } else acotar();
+    pintar();
+  }
+  function acotar() {
+    x = clamp(x, 0, Math.max(0, W - pw));
+    y = clamp(y, ph - H, suelo);
+  }
 
   // ---------- BOCADILLO ----------
   var bubbleW = 0;
   var bubbleH = 0;
-  // Con la propiedad `translate` se mueve sin recalcular la página y sin pisar el
-  // transform de su animación de entrada. Los navegadores viejos van con left/top.
-  var conTranslate = 'translate' in bubble.style;
+  var globoDx = 0; // dónde va respecto a lelo
+  var globoDy = 0;
 
   function showBubble(html, autoHideMs) {
-    clearTimeout(bubbleTimer);
+    quitar('bocadillo');
     bubble.innerHTML = html;
     // Solo intercepta el dedo si trae enlace; si no, se puede tocar la web
     // a través de él en vez de tener que esperar a que se vaya.
@@ -387,63 +1105,46 @@ function lelo() {
     bubble.classList.add('show');
     bubbleW = bubble.offsetWidth; // se miden una vez: no cambian mientras está a la vista
     bubbleH = bubble.offsetHeight;
-    if (arco) leerArco();
     placeBubble();
-    despertar(); // si va botando, el bocadillo tiene que seguirlo
-    if (autoHideMs) bubbleTimer = setTimeout(hideBubble, autoHideMs);
+    if (autoHideMs) poner('bocadillo', hideBubble, autoHideMs);
   }
 
   function hideBubble() {
-    clearTimeout(bubbleTimer);
+    quitar('bocadillo');
     bubble.classList.remove('show');
   }
 
   function placeBubble() {
     if (!bubble.classList.contains('show')) return;
-
-    // Si el panda asoma fuera de la pantalla (cruzando de un lado a otro),
-    // el bocadillo no puede seguirlo y se quedaría clavado en el borde:
-    // mejor retirarlo. Se respeta cuando está atrapado o posado, que ahí
-    // el panda no se mueve.
-    if (mode === 'bounce' && (x < 4 || x + pw > W - 4)) { hideBubble(); return; }
-
-    var bw = bubbleW;
-    var bh = bubbleH;
-    var bx = Math.min(Math.max(x + pw * 0.55, 8), W - bw - 8);
-    var by = y - bh - 18;
-    if (by < 8) {
-      by = y + ph + 18;
-      bubble.classList.add('below');
-    } else {
-      bubble.classList.remove('below');
-    }
-    if (conTranslate) {
-      bubble.style.translate = bx + 'px ' + by + 'px';
-    } else {
-      bubble.style.left = bx + 'px';
-      bubble.style.top = by + 'px';
-    }
+    leer();
+    var arriba = H + y - ph;
+    globoDx = clamp(x + pw * 0.55, 8, Math.max(8, W - bubbleW - 8)) - x;
+    var debajo = arriba - bubbleH - 18 < 8;
+    globoDy = debajo ? 18 + bubbleH : -ph - 18;
+    bubble.classList.toggle('below', debajo);
+    globo.style.transform = 'translate3d(' + (x + globoDx + origen.x).toFixed(1) + 'px, 0, 0)';
+    globoY.style.transform = 'translate3d(0, ' + (y + globoDy + origen.y).toFixed(1) + 'px, 0)';
   }
 
   // ---------- CASTIGO ----------
+  // El sitio definitivo de la caja, aunque todavía esté entrando con su transición
   function boxRect() {
-    return boxFront.getBoundingClientRect();
+    var l = boxFront.offsetLeft, t = boxFront.offsetTop, w = boxFront.offsetWidth, h = boxFront.offsetHeight;
+    return { left: l, top: t, right: l + w, bottom: t + h, width: w, height: h };
   }
 
   // ¿El panda está sobre la caja ahora mismo?
   function overBox() {
     var r = boxRect();
     var cx = x + pw / 2;
-    var cy = y + ph / 2;
+    var cy = H + y - ph / 2;
     return cx > r.left - 30 && cx < r.right + 30 && cy > r.top - 70 && cy < r.bottom + 30;
   }
 
-  // Lo coloca metido en la caja: asoma de la cintura para arriba
-  function seatInBox() {
+  // Metido en la caja: asoma de la cintura para arriba
+  function asientoCaja() {
     var r = boxRect();
-    x = r.left + (r.width - pw) / 2;
-    y = r.top - ph * 0.52;
-    pintar();
+    return { x: r.left + (r.width - pw) / 2, y: r.top + ph * 0.48 - H };
   }
 
   // ---------- MORROS: plantado junto a la caja ----------
@@ -459,41 +1160,38 @@ function lelo() {
     if (izq >= 6) sx = izq;
     else if (der + pw <= W - 6) sx = der;
     else sx = Math.max(6, izq);
-    return { x: sx, y: r.bottom - ph };
+    return { x: sx, y: r.bottom - H };
   }
 
   function punish() {
-    clearTimeout(resumeTimer);
-    pararArco();
-    mode = 'punished';
-    vx = 0; vy = 0;
-    tunneling = false;
+    var x0 = x, y0 = y;
     tunnelArmed = false;
-    fly = null;
-    setCaughtPose(false);
-    el.classList.add('punished');
-    el.classList.remove('airborne', 'face-left', 'sulking');
+    cambiar('punished');
     boxShow(true);
-    seatInBox();
-    despertar(800); // la caja aparece con una transición: hay que seguirla
+    boxHot(false); // el resalte es solo mientras lo arrastras por encima
+    colocar();
+    if (!sentado) {
+      // Cae dentro
+      poses.push(carril.animate([{ transform: 'translate3d(' + x0 + 'px, 0, 0)' }, { transform: 'translate3d(' + x + 'px, 0, 0)' }], { duration: 190, easing: 'ease-out' }));
+      poses.push(el.animate([{ transform: 'translate3d(0, ' + y0 + 'px, 0)' }, { transform: 'translate3d(0, ' + y + 'px, 0)' }], { duration: 210, easing: 'cubic-bezier(0.4, 0, 0.9, 0.6)' }));
+    }
 
     // Pataleta breve al caer dentro
     el.classList.add('tantrum');
-    setTimeout(function () { el.classList.remove('tantrum'); }, 900);
+    poner('arrebato', function () { el.classList.remove('tantrum'); }, 900);
 
     showBubble('¡Oye! ¿En serio?', 2600);
     scheduleGrumble(true);
   }
 
   function scheduleGrumble(first) {
-    clearTimeout(grumbleTimer);
     // En pantalla pequeña habla menos y menos rato: la gracia se mantiene,
     // pero deja de taparle la web a quien está leyendo.
     var movil = pantallaPequena();
     var delay = first
       ? (movil ? 7000 : 5000) + Math.random() * (movil ? 5000 : 3000)
       : (movil ? 17000 : 9000) + Math.random() * (movil ? 16000 : 9000);
-    grumbleTimer = setTimeout(function () {
+    poner('refunfuno', function () {
       if (mode !== 'punished' && mode !== 'sulk') return;
       // Dentro de la caja se queja del castigo; fuera, de que sigue esperando
       var enMorros = mode === 'sulk';
@@ -514,54 +1212,25 @@ function lelo() {
     }, delay);
   }
 
-  function freeFromBox() {
-    clearTimeout(grumbleTimer);
-    el.classList.remove('punished', 'sulking', 'tantrum');
-    boxShow(false);
-  }
-
   // Salta fuera de la caja y se queda plantado al lado, de brazos cruzados,
   // hasta que llegue el correo o se le pase el enfado.
   function saltarAMorros(conMensaje) {
-    clearTimeout(resumeTimer);
-    clearTimeout(grumbleTimer);
-    tunneling = false;
     tunnelArmed = false;
-    vx = 0; vy = 0;
-    setCaughtPose(false);
     boxShow(true);
-    el.classList.add('punished');
-    el.classList.remove('airborne', 'face-left', 'tantrum');
-
-    if (reduceMotion) {
-      var t = morrosTarget();
-      x = t.x; y = t.y;
+    if (sentado) {
       entrarEnMorros(conMensaje);
       return;
     }
-
-    pararArco();
-
-    fly = {
-      x0: x, y0: y,
-      t0: performance.now(),
-      dur: 520,
-      arc: 70,
-      destino: morrosTarget,
-      alTerminar: function () { entrarEnMorros(conMensaje); }
-    };
-    mode = 'flyTo';
-    el.classList.add('airborne');
-    despertar();
+    cambiar('flyTo', true);
+    girar(false);
+    volarA(morrosTarget, 60, function () { entrarEnMorros(conMensaje); });
   }
 
   function entrarEnMorros(conMensaje) {
-    mode = 'sulk';
-    despertar(800);
-    el.classList.remove('airborne');
-    // 'sulking' cambia solo la mirada: boca de enfado, pero ceja levantada
-    el.classList.add('punished', 'sulking');
-    pulse('squash');
+    cambiar('sulk', true, true);
+    var d = morrosTarget();
+    x = d.x; y = d.y;
+    pintar();
     // Con caducidad: un bocadillo clavado en pantalla acaba estorbando, y
     // para volver a verlo basta con tocarlo.
     if (conMensaje) {
@@ -574,29 +1243,39 @@ function lelo() {
   // El enfado caduca solo: si nadie deja el correo, a los 25 minutos vuelve
   // a botar como si nada para no dejar la web bloqueada de por vida.
   function vigilarCaducidad() {
-    clearTimeout(caducidadTimer);
-    caducidadTimer = setTimeout(function () {
+    poner('caducidad', function () {
       if (mode !== 'sulk') return;
       if (sigueEnfadado()) { vigilarCaducidad(); return; }
       volverANormal(false);
     }, 20000);
   }
 
+  // Vuelve a botar desde donde esté, con un salto franco hacia el centro
+  function retomar(haciaAdentro) {
+    cambiar('bounce');
+    acotarSuave();
+    hastaRespiro = 3;
+    if (haciaAdentro) vx = (x > W / 2 ? -1 : 1) * 0.15;
+    if (y < suelo - 2) {
+      // Está en alto: se impulsa desde ahí mismo
+      vy = -Math.sqrt(2 * G * clamp(y - (ph - H) - 8 - (bubble.classList.contains('show') ? bubbleH + 26 : 0), 14, 90));
+      botar('aire');
+    } else botar('reposo');
+  }
+  // Dentro de la pantalla; en móvil puede estar asomando por un lado, y colándose, por abajo
+  function acotarSuave(cuela) {
+    x = clamp(x, enMovil ? -pw : 0, enMovil ? W : W - pw);
+    if (!cuela) y = Math.min(y, suelo);
+  }
+
   // Se le pasa el enfado: sale de la caja, se despide y retoma los saltos
   function volverANormal(perdonado) {
-    clearTimeout(grumbleTimer);
-    clearTimeout(caducidadTimer);
     borrarEnfado();
-    el.classList.remove('punished', 'sulking', 'tantrum');
     boxShow(false);
-    fly = null;
     if (perdonado) showBubble(MSG_PAZ, 4000);
     else hideBubble();
-    if (reduceMotion) { park(); return; }
-    mode = 'bounce';
-    vy = -9;
-    vx = (x > W / 2 ? -1 : 1) * 2.6;
-    despertar();
+    if (sentado) { park(); return; }
+    retomar(true);
   }
 
   // Puente para el resto de la web: al enviar un formulario con correo se
@@ -604,7 +1283,7 @@ function lelo() {
   window.leloPerdona = function () {
     apuntarCorreo();
     borrarEnfado();
-    if (mode !== 'sulk' && mode !== 'punished') return;
+    if (mode !== 'sulk' && mode !== 'punished' && !(mode === 'flyTo' && el.classList.contains('punished'))) return;
     volverANormal(true);
   };
 
@@ -673,7 +1352,16 @@ function lelo() {
     return panel;
   }
 
-  function abrirPanel() {
+  // Con el formulario abierto, lo de detrás ni se toca ni se recorre con el tabulador
+  function fondoQuieto(si) {
+    Array.prototype.forEach.call(document.body.children, function (n) { if (n !== panel) n.inert = si; });
+  }
+
+  var abiertoConTeclado = false;
+
+  function abrirPanel(conTeclado) {
+    if (panelAbierto) return;
+    abiertoConTeclado = !!conTeclado;
     construirPanel();
     hideBubble();
     // El panda de carne y hueso se aparta: dentro del panel ya hay otro
@@ -682,6 +1370,9 @@ function lelo() {
 
     panel.classList.add('open');
     document.body.style.overflow = 'hidden';
+    fondoQuieto(true);
+    // El botón «atrás» del móvil cierra el formulario en vez de sacar de la web
+    history.pushState({ lelo: true }, '');
     setTimeout(function () {
       var primero = panel.querySelector('input[name="name"]');
       if (primero) primero.focus();
@@ -692,13 +1383,22 @@ function lelo() {
     if (e.key === 'Escape' && panelAbierto) cerrarPanel();
   });
 
-  function cerrarPanel() {
-    if (!panel) return;
+  function quitarPanel() {
     panel.classList.remove('open');
     document.body.style.overflow = '';
+    fondoQuieto(false);
     panelAbierto = false;
     apartar();
+    if (abiertoConTeclado) el.focus({ preventScroll: true });
   }
+
+  function cerrarPanel() {
+    if (!panelAbierto) return;
+    quitarPanel();
+    if (history.state && history.state.lelo) history.back();
+  }
+
+  window.addEventListener('popstate', function () { if (panelAbierto) quitarPanel(); });
 
   function enviarPanel(e) {
     e.preventDefault();
@@ -734,42 +1434,19 @@ function lelo() {
     });
   }
 
-  // ---------- POSES ----------
-  function setCaughtPose(on) {
-    el.classList.toggle('caught', on);
-    // Al cogerlo manda la cara de atrapado, aunque viniera de morros: si no,
-    // las reglas del enfado ganaban y los dos estados se veían igual.
-    if (on) el.classList.remove('punished', 'sulking');
-    el.classList.remove('airborne');
-  }
-
-  function pulse(cls) {
-    el.classList.remove('squash', 'stretch');
-    // reflow para reiniciar la transición
-    void el.offsetWidth;
-    el.classList.add(cls);
-    setTimeout(function () { el.classList.remove(cls); }, 170);
-  }
-
   // ---------- INTERACCIÓN: atraparlo y arrastrarlo ----------
   var drag = null; // { id, offX, offY, startX, startY, lastX, lastY, lastT, vx, vy, moved }
 
-  function clamp(v, min, max) { return Math.min(Math.max(v, min), max); }
-
   function catchPanda(desdeCaja) {
-    clearTimeout(resumeTimer);
-    clearTimeout(grumbleTimer);
-    pararArco(); // deja en x, y el punto exacto del salto en el que lo has cogido
-    if (mode === 'flyTo') fly = null;
+    leer(); // el punto exacto del salto en el que lo has cogido
     // Si lo atrapan mientras se cuela por abajo, se cancela el efecto
     // (si no, al soltarlo seguiría cayendo fuera de la pantalla).
-    if (tunneling || tunnelArmed) scheduleTunnel(); // si no, no volvería a colarse nunca
-    if (tunneling) { tunneling = false; y = Math.min(y, groundTop - ph); }
+    if (tunnelArmed || (plan && plan.colandose)) scheduleTunnel();
     tunnelArmed = false;
-    despertar(200);
-    mode = 'caught';
-    vx = 0; vy = 0;
-    setCaughtPose(true);
+    porDecir = '';
+    cambiar('caught');
+    y = Math.min(y, suelo);
+    pintar();
     if (yaNosDioCorreo()) {
       showBubble(MSG_AMIGO[Math.floor(Math.random() * MSG_AMIGO.length)], 4000);
       return;
@@ -785,35 +1462,35 @@ function lelo() {
   // Suelta al panda; si viene de un lanzamiento, hereda la velocidad de la mano
   function releasePanda(throwVx, throwVy) {
     if (mode !== 'caught') return;
-    setCaughtPose(false);
 
     // Si sigue enfadado no vuelve a botar: se planta al lado de la caja.
     // Antes se soltaba y se iba dando saltos, y no daba tiempo ni a leer
     // lo que pedía.
     if (sigueEnfadado()) { saltarAMorros(MSG_MORROS); return; }
 
-    el.classList.remove('punished', 'sulking', 'tantrum');
     boxShow(false);
-    if (reduceMotion) { hideBubble(); mode = 'parked'; return; }
-    mode = 'bounce';
+    hideBubble();
+    if (sentado) { cambiar('parked'); pintar(); return; }
+    cambiar('bounce');
+    acotarSuave();
+    hastaRespiro = 3;
     if (typeof throwVx === 'number' && (Math.abs(throwVx) > 1 || Math.abs(throwVy) > 1)) {
-      vx = clamp(throwVx, -7, 7);
-      vy = clamp(throwVy, -10, 6);
-      hideBubble();
+      vx = clamp(throwVx, -7, 7) * 0.06;
+      vy = clamp(throwVy, -10, 6) * (throwVy < 0 ? 0.085 : 0.06);
     } else {
-      vy = -8;
-      vx = (Math.random() < 0.5 ? -1 : 1) * (2 + Math.random() * 1.5);
-      hideBubble();
+      vy = -Math.sqrt(2 * G * clamp(y - (ph - H) - 8, 14, 70));
+      vx = (Math.random() < 0.5 ? -1 : 1) * azar(0.1, 0.18);
     }
-    despertar();
+    botar(y >= suelo - 2 && vy > -0.2 ? 'reposo' : 'aire');
   }
+
+  function soltarLuego(ms) { poner('reanudar', function () { releasePanda(); }, ms); }
 
   el.addEventListener('pointerdown', function (e) {
     e.preventDefault();
     try { el.setPointerCapture(e.pointerId); } catch (err) {}
     var desde = mode;
     var desdeCaja = desde === 'punished';
-    if (desdeCaja) { guardarEnfado(); freeFromBox(); } // sacarlo de la caja
     catchPanda(desdeCaja || sigueEnfadado());
     boxShow(true); // al arrastrar se descubre dónde soltarlo
     drag = {
@@ -825,24 +1502,31 @@ function lelo() {
       startY: e.clientY,
       lastX: e.clientX,
       lastY: e.clientY,
-      lastT: performance.now(),
+      lastT: ahora(),
       vx: 0,
       vy: 0,
-      moved: false
+      moved: false,
+      pinta: 0
     };
   });
 
   el.addEventListener('pointermove', function (e) {
     if (!drag || e.pointerId !== drag.id) return;
     x = clamp(e.clientX - drag.offX, 0, W - pw);
-    y = clamp(e.clientY - drag.offY, 0, H - ph);
+    y = clamp(e.clientY - drag.offY, ph - H, 0);
     if (!drag.moved && Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > 8) {
       drag.moved = true;
     }
-    boxHot(overBox()); // resalta si va a caer dentro
-    despertar(200);
+    if (!drag.pinta) {
+      drag.pinta = requestAnimationFrame(function () {
+        if (!drag) return;
+        drag.pinta = 0;
+        pintar();
+        boxHot(overBox()); // resalta si va a caer dentro
+      });
+    }
     // Velocidad de la mano (suavizada) para poder lanzarlo
-    var t = performance.now();
+    var t = ahora();
     var dt = Math.max(t - drag.lastT, 1);
     drag.vx = drag.vx * 0.75 + ((e.clientX - drag.lastX) / dt * 16) * 0.25;
     drag.vy = drag.vy * 0.75 + ((e.clientY - drag.lastY) / dt * 16) * 0.25;
@@ -856,11 +1540,12 @@ function lelo() {
     var wasDrag = drag.moved;
     var tvx = drag.vx;
     var tvy = drag.vy;
+    var desde = drag.desde;
     // Al castigo se va arrastrándolo. Un simple toque cuando pasa por esa esquina no
     // cuenta: lo castigaba sin querer y te quedabas sin leer lo que decía.
     var onBox = overBox() && (wasDrag || drag.desde === 'punished');
     drag = null;
-    clearTimeout(resumeTimer);
+    pintar();
 
     if (onBox) {
       // Soltado sobre la caja: a pensar en lo que ha hecho
@@ -868,29 +1553,29 @@ function lelo() {
       return;
     }
 
+    // Fuera de la caja de verdad: ahora sí queda enfadado (tocarlo dentro no cuenta)
+    if (desde === 'punished') guardarEnfado();
     boxShow(false);
-    if (wasDrag) {
-      // Lo has movido: retoma los saltos justo donde lo dejas
-      releasePanda(tvx, tvy);
-    } else {
-      // Toque simple: se queda un momento para que leas el bocadillo
-      resumeTimer = setTimeout(function () { releasePanda(); }, 3500);
-    }
+    // Lo has movido: retoma los saltos justo donde lo dejas
+    if (wasDrag) releasePanda(tvx, tvy);
+    // Toque simple: se queda un momento para que leas el bocadillo
+    else soltarLuego(3500);
   }
   el.addEventListener('pointerup', onPointerRelease);
   el.addEventListener('pointercancel', onPointerRelease);
+  el.addEventListener('lostpointercapture', onPointerRelease);
 
   el.addEventListener('keydown', function (e) {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
       if (mode === 'punished') {
         guardarEnfado();
-        freeFromBox();
+        boxShow(false);
         catchPanda(true);
-        resumeTimer = setTimeout(releasePanda, 5000);
+        soltarLuego(5000);
       }
       else if (mode === 'caught') releasePanda();
-      else { catchPanda(); resumeTimer = setTimeout(releasePanda, 5000); }
+      else { catchPanda(); soltarLuego(5000); }
     }
   });
 
@@ -903,7 +1588,7 @@ function lelo() {
     if (enlace.classList.contains('lelo-cta')) {
       e.preventDefault();
       releasePanda();
-      abrirPanel();
+      abrirPanel(e.detail === 0); // 0: lo ha pulsado con el teclado
       return;
     }
     releasePanda();
@@ -915,12 +1600,12 @@ function lelo() {
   // que cualquiera que pase por la web lo vea al menos una vez; después se
   // espacia para que siga siendo una sorpresa.
   function scheduleTunnel(first) {
-    var delay = first ? 11000 + Math.random() * 7000   // 11–18 s
-                      : 32000 + Math.random() * 25000; // 32–57 s
-    setTimeout(function () {
-      if (mode === 'bounce') tunnelArmed = true;
-      else scheduleTunnel(); // ocupado (atrapado o posado): se reintenta
-    }, delay);
+    poner('tunel', function () {
+      if (mode !== 'bounce') { scheduleTunnel(); return; } // ocupado (atrapado o posado): se reintenta
+      tunnelArmed = true;
+      leer();
+      if (y < suelo - 20) replantear(); // ya está en el aire: esta misma caída se cuela
+    }, first ? azar(11000, 18000) : azar(32000, 57000));
   }
 
   var TAUNTS = [
@@ -930,456 +1615,207 @@ function lelo() {
     'Pssst… que me puedes agarrar.'
   ];
 
-  // Provocación ocasional para que se entienda que se le puede atrapar
+  // Provocación ocasional para que se entienda que se le puede atrapar. La suelta parado: al
+  // pisar suelo se detiene, lo dice mirándote y sigue. Se lee mejor y no hay que perseguirlo.
   function scheduleTaunt(first) {
-    var delay = first ? 7000 + Math.random() * 6000    // 7–13 s
-                      : 20000 + Math.random() * 18000; // 20–38 s
-    setTimeout(function () {
-      if (mode === 'bounce' && !bubble.classList.contains('show') && !tunneling) {
-        showBubble(TAUNTS[Math.floor(Math.random() * TAUNTS.length)], 3200);
+    poner('pulla', function () {
+      if (mode === 'bounce' && !bubble.classList.contains('show')) {
+        porDecir = TAUNTS[Math.floor(Math.random() * TAUNTS.length)];
       }
       scheduleTaunt();
-    }, delay);
-  }
-
-  if (!reduceMotion) {
-    scheduleTunnel(true);
-    scheduleTaunt(true);
+    }, first ? azar(7000, 13000) : azar(20000, 38000));
   }
 
   // ---------- SECCIÓN DE AUDIO: posarse ----------
   var wfSection = document.getElementById('waveform-section');
   var wfPanel = wfSection ? (wfSection.querySelector('.waveform-glass') || wfSection) : null;
 
-  if (wfPanel && !reduceMotion && 'IntersectionObserver' in window) {
-    var wfObserver = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting && !perchDone && mode === 'bounce') {
-          startFlyToPerch();
-        } else if (!entry.isIntersecting && mode === 'perched') {
-          hopOff();
-        }
-      });
-    }, { threshold: 0.35 });
-    wfObserver.observe(wfSection);
+  if (wfPanel && !sentado && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) {
+      audioALaVista = entries[entries.length - 1].isIntersecting;
+      if (dormido) return;
+      if (audioALaVista && !perchDone && mode === 'bounce') startFlyToPerch();
+      else if (!audioALaVista && mode === 'perched') hopOff();
+    }, { threshold: 0.35 }).observe(wfSection);
   }
 
+  // Se mide la maqueta y no lo que se ve: la sección entra deslizándose al aparecer y, si se
+  // apunta a donde está ahora, al llegar ya no está
   function perchTarget() {
-    var r = wfPanel.getBoundingClientRect();
+    var izq = 0, arriba = 0;
+    for (var n = wfPanel; n; n = n.offsetParent) { izq += n.offsetLeft; arriba += n.offsetTop; }
+    izq -= window.pageXOffset;
+    arriba -= window.pageYOffset;
     return {
-      x: Math.min(Math.max(r.right - pw - 28, 8), W - pw - 8),
-      y: r.top - ph + 10 // los pies pisan el borde superior del panel
+      x: Math.min(Math.max(izq + wfPanel.offsetWidth - pw - 28, 8), W - pw - 8),
+      y: clamp(arriba + 10 - H, ph * 0.75 - H, suelo) // los pies pisan el borde superior del panel
     };
   }
 
   function startFlyToPerch() {
-    pararArco();
-    perchDone = true;
-    fly = { x0: x, y0: y, t0: performance.now(), dur: 850, arc: 130 };
-    mode = 'flyTo';
-    el.classList.add('airborne');
-    despertar();
+    if (plan && plan.colandose) return; // está cruzando el suelo: ya irá cuando caiga
+    hideBubble();
+    cambiar('flyTo');
+    volarA(perchTarget, 42, posarse);
+  }
+
+  // Posado se queda pegado al documento, no a la pantalla: sube y baja con la página sin que
+  // nadie lo mueva. Antes medía el panel en cada fotograma, justo donde trabaja la onda.
+  var origen = { x: 0, y: 0 };
+
+  function posarse(soloColocar) {
+    if (soloColocar !== true) {
+      if (!audioALaVista) { retomar(true); return; }
+      perchDone = true; // solo cuenta si ha llegado
+      cambiar('perched', false, true);
+      poner('posado', hopOff, 14000); // no se queda eternamente
+    }
+    var d = perchTarget();
+    x = d.x; y = d.y;
+    carril.classList.add('posado');
+    globo.classList.add('posado');
+    carril.style.transform = 'none';
+    var o = carril.getBoundingClientRect();
+    origen = { x: -o.left, y: H - o.top };
+    pintar();
+    if (soloColocar !== true) showBubble(MSG_VOLUMEN, 5000);
+  }
+
+  function soltarseDelDocumento() {
+    var r = el.getBoundingClientRect();
+    carril.classList.remove('posado');
+    globo.classList.remove('posado');
+    origen = { x: 0, y: 0 };
+    x = r.left;
+    y = r.bottom - H;
   }
 
   function hopOff() {
     if (mode !== 'perched') return;
     hideBubble();
-    mode = 'bounce';
-    vy = -8;
-    vx = (x > W / 2 ? -1 : 1) * 2.6;
-    despertar();
+    retomar(true);
   }
 
-  // ---------- FÍSICA ----------
-  // Un paso de 1/60 s. En móvil solo se usa si el navegador no sabe animar por su
-  // cuenta: lo normal es que vaya por SALTOS, más abajo.
-  function bouncePhysics() {
-    vy = Math.min(vy + GRAVITY, MAX_FALL);
-    x += vx;
-    y += vy;
+  // ---------- DORMIR Y DESPERTAR ----------
+  // Con un vídeo, el panel del correo o el teclado abiertos, lelo se aparta: si no, botaba
+  // encima del formulario que se está rellenando.
+  var tactil = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+  var altoMax = window.innerHeight;
+  var anchoDelAlto = window.innerWidth;
 
-    el.classList.toggle('airborne', true);
-
-    // Bordes laterales:
-    // - PC: rebota contra ellos
-    // - móvil: efecto túnel, sale por un lado y entra por el otro
-    if (mobileMq.matches) {
-      if (x >= W) { x = -pw + 2; hideBubble(); }
-      else if (x + pw <= 0) { x = W - 2; hideBubble(); }
-    } else {
-      if (x <= 0) { x = 0; vx = Math.abs(vx); pulse('stretch'); }
-      else if (x + pw >= W) { x = W - pw; vx = -Math.abs(vx); pulse('stretch'); }
-    }
-
-    if (tunneling) {
-      // Se ha colado por abajo: sigue cayendo hasta desaparecer y entra
-      // de nuevo por arriba, como si la pantalla diera la vuelta.
-      if (y > H + 10) {
-        y = -ph;
-        vy = Math.max(vy, 3);
-        tunneling = false;
-        scheduleTunnel();
-      }
-    } else {
-      // Techo (solo subiendo: al volver por arriba tiene que entrar cayendo)
-      if (y <= 0 && vy < 0) { y = 0; vy = Math.abs(vy) * 0.6; }
-
-      // Suelo (en móvil, la barra de pestañas): aterriza y vuelve a saltar
-      if (y + ph >= groundTop) {
-        if (tunnelArmed) {
-          // En vez de rebotar, rompe el límite de abajo
-          tunnelArmed = false;
-          tunneling = true;
-          vy = Math.max(vy, 6);
-          hideBubble();
-        } else {
-          y = groundTop - ph;
-          landAndJump();
-        }
-      }
-    }
-
-    // Paneles de cristal: se impulsa solo con los que ahora mismo "elige"
-    // sólidos. En móvil no hay colisiones con paneles: solo bordes del
-    // dispositivo (con túnel lateral) y la barra de pestañas como suelo.
-    var now = performance.now();
-    if (now - lastRectRefresh > 400) {
-      if (!mobileMq.matches) refreshRects();
-      refreshGround();
-      lastRectRefresh = now;
-    }
-    if (!mobileMq.matches && !tunneling && now >= panelsMutedUntil) {
-      for (var i = 0; i < panelRects.length; i++) {
-        var r = panelRects[i].r;
-        if (x + pw < r.left || x > r.right || y + ph < r.top || y > r.bottom) continue;
-        if (!isSolid(panelRects[i].el, now)) continue;
-
-        var overlapTop = y + ph - r.top;
-        var overlapBottom = r.bottom - y;
-        var overlapLeft = x + pw - r.left;
-        var overlapRight = r.right - x;
-        var m = Math.min(overlapTop, overlapBottom, overlapLeft, overlapRight);
-
-        // Si está muy hundido (el panel se volvió sólido con el panda dentro),
-        // lo dejamos pasar en lugar de teletransportarlo
-        if (m > 34) continue;
-
-        if (m === overlapTop && vy > 0) {          // cae sobre el panel → rebota
-          y = r.top - ph;
-          landAndJump();
-        } else if (m === overlapBottom && vy < 0) { // golpea por debajo
-          // Si empujarlo hacia abajo lo dejaría sin hueco hasta el suelo,
-          // se le deja pasar: era la causa de los botes rápidos encadenados
-          // (bajaba, tocaba suelo, saltaba, volvía a golpear, sin fin).
-          if (r.bottom + ph > groundTop - 4) continue;
-          y = r.bottom;
-          vy = Math.abs(vy) * 0.5;
-        } else if (m === overlapLeft && vx > 0) {   // lateral izquierdo del panel
-          x = r.left - pw;
-          vx = -Math.abs(vx);
-          pulse('stretch');
-        } else if (m === overlapRight && vx < 0) {  // lateral derecho del panel
-          x = r.right;
-          vx = Math.abs(vx);
-          pulse('stretch');
-        } else {
-          continue; // no procede corregir con este panel
-        }
-
-        // Una colisión por fotograma: resolver dos a la vez producía
-        // correcciones contradictorias y el rebote se veía atascado.
-        break;
-      }
-    }
-
-    orientar();
+  function tecladoAbierto() {
+    if (!tactil) return false;
+    if (window.innerWidth !== anchoDelAlto) { anchoDelAlto = window.innerWidth; altoMax = 0; }
+    altoMax = Math.max(altoMax, window.innerHeight);
+    var a = document.activeElement;
+    if (!a || !/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || /^(checkbox|radio|button|submit)$/.test(a.type)) return false;
+    var vv = window.visualViewport;
+    var alto = vv ? Math.min(vv.height * vv.scale, window.innerHeight) : window.innerHeight;
+    return altoMax - alto > 140;
   }
 
-  // Orientación según la dirección
-  function orientar() {
-    if (vx < -0.2 && !facingLeft) { facingLeft = true; el.classList.add('face-left'); }
-    else if (vx > 0.2 && facingLeft) { facingLeft = false; el.classList.remove('face-left'); }
+  function apartar() {
+    var aparte = panelAbierto || !!(modal && modal.classList.contains('open')) || tecladoAbierto();
+    if (aparte === escondido) return;
+    escondido = aparte;
+    [carril, el, bubble, boxBack, boxFront].forEach(function (n) {
+      n.style.visibility = aparte ? 'hidden' : '';
+    });
+    revisarSueno();
   }
 
-  function landAndJump() {
-    pulse('squash');
-    el.classList.remove('airborne');
-    impulso();
-  }
-
-  function impulso() {
-    vy = -(6.5 + Math.random() * 3);            // impulso del salto
-    if (Math.random() < 0.35) {                  // a veces cambia de rumbo
-      vx = (Math.random() < 0.5 ? -1 : 1) * (1.8 + Math.random() * 1.8);
-    }
-    noteLanding(performance.now());
-  }
-
-  // ---------- SALTOS EN MÓVIL ----------
-  // En móvil lelo no choca con los paneles: solo hay suelo y túnel lateral, así que al
-  // despegar ya se sabe el salto entero. Se calcula de una vez, con la misma física, y
-  // se le entrega al navegador como animación: la mueve la GPU y JavaScript no vuelve a
-  // trabajar hasta que aterriza. Va fluido aunque el procesador esté ocupado.
-  function porSaltos() {
-    return mobileMq.matches && typeof el.animate === 'function';
-  }
-
-  function inclinacion() { return Math.max(-8, Math.min(8, vx * 2)); }
-
-  // Aplastamiento de los primeros 330 ms tras tocar suelo, muestreado cada 4 pasos
-  // (es la misma curva que .squash, pero dentro de la propia animación)
-  var APLASTE = [0, 0.58, 0.95, 0.7, 0.22];
-
-  function despegar(trasAterrizar) {
-    refreshGround();
-    orientar();
-    el.classList.add('airborne');
-
-    var giro = ') rotate(' + inclinacion() + 'deg) scale(';
-    var xs = [x], ys = [y], vys = [vy], puntos = [];
-    var cx = x, cy = y, cvy = vy, colado = tunneling, finTunel = 0, i = 0, fin = false;
-
-    function punto(paso, px, py) {
-      var k = trasAterrizar && paso % 4 === 0 ? (APLASTE[paso / 4] || 0) : 0;
-      // El aplaste va desde los pies: se baja lo que encoge por arriba
-      puntos.push({
-        paso: paso,
-        transform: 'translate3d(' + px.toFixed(2) + 'px,' + (py + ph * 0.08 * k).toFixed(2) + 'px,0' +
-          giro + (1 + 0.12 * k).toFixed(3) + ',' + (1 - 0.16 * k).toFixed(3) + ')'
-      });
-    }
-    punto(0, cx, cy);
-
-    while (!fin && i < 1200) { // 20 s de tope, por si acaso
-      i++;
-      cvy = Math.min(cvy + GRAVITY, MAX_FALL);
-      var ax = cx + vx, ay = cy + cvy;
-      cx = ax; cy = ay;
-
-      // Túnel lateral: sale por un lado y entra por el otro
-      if (cx >= W) cx = -pw + 2;
-      else if (cx + pw <= 0) cx = W - 2;
-
-      if (colado) {
-        // Sigue cayendo hasta desaparecer y entra de nuevo por arriba
-        if (cy > H + 10) { cy = -ph; cvy = Math.max(cvy, 3); colado = false; finTunel = i; }
-      } else {
-        if (cy <= 0 && cvy < 0) { cy = 0; cvy = Math.abs(cvy) * 0.6; }
-        if (cy + ph >= groundTop) { cy = groundTop - ph; fin = true; }
-      }
-
-      xs.push(cx); ys.push(cy); vys.push(cvy);
-      // Dos puntos en el mismo instante = salto seco de un lado de la pantalla al otro
-      if (Math.abs(cx - ax) > 60 || Math.abs(cy - ay) > 60) { punto(i, ax, ay); punto(i, cx, cy); }
-      else if (fin || i % 4 === 0) punto(i, cx, cy);
-    }
-    if (!fin) punto(i, cx, cy);
-
-    var anim = el.animate(puntos.map(function (p) {
-      return { transform: p.transform, offset: p.paso / i };
-    }), { duration: i * PASO, easing: 'linear' });
-
-    arco = { anim: anim, xs: xs, ys: ys, vys: vys, n: i, finTunel: colado ? Infinity : finTunel };
-    // Al acabar, o si se cancela, se queda donde dice el estilo: en el aterrizaje
-    puesto = 'translate3d(' + cx + 'px,' + cy + 'px,0) rotate(' + inclinacion() + 'deg)';
-    el.style.transform = puesto;
-    anim.onfinish = aterrizar;
-    if (escondido) anim.pause();
-  }
-
-  // Dónde está ahora mismo, sin tocar la animación
-  function leerArco() {
-    var i = Math.round((Number(arco.anim.currentTime) || 0) / PASO);
-    i = clamp(i, 0, arco.n);
-    x = arco.xs[i];
-    y = arco.ys[i];
-    vy = arco.vys[i];
-    tunneling = i < arco.finTunel;
-  }
-
-  function pararArco() {
-    if (!arco) return;
-    var habiaTunel = arco.finTunel > 0;
-    leerArco();
-    arco.anim.onfinish = null;
-    arco.anim.cancel();
-    arco = null;
-    pintar();
-    if (habiaTunel && !tunneling) scheduleTunnel(); // ya había terminado de colarse
-  }
-
-  function aterrizar() {
-    if (!arco) return;
-    x = arco.xs[arco.n];
-    y = arco.ys[arco.n];
-    vy = arco.vys[arco.n];
-    if (arco.finTunel > 0) scheduleTunnel();
-    tunneling = false;
-    arco = null;
-    if (mode !== 'bounce') return;
-    if (!porSaltos()) { despertar(); return; } // ha pasado a pantalla grande
-
-    if (tunnelArmed) {
-      // En vez de rebotar, rompe el límite de abajo
-      tunnelArmed = false;
-      tunneling = true;
-      vy = Math.max(vy, 6);
-      hideBubble();
-      despegar(false);
+  // Dormido no corre nada: ni animaciones ni temporizadores. Al despertar sigue por donde iba.
+  function revisarSueno() {
+    var d = escondido || document.hidden;
+    if (d === dormido) return;
+    if (d) {
+      if (drag) { drag = null; boxShow(false); }
+      pararRelojes();
+      dormido = true;
+      detener(1);
       return;
     }
-    impulso();
-    despegar(true);
+    dormido = false;
+    Object.keys(relojes).forEach(armar);
+    medir();
+    colocar();
   }
 
-  // Red de seguridad: si encadena aterrizajes en muy poco tiempo es que se
-  // ha quedado encajado en algún hueco. Se ignoran los paneles un momento y
-  // se le da un impulso franco para que salga sin que parezca un fallo.
-  function noteLanding(now) {
-    landings.push(now);
-    while (landings.length && now - landings[0] > 1200) landings.shift();
-    if (landings.length >= 4) {
-      landings.length = 0;
-      panelsMutedUntil = now + 1800;
-      vy = -9.5;
-      vx = (vx >= 0 ? 1 : -1) * 3.4;
-    }
-  }
-
-  function flyPhysics(now) {
-    var t = Math.min((now - fly.t0) / fly.dur, 1);
-    var ease = t * (2 - t); // easeOutQuad
-    // El vuelo sirve tanto para posarse en el audio como para el salto a
-    // los morros: cada uno trae su destino y qué hacer al llegar.
-    var tgt = (fly.destino || perchTarget)();
-    x = fly.x0 + (tgt.x - fly.x0) * ease;
-    y = fly.y0 + (tgt.y - fly.y0) * ease - Math.sin(t * Math.PI) * fly.arc;
-    if (t >= 1) {
-      var alTerminar = fly.alTerminar;
-      fly = null;
-      if (alTerminar) { alTerminar(); return; }
-      mode = 'perched';
-      perchedSince = now;
-      el.classList.remove('airborne');
-      pulse('squash');
-      showBubble(MSG_VOLUMEN, 5000);
-    }
-  }
-
-  function perchedPhysics(now) {
-    var tgt = perchTarget();
-    x = tgt.x;
-    y = tgt.y; // sigue pegado al panel aunque el usuario haga scroll
-    if (now - perchedSince > 14000) hopOff(); // no se queda eternamente
-  }
-
-  // ---------- BUCLE ----------
-  // Solo corre cuando hace falta. Dormido no gasta nada: lo despierta quien cambie algo.
-  function despertar(ms) {
-    despiertoHasta = Math.max(despiertoHasta, performance.now() + (ms || 0));
-    if (!rafId) rafId = requestAnimationFrame(frame);
-  }
-
-  function hayQueSeguir(now) {
-    if (escondido) return false;
-    if (now < despiertoHasta || drag) return true;
-    if (mode === 'bounce') return !arco || bubble.classList.contains('show');
-    return mode === 'flyTo' || mode === 'perched';
-  }
-
-  // Con el modal de vídeo o el panel del correo abiertos, lelo se aparta
-  function apartar() {
-    var ahora = panelAbierto || !!(modal && modal.classList.contains('open'));
-    if (ahora === escondido) return;
-    escondido = ahora;
-    [el, bubble, boxBack, boxFront].forEach(function (n) {
-      n.style.visibility = ahora ? 'hidden' : '';
-    });
-    if (arco) { if (ahora) arco.anim.pause(); else arco.anim.play(); }
-    if (!ahora) despertar();
-  }
   if (modal && 'MutationObserver' in window) {
     new MutationObserver(apartar).observe(modal, { attributes: true, attributeFilter: ['class'] });
   }
-
-  function pintar(px, py) {
-    if (arco) return; // lo está moviendo la GPU
-    var tilt = mode === 'bounce' ? inclinacion() : 0;
-    var t = 'translate3d(' + (px === undefined ? x : px) + 'px,' + (py === undefined ? y : py) +
-      'px,0) rotate(' + tilt + 'deg)';
-    if (t !== puesto) { puesto = t; el.style.transform = t; }
-  }
-
-  // Ordenador: tantos pasos de 1/60 s como tiempo haya pasado. Entre paso y paso se
-  // interpola, para que en un monitor de 120 o 144 Hz también vaya suave.
-  function botar(now) {
-    acumulado += antes ? Math.min(now - antes, 100) : PASO;
-    antes = now;
-    while (acumulado >= PASO && mode === 'bounce') {
-      xPrevia = x;
-      yPrevia = y;
-      bouncePhysics();
-      acumulado -= PASO;
-    }
-    var f = acumulado / PASO;
-    var corte = Math.abs(x - xPrevia) > 60 || Math.abs(y - yPrevia) > 60;
-    if (corte) pintar();
-    else pintar(xPrevia + (x - xPrevia) * f, yPrevia + (y - yPrevia) * f);
-  }
-
-  function frame(now) {
-    rafId = 0;
-    if (escondido) { antes = 0; return; }
-
-    if (mode === 'bounce') {
-      if (porSaltos()) { if (arco) leerArco(); else despegar(false); }
-      else { pararArco(); botar(now); }
-    } else {
-      antes = 0;
-      if (mode === 'flyTo' && fly) flyPhysics(now);
-      else if (mode === 'perched') perchedPhysics(now);
-      else if (mode === 'punished') {
-        // Se mantiene metido en la caja pase lo que pase (scroll, giro…)
-        var br = boxRect();
-        x = br.left + (br.width - pw) / 2;
-        y = br.top - ph * 0.52;
-      } else if (mode === 'sulk') {
-        // Plantado junto a la caja, siguiéndola si la pantalla cambia
-        var mt = morrosTarget();
-        x = mt.x;
-        y = mt.y;
-      }
-      pintar();
-    }
-    placeBubble();
-
-    if (hayQueSeguir(now)) { if (!rafId) rafId = requestAnimationFrame(frame); }
-    else antes = 0;
-  }
+  document.addEventListener('visibilitychange', revisarSueno);
+  document.addEventListener('focusin', apartar);
+  document.addEventListener('focusout', function () { setTimeout(apartar, 60); });
+  // Al volver con «atrás» la página resucita tal cual estaba: se replantea todo
+  window.addEventListener('pageshow', function (e) {
+    if (!e.persisted) return;
+    revisarSueno();
+    if (!dormido) { medir(); colocar(); }
+  });
 
   function onResize() {
-    pararArco(); // el suelo o el ancho han cambiado: el salto se replantea desde aquí
-    W = window.innerWidth;
-    H = window.innerHeight;
-    pw = el.offsetWidth || pw;
-    ph = el.offsetHeight || ph;
-    refreshGround();
-    x = Math.min(x, W - pw);
-    y = Math.min(y, groundTop - ph);
-    lastRectRefresh = 0;
-    if (mode === 'parked') park();
-    despertar(400);
+    apartar();
+    if (dormido) return; // al despertar se vuelve a medir
+    var w0 = W, h0 = H, p0 = pw, s0 = suelo;
+    medir();
+    // La barra del navegador del móvil, en pleno scroll: todo cuelga de abajo y nada cambia
+    if (enMovil && W === w0 && pw === p0 && Math.abs(suelo - s0) < 2) return;
+    if (W === w0 && H === h0 && Math.abs(suelo - s0) < 2) return;
+    colocar();
+    poner('giro', function () { // tras girar el móvil, la barra tarda en colocarse
+      var s = suelo;
+      medir();
+      if (Math.abs(suelo - s) >= 2) colocar();
+    }, 400);
   }
   window.addEventListener('resize', onResize);
-  window.addEventListener('scroll', function () { lastRectRefresh = 0; }, { passive: true });
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', apartar);
 
-  // ---------- MODO SIN ANIMACIÓN (prefers-reduced-motion) ----------
+  // En ordenador, al bajar la página los paneles se mueven bajo sus pies: como mucho siete
+  // veces por segundo se comprueba si el salto sigue valiendo. En móvil no hay nada que mirar.
+  window.addEventListener('scroll', function () {
+    if (enMovil || mode !== 'bounce' || !plan || plan.caido || relojes.scroll) return;
+    poner('scroll', function () {
+      if (mode !== 'bounce' || !plan || plan.caido) return;
+      leer();
+      if (y >= suelo - 2 || plan.colandose) return;
+      var nuevo = trayecto(x, y, vx, vy, false, panelesSolidos());
+      var quedan = plan.Z - clamp((Number(plan.y.currentTime) || 0) + plan.tarde, 0, plan.Z);
+      // Cae en el mismo sitio y a la vez: se queda como está
+      if (Math.abs(nuevo.fin - quedan) < 24 && Math.abs(nuevo.x - plan.tr.x) < 6 && Math.abs(nuevo.y - plan.tr.y) < 6) return;
+      replantear();
+    }, 140);
+  }, { passive: true });
+
+  // ---------- EL VIGILANTE ----------
+  // Una vez por segundo, y sin medir nada: si tendría que estar botando y no se mueve (una
+  // animación que el navegador ha tirado, un aviso que no llegó), lo levanta.
+  var marca = -1;
+  var parado = 0;
+
+  function vigilar() {
+    poner('vigilante', vigilar, 1000);
+    if (drag) return;
+    if (mode === 'caught' && !relojes.reanudar) { soltarLuego(2500); return; }
+    if (mode !== 'bounce' && mode !== 'flyTo') return;
+    var t = plan && !plan.caido ? Number(plan.y.currentTime) || 0 : -1;
+    parado = t >= 0 && t === marca ? parado + 1 : 0;
+    marca = t;
+    if (ahora() < previsto + 1200 && parado < 2) return;
+    parado = 0;
+    detener(1);
+    acotar();
+    if (mode === 'flyTo' && vuelo) { colocar(); return; }
+    mode = 'bounce';
+    botar(y < suelo - 2 ? 'aire' : 'reposo');
+  }
+
+  // ---------- MODO SIN ANIMACIÓN (prefers-reduced-motion, o navegador sin animaciones) ----------
   function park() {
-    mode = 'parked';
-    refreshGround();
-    x = W - pw - 14;
-    y = groundTop - ph - 10;
-    pintar();
+    cambiar('parked');
+    medir();
+    colocar();
   }
 
   // ---------- ARRANQUE ----------
@@ -1387,15 +1823,10 @@ function lelo() {
   // recargar la página no le hace olvidar.
   function arrancarEnfadado() {
     boxShow(true);
-    el.classList.add('punished', 'sulking');
-    el.classList.remove('airborne', 'face-left');
-    mode = 'sulk';
-    var t = morrosTarget();
-    x = t.x; y = t.y;
-    pintar();
-    despertar(800);
+    cambiar('sulk');
+    colocar();
     // Un respiro antes de soltar la pulla, para que dé tiempo a verlo ahí
-    setTimeout(function () {
+    poner('arrebato', function () {
       if (mode !== 'sulk') return;
       showBubble(MSG_VUELVES + '<br /><a class="lelo-cta" href="' + joinHref + '">Va, te lo dejo →</a>', 7000);
     }, 1400);
@@ -1403,14 +1834,15 @@ function lelo() {
     vigilarCaducidad();
   }
 
-  if (reduceMotion) {
-    // Sin animación: el panda se queda quieto en la esquina y solo
-    // reacciona al atraparlo (el bucle de físicas no corre).
-    if (sigueEnfadado()) arrancarEnfadado();
-    else park();
-  } else {
-    if (sigueEnfadado()) arrancarEnfadado();
-    despertar();
+  apartar();      // puede que el vídeo ya esté abierto cuando lelo llega
+  revisarSueno(); // o que la página se haya abierto en una pestaña de fondo
+  if (sigueEnfadado()) arrancarEnfadado();
+  else if (sentado) park();
+  else colocar();
+  if (!sentado) {
+    scheduleTunnel(true);
+    scheduleTaunt(true);
+    vigilar();
   }
 }
 })();
