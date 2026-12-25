@@ -179,7 +179,7 @@
     });
     const ojo = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
+        if (!entry.isIntersecting || (window.epRedLenta && window.epRedLenta())) return; // puede empeorar por el camino
         ojo.unobserve(entry.target);
         grupos.get(entry.target).forEach((img) => { img.fetchPriority = 'low'; img.loading = 'eager'; });
       });

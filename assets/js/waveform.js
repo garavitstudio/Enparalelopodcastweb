@@ -154,6 +154,13 @@
     ['pause', 'error'].forEach((que) => audio.addEventListener(que, () => {
       if (isPlaying && (audio.paused || audio.error)) { peticion++; audio.pause(); enReposo(); }
     }));
+    // Y se ha retomado sin tocarlo: desde los controles del móvil o de los auriculares
+    audio.addEventListener('playing', () => {
+      if (isPlaying || audio.paused) return;
+      peticion++;
+      if (audioCtx && audioCtx.state !== 'running') audioCtx.resume();
+      enMarcha();
+    });
 
     // Sin Web Audio (el modo de aislamiento del iPhone lo quita) suena igual, con la onda en reposo
     const Contexto = window.AudioContext || window.webkitAudioContext;

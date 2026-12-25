@@ -1703,12 +1703,15 @@ function lelo() {
     olvidarDedo();
     if (!d || drag || dormido) return;
     agarrar(d.id, d.x, d.y, d.asa);
+    drag.tactil = true;
     drag.tirado = tirando === true; // esos primeros píxeles ya son arrastrarlo, no un toque
   }
 
-  // Otro dedo en la pantalla mientras no se sabía a qué venía el primero: es para ampliar la página
+  // Otro dedo en la pantalla es para ampliar la página, también si a lelo ya lo tenía cogido
   window.addEventListener('pointerdown', function (e) {
+    if (e.pointerType !== 'touch') return;
     if (dedo && e.pointerId !== dedo.id) olvidarDedo();
+    if (drag && drag.tactil && e.pointerId !== drag.id) cortarGesto();
   }, true);
 
   el.addEventListener('pointerdown', function (e) {
@@ -1734,7 +1737,7 @@ function lelo() {
   // Cogido con el dedo, manda él: la página no se mueve. Solo se escucha encima de lelo, así que
   // al resto de la página no le cuesta nada.
   el.addEventListener('touchmove', function (e) {
-    if (drag && e.cancelable) e.preventDefault();
+    if (drag && e.cancelable && e.touches.length < 2) e.preventDefault();
   }, { passive: false });
 
   el.addEventListener('pointermove', function (e) {
