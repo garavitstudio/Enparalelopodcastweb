@@ -257,10 +257,10 @@ function paginaEpisodio(ep, i) {
 
   const quien = !ep.invitado ? '' : `
         <div class="glass-panel content-panel reveal" data-delay="150" style="margin-top:24px;">
-          <span class="neon-label">${varios ? 'Quiénes son' : 'Quién es'}</span>
-          <h2 style="margin:12px 0 20px;">${esc(ep.invitado)}</h2>
+          <span class="neon-label">${varios ? 'Las invitadas' : 'Quién habla'}</span>
+          <h2 style="margin:12px 0 20px;">${varios ? 'Quiénes son' : 'Quién es'} ${esc(ep.invitado)}</h2>
           <div class="lead-copy">
-            <p>${esc(ep.rolInvitado)}.</p>
+            <p>${esc(ep.bio || ep.rolInvitado + '.')}</p>
             <p>Este episodio forma parte de En Paralelo, el podcast de <a href="/nosotros">Enara Jiménez y Selu</a> donde las conversaciones van sin guion. Nuevo episodio cada martes a las 6:00.</p>
           </div>
         </div>

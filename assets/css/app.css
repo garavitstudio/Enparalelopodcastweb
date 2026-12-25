@@ -177,6 +177,9 @@
 /* Aquí el menú ocupa casi todo el ancho y tapaba el distintivo suelto de la izquierda */
 @media (min-width: 769px) and (max-width: 1023px) {
   body > .live-badge { display: none; }
+  #site-header { right: 16px; }
+  .site-nav { gap: 0; }
+  .site-nav a { padding: 8px 10px; letter-spacing: 0.08em; }
 }
 
 /* ===== MODO APP EN MÓVIL ===== */
