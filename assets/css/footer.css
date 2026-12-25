@@ -140,7 +140,9 @@
 
 .footer-credits a {
   color: var(--neon-yellow);
-  text-decoration: none;
+  text-decoration: underline; /* solo por el color no se distinguía del gris de alrededor */
+  text-decoration-color: rgba(255, 237, 74, 0.35);
+  text-underline-offset: 3px;
   transition: color 0.2s;
 }
 
