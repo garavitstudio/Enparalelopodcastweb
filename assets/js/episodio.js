@@ -1,7 +1,7 @@
 // ===== REPRODUCTOR DE LA PÁGINA DE EPISODIO =====
 // La miniatura no carga YouTube hasta que se pulsa: así la página pesa lo
 // mínimo y no se contacta con Google sin que nadie lo haya pedido.
-// El índice (y una dirección con ?t=87) lo arranca en ese segundo.
+// Un minuto del índice o de una respuesta (y una dirección con ?t=87) lo arranca en ese segundo.
 
 (function () {
   var media = document.querySelector('.ep-media');
@@ -32,18 +32,15 @@
     reproducir(0);
   });
 
-  var indice = document.querySelector('.ep-indice');
-  if (indice) {
-    indice.addEventListener('click', function (e) {
-      var boton = e.target.closest('button[data-t]');
-      if (!boton) return;
-      var antes = indice.querySelector('[aria-current]');
-      if (antes) antes.removeAttribute('aria-current');
-      boton.setAttribute('aria-current', 'true');
-      reproducir(Number(boton.dataset.t));
-      media.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    });
-  }
+  document.addEventListener('click', function (e) {
+    var boton = e.target.closest('button[data-t]');
+    if (!boton) return;
+    var antes = document.querySelector('button[data-t][aria-current]');
+    if (antes) antes.removeAttribute('aria-current');
+    boton.setAttribute('aria-current', 'true');
+    reproducir(Number(boton.dataset.t));
+    media.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
 
   // Los momentos clave de Google enlazan así
   var t = /[?&]t=(\d{1,5})(?:s|&|$)/.exec(window.location.search);

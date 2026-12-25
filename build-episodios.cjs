@@ -55,6 +55,13 @@ function recorta(texto, max) {
   return trozo.slice(0, trozo.lastIndexOf(' ')).replace(/[\s,;:.(«–—-]+$/, '') + '…';
 }
 
+// Lo propio de cada episodio va delante; que es una entrevista de un podcast, si queda sitio
+function descripcion(ep) {
+  const texto = recorta(ep.resumen, 158);
+  const cola = ` ${ep.invitado && !ep.tertulia ? 'Entrevista' : 'Tertulia'} en el podcast En Paralelo.`;
+  return texto.endsWith('.') && texto.length + cola.length <= 165 ? texto + cola : texto;
+}
+
 const corto = ep => ep.invitado || ep.tituloSeo;
 const imagenDe = ep => ep.id ? `https://img.youtube.com/vi/${ep.id}/maxresdefault.jpg` : DOM + '/assets/images/og-cover.jpg';
 const altDe = ep => ep.invitado ? 'Episodio de En Paralelo con ' + esc(ep.invitado) : 'Tertulia de En Paralelo: ' + esc(ep.tituloSeo);
@@ -107,6 +114,31 @@ ${pie()}
 `;
 
 const enBloque = datos => JSON.stringify(datos, null, 2).split('\n').map(l => '  ' + l).join('\n').replace(/</g, '\\u003c');
+
+// ---------- RESPUESTAS ----------
+// Lo que alguien preguntaría a Google o a un chat, contestado con lo que se dice en el episodio
+// y el minuto exacto. Cada respuesta se entiende sola: es lo que un buscador puede citar. Todo
+// sale de la transcripción, nunca de memoria: contenido/episodios.json, campo "respuestas",
+// [{ p: pregunta, r: respuesta, cita: frase literal (si la hay), t: segundo en que se dice }].
+function bloqueRespuestas(ep) {
+  if (!ep.respuestas) return '';
+  const deTertulia = !ep.invitado || ep.tertulia;
+  const minutoDe = q => ep.id
+    ? `<button type="button" data-t="${q.t}">Escúchalo en el ${minuto(q.t)}</button>`
+    : `<span>En el ${minuto(q.t)} del episodio</span>`;
+  return `
+        <div class="glass-panel content-panel reveal" data-delay="100" style="margin-top:24px;">
+          <span class="neon-label">En corto</span>
+          <h2 style="margin:12px 0 16px;">${deTertulia ? 'Lo que contamos,<br />en pocas palabras.' : 'Lo que nos contó,<br />en pocas palabras.'}</h2>${ep.respuestas.map((q, i) => `
+          <details class="ep-pregunta"${i ? '' : ' open'}>
+            <summary><h3>${esc(q.p)}</h3></summary>
+            <p>${esc(q.r)}</p>
+            ${q.cita ? `<blockquote>«${esc(q.cita)}»</blockquote>
+            ` : ''}<p class="ep-minuto">${minutoDe(q)}</p>
+          </details>`).join('')}
+        </div>
+`;
+}
 
 // ---------- ÍNDICE CON MINUTOS ----------
 // Lo escriben ellos al publicar cada episodio. Es la mejor descripción que hay de lo que
@@ -163,9 +195,18 @@ ${parrafos}
 
 // ---------- DATOS PARA BUSCADORES ----------
 function datosEpisodio(ep, url) {
-  const invitados = ep.invitado ? ep.invitado.split(' y ').map((name, i, todos) => ({
-    '@type': 'Person', name, ...(todos.length === 1 && ep.rolInvitado ? { description: ep.rolInvitado } : {}),
-  })) : [];
+  // sameAs dice cuál de los Antonio Hidalgo que hay es este. Solo lo que es de la persona: la web de
+  // su empresa se enlaza en la página, pero no es ella
+  const DE_CASA = { 'Enara Jiménez': '#enara', 'José Luis Garavito «Selu»': '#selu' };
+  const invitados = ep.invitado ? ep.invitado.split(' y ').map((name, i, todos) => {
+    if (DE_CASA[name]) return { '@id': DOM + '/nosotros' + DE_CASA[name] };
+    const suyos = todos.length === 1 ? (ep.enlaces || []).filter(e => e.persona).map(e => e.url) : [];
+    return {
+      '@type': 'Person', name,
+      ...(todos.length === 1 && ep.rolInvitado ? { description: ep.rolInvitado } : {}),
+      ...(suyos.length ? { sameAs: suyos } : {}),
+    };
+  }) : [];
   const caps = ep.capitulos || [];
 
   const episodio = {
@@ -205,8 +246,6 @@ function datosEpisodio(ep, url) {
       inLanguage: 'es',
       url,
       embedUrl: `https://www.youtube-nocookie.com/embed/${ep.id}`,
-      // Solo si existe de verdad: anunciar algo que no está es peor que no anunciarlo
-      ...(ep.transcripcion ? { transcript: url + '#transcripcion' } : {}),
       hasPart: caps.length < 3 ? undefined : caps.map(([t, name], i) => ({
         '@type': 'Clip', name, startOffset: t,
         endOffset: caps[i + 1] ? caps[i + 1][0] : ep.duracionSeg,
@@ -242,33 +281,22 @@ function paginaEpisodio(ep, i) {
   const enlace = (e, rotulo) => e ? `<a href="/episodios/${e.slug}" class="ep-nav-item"><span>${rotulo}</span><strong>${esc(corto(e))}</strong></a>` : '';
   const varios = / y /.test(ep.invitado || '');
 
-  const temas = !ep.temas ? '' : `
-        <div class="glass-panel content-panel reveal" data-delay="100" style="margin-top:24px;">
-          <span class="neon-label">De qué hablamos</span>
-          <h2 style="margin:12px 0 24px;">Lo que te vas a<br />encontrar dentro.</h2>
-          <div class="three-cols three-cols--four">${ep.temas.map(t => `
-            <div class="col-card glass-panel">
-              <h3>${esc(t.t)}</h3>
-              <p>${esc(t.d)}</p>
-            </div>`).join('')}
-          </div>
-        </div>
-`;
-
   const quien = !ep.invitado ? '' : `
         <div class="glass-panel content-panel reveal" data-delay="150" style="margin-top:24px;">
           <span class="neon-label">${varios ? 'Las invitadas' : 'Quién habla'}</span>
           <h2 style="margin:12px 0 20px;">${varios ? 'Quiénes son' : 'Quién es'} ${esc(ep.invitado)}</h2>
           <div class="lead-copy">
             <p>${esc(ep.bio || ep.rolInvitado + '.')}</p>
-            <p>Este episodio forma parte de En Paralelo, el podcast de <a href="/nosotros">Enara Jiménez y Selu</a> donde las conversaciones van sin guion. Nuevo episodio cada martes a las 6:00.</p>
-          </div>
+          </div>${!ep.enlaces ? '' : `
+          <div class="ep-plat-row" style="margin-top:22px;">
+            ${ep.enlaces.map(e => `<a href="${esc(e.url)}" target="_blank" rel="noopener" class="ep-plat">${esc(e.nombre)}</a>`).join('\n            ')}
+          </div>`}
         </div>
 `;
 
   return cabecera({
-    titulo: ep.tituloSeo + ' | En Paralelo',
-    desc: recorta(ep.resumen, 158),
+    titulo: ep.tituloSeo + ' | Podcast En Paralelo',
+    desc: descripcion(ep),
     url, imagen: imagenDe(ep), jsonld: datosEpisodio(ep, url), js: ep.id ? ['episodio'] : [],
   }) + `
   <main id="app">
@@ -301,6 +329,7 @@ function paginaEpisodio(ep, i) {
           </div>
 `}
           <p class="ep-resumen">${esc(ep.resumen)}</p>
+          <p class="tr-nota">Episodio de <a href="/">En Paralelo</a>, el podcast de conversaciones sin guion que <a href="/nosotros">Enara Jiménez y José Luis Garavito (Selu)</a> hacen en Salamanca desde julio de 2025.</p>
 
           <div class="ep-plataformas">
             <span class="ep-plat-label">Escúchalo en</span>
@@ -309,7 +338,7 @@ function paginaEpisodio(ep, i) {
             </div>
           </div>
         </div>
-${temas}${bloqueIndice(ep)}${quien}${bloqueTranscripcion(ep)}
+${bloqueRespuestas(ep)}${quien}${bloqueIndice(ep)}${bloqueTranscripcion(ep)}
         <div class="glass-panel content-panel reveal" data-delay="200" style="margin-top:24px;">
           <span class="neon-label">Sigue escuchando</span>
           <h2 style="margin:12px 0 20px;">Otros episodios</h2>
@@ -441,6 +470,17 @@ function pagina404() {
 ${final()}`;
 }
 
+// ---------- LO ÚLTIMO, EN LA PORTADA ----------
+// El carrusel es una selección hecha a mano; los tres más nuevos van debajo y se cambian solos.
+function ultimos() {
+  return `        <div class="ultimos reveal">
+          <h3 class="ultimos-rotulo">Lo último</h3>
+          <ul>
+${episodios.slice(0, 3).map(e => `            <li><a href="/episodios/${e.slug}"><time datetime="${e.fecha}">${fechaLarga(e.fecha).replace(/ de \d{4}$/, '')}</time><strong>${esc(e.tituloSeo)}</strong></a></li>`).join('\n')}
+          </ul>
+        </div>`;
+}
+
 // ---------- LLMS.TXT ----------
 // El texto se escribe en contenido/_llms.txt; la lista de episodios sale sola.
 function llms() {
@@ -458,6 +498,13 @@ episodios.forEach((ep, i) => fs.writeFileSync(path.join(dir, ep.slug + '.html'),
 fs.writeFileSync(path.join(DIR, 'episodios.html'), paginaIndice());
 fs.writeFileSync(path.join(DIR, '404.html'), pagina404());
 fs.writeFileSync(path.join(DIR, 'llms.txt'), llms());
+
+const PORTADA = path.join(DIR, 'index.html');
+const portada = fs.readFileSync(PORTADA, 'utf8');
+const salto = portada.includes('\r\n') ? '\r\n' : '\n';
+const HUECO = /(<!--\[ultimos\][^>]*-->)[\s\S]*?([ \t]*<!--\[\/ultimos\]-->)/;
+if (!HUECO.test(portada)) throw new Error('index.html: faltan las marcas <!--[ultimos]--> … <!--[/ultimos]-->');
+fs.writeFileSync(PORTADA, portada.replace(HUECO, (m, abre, cierra) => abre + salto + ultimos().replace(/\n/g, salto) + salto + cierra));
 
 const sobran = fs.readdirSync(dir).filter(f => f.endsWith('.html') && !episodios.some(e => e.slug + '.html' === f));
 if (sobran.length) console.log('  ojo, páginas sin ficha en episodios/:', sobran.join(', '));

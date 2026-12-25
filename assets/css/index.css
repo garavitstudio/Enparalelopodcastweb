@@ -488,6 +488,24 @@
   box-shadow: 0 0 8px var(--neon-yellow);
 }
 
+/* Los tres últimos: solo letra, sin cristal, con la sombra que la despega del vídeo */
+.ultimos { max-width: 1140px; margin: 26px auto 0; padding: 0 6px; text-shadow: var(--halo-letra); }
+.ultimos-rotulo {
+  margin: 0 0 10px;
+  font-family: var(--letra-rotulo);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--neon-yellow);
+}
+.ultimos ul { display: flex; margin: 0 -14px; padding: 0; list-style: none; }
+.ultimos li { flex: 1 1 0; margin: 0 14px; border-top: 1px solid rgba(255, 255, 255, 0.16); }
+.ultimos a { display: block; padding: 14px 0; color: var(--text-primary); text-decoration: none; transition: color 0.2s ease; }
+.ultimos a:hover { color: var(--neon-yellow); }
+.ultimos time { display: block; margin-bottom: 4px; font-size: 0.8rem; color: rgba(240, 240, 240, 0.78); }
+.ultimos strong { font-family: var(--letra-titulo); font-size: 1rem; font-weight: 600; line-height: 1.35; }
+
 .episodes-more {
   margin-top: 18px;
   text-align: center;
@@ -903,6 +921,8 @@
      se navega deslizando o con los puntos. */
   .carousel-arrow { display: none; }
   .carousel-wrapper { gap: 0; }
+
+  .ultimos ul { display: block; }
 }
 
 @media (max-width: 768px) {

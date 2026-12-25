@@ -172,7 +172,7 @@
     "invitado": "Carlos Embid",
     "rolInvitado": "Abogado de extranjería y empresario",
     "titulo": "Abogado de extranjería: Me hicieron magia negra y ahí me inicié en el mundo espiritual",
-    "tituloSeo": "Carlos Embid: abogado de extranjería y espiritual",
+    "tituloSeo": "Carlos Embid, abogado de extranjería: dinero y fe",
     "resumen": "Carlos Embid salió de un pueblo de Zaragoza con una dislexia muy fuerte, se hizo abogado de extranjería y llegó a facturar medio millón en plena pandemia explicando en redes cómo sacarse la nacionalidad española. Cuenta las creencias sobre el dinero que tuvo que romper, qué le cambió ser padre y cómo pasó de no creer en Dios a vivir lo espiritual muy en serio.",
     "guid": "93c56be8-483a-44cb-8b0e-91c699d15d83",
     "fecha": "2026-11-10T06:00:00+01:00",
@@ -601,6 +601,7 @@
     "slug": "tertulia-ximena-energia-masculina-y-femenina",
     "invitado": "Ximena",
     "rolInvitado": "Compañera de trabajo de Selu",
+    "tertulia": true,
     "titulo": "Mi padre era el enemigo: por eso tenía mil ideas y no ejecutaba ninguna",
     "tituloSeo": "Mil ideas y ninguna ejecutada: la herida del padre",
     "resumen": "Ximena, compañera de trabajo de Selu, se une a Enara y a él en una tertulia de casi dos horas totalmente improvisada. Hablan de lo más difícil de trascender en tu propio proceso, de la energía masculina y femenina, de la pareja como espejo de tu sombra y de por qué hoy sentimos más soledad estando más conectados que nunca.",
@@ -1344,24 +1345,6 @@
     "titulo": "Cristina, enfermera: «En España te sueltan sola con 15 pacientes. Eso no debería ser legal»",
     "tituloSeo": "Enfermera en España: ratios reales, Noruega y salir fuera",
     "resumen": "Cristina es enfermera en España, ha trabajado en Noruega y está a punto de irse a Estados Unidos. En este episodio pone números a lo que se vive en una planta española, cuenta cómo se muere con dignidad en Noruega y explica por qué ayuda a otras enfermeras a buscarse la vida fuera.",
-    "temas": [
-      {
-        "t": "Los ratios reales de la sanidad española",
-        "d": "Una enfermera para quince pacientes. Qué significa eso en una guardia y qué riesgos asume quien está al pie de la cama."
-      },
-      {
-        "t": "Lo que vio en Noruega",
-        "d": "Un sistema donde se puede morir con dignidad, y en qué se nota la diferencia con el español."
-      },
-      {
-        "t": "Irse no es rendirse",
-        "d": "Por qué acompaña a otras enfermeras españolas a cruzar fronteras y qué futuro encuentran allí."
-      },
-      {
-        "t": "Detrás de cada bata hay una persona",
-        "d": "El desgaste emocional del que casi nadie habla y por qué se normaliza."
-      }
-    ],
     "keywords": [
       "enfermera España podcast",
       "ratios enfermería España",
@@ -1652,6 +1635,18 @@
     "slug": "laura-yago-copywriting-mentalidad-de-pobre",
     "invitado": "Laura Yago",
     "rolInvitado": "Copywriter y autora de «Brutalmente honesta»",
+    "enlaces": [
+      {
+        "nombre": "laurayago.com",
+        "url": "https://laurayago.com/",
+        "persona": true
+      },
+      {
+        "nombre": "Instagram",
+        "url": "https://www.instagram.com/laurayago_com/",
+        "persona": true
+      }
+    ],
     "titulo": "Experta en copywriting: Era un caso extremo de mentalidad de pobre y decidí cambiarlo",
     "tituloSeo": "Laura Yago: copywriting y mentalidad de pobre",
     "resumen": "Laura Yago pensaba que vender era «el último escalón social» y ha acabado dedicándose a escribir para vender. La autora de «Brutalmente honesta» habla de copywriting, de la manipulación en publicidad, de la vez que una clienta le puso un cuchillo en el cuello vendiendo puerta a puerta y de cómo encontrar un propósito que llevas años con él enterrado.",
@@ -2223,24 +2218,6 @@
     "titulo": "Ángel Llanos: «Por esto sientes que algo te falta aunque avances»",
     "tituloSeo": "Ángel Llanos: sentir que algo falta aunque avances",
     "resumen": "Ángel Llanos acompaña a personas a cambiar la forma en la que se miran a sí mismas y divulga sobre autoconocimiento para casi 200.000 seguidores. En este episodio explica por qué conseguir lo que querías no siempre llena, y qué pasa cuando el vacío no se arregla avanzando más rápido.",
-    "temas": [
-      {
-        "t": "El vacío que no se llena avanzando",
-        "d": "Por qué cumplir objetivos puede dejarte igual de vacío, y qué está pasando por debajo."
-      },
-      {
-        "t": "Cambiar la percepción, no las circunstancias",
-        "d": "La diferencia entre arreglar tu vida por fuera y mirarla de otra forma."
-      },
-      {
-        "t": "Autoconocimiento sin humo",
-        "d": "Qué distingue el trabajo interior real de la frase bonita de Instagram."
-      },
-      {
-        "t": "Preguntas que se quedan",
-        "d": "Las que Ángel devuelve y siguen dando vueltas días después."
-      }
-    ],
     "keywords": [
       "Ángel Llanos",
       "podcast autoconocimiento español",
@@ -2507,6 +2484,13 @@
     "slug": "saul-profesor-experto-inteligencia-artificial",
     "invitado": "Saúl",
     "rolInvitado": "Profesor y experto en inteligencia artificial",
+    "enlaces": [
+      {
+        "nombre": "Instagram",
+        "url": "https://www.instagram.com/saul.vicentem/",
+        "persona": true
+      }
+    ],
     "titulo": "Profesor y experto en IA: Esto no es una moda, ya vive con nosotros",
     "tituloSeo": "Profesor experto en IA: esto no es una moda",
     "resumen": "Saúl es profesor y experto en inteligencia artificial, y empezó a investigarla el día en que un invitado de su propio podcast le dijo que el mundo acababa de cambiar: había salido ChatGPT. Explica cómo usar la IA más allá de un chatbot, por qué darle contexto cambia las respuestas, qué riesgo tiene contarle tus problemas a una máquina y cómo debería entrar en los colegios.",
@@ -2903,6 +2887,12 @@
     "slug": "beni-sanchez-putos-impuestos-fiscalista",
     "invitado": "Beni Sánchez",
     "rolInvitado": "Abogado fiscalista y fundador de Putos Impuestos",
+    "enlaces": [
+      {
+        "nombre": "putosimpuestos.com",
+        "url": "https://putosimpuestos.com/"
+      }
+    ],
     "titulo": "Fiscalista fundador de Putos Impuestos: España va a ir a peor y soy optimista",
     "tituloSeo": "Beni Sánchez, de Putos Impuestos: cuánto pagas",
     "resumen": "Beni Sánchez es abogado fiscalista y fundador de Putos Impuestos. Viajó hasta Salamanca para explicar cuánto pagas de verdad en impuestos sin saberlo, por qué conviene montar una estructura fiscal antes de ser rico y no después, y por qué dice que España va a ir a peor y aun así es optimista.",
@@ -3137,28 +3127,10 @@
     "slug": "antonio-hidalgo-globalia-air-europa",
     "invitado": "Antonio Hidalgo",
     "rolInvitado": "Cofundador del grupo Globalia",
-    "bio": "Cofundador del grupo Globalia junto a su hermano y uno de los compradores de Air Europa cuando estaba en quiebra. El grupo reúne una cantidad enorme de empresas —Air Europa, Travelplan, Be Live Hotels, Groundforce— y factura más de 3.500 millones de euros al año. También fundaron Halcón Viajes, que acabaron vendiendo. Y todo empezó en el campo.",
-    "titulo": "Antonio Hidalgo: «Del campo, a comprar Air Europa» (a los 74 años sigue al pie del cañón)",
+    "bio": "Cofundador del grupo Globalia junto a su hermano y uno de los compradores de Air Europa cuando estaba en quiebra. El grupo reúne una cantidad enorme de empresas —Air Europa, Be Live Hotels, Groundforce— y factura más de 3.500 millones de euros al año. También fundaron Halcón Viajes, que acabaron vendiendo. Y todo empezó en el campo.",
+    "titulo": "Antonio Hidalgo: «Del campo, a comprar Air Europa» (a los 78 años sigue al pie del cañón)",
     "tituloSeo": "Antonio Hidalgo, cofundador de Globalia",
     "resumen": "Antonio Hidalgo salió del campo salmantino y acabó comprando Air Europa cuando estaba en quiebra. Junto a su hermano levantó el grupo Globalia, que hoy factura más de 3.500 millones de euros al año. En este episodio cuenta cómo se toma una decisión así y qué queda de aquel chaval después de todo.",
-    "temas": [
-      {
-        "t": "Del campo a la empresa",
-        "d": "Cómo se pasa de no tener nada a fundar Halcón Viajes, y qué mentalidad hace falta para dar el primer paso."
-      },
-      {
-        "t": "Comprar una aerolínea en quiebra",
-        "d": "La operación de Air Europa contada por dentro: el riesgo, las dudas y lo que había en juego."
-      },
-      {
-        "t": "Construir un grupo empresarial",
-        "d": "Qué cambia cuando dejas de dirigir una empresa y pasas a dirigir un grupo entero."
-      },
-      {
-        "t": "Seguir con 74 años",
-        "d": "Por qué no se ha retirado y qué le sigue moviendo."
-      }
-    ],
     "keywords": [
       "Antonio Hidalgo Globalia",
       "entrevista Antonio Hidalgo",
@@ -3413,28 +3385,17 @@
     "slug": "carlos-adams-legado-libertad",
     "invitado": "Carlos Adams",
     "rolInvitado": "Empresario e inversor, al frente del ecosistema RACKS",
-    "bio": "Divulga sobre empresa e inversión para cerca de 350.000 personas en redes y está al frente de RACKS, que agrupa Racks Academy, Racks House o Racks Labs. Desde ahí organiza el Madrid Economic Forum, uno de los grandes foros de economía del país, que en su última edición reunió a 7.500 personas en Vistalegre para hablar de hacia dónde va España.",
-    "titulo": "Carlos Adams: «Multipliqué mi dinero por 20 para dejarle a mis hijos un legado de libertad»",
-    "tituloSeo": "Carlos Adams: dinero, legado y libertad",
-    "resumen": "Carlos Adams empezó desde cero en un entorno donde nadie hablaba de dinero y hoy vive en Andorra al frente de RACKS. En este episodio cuenta por qué multiplicar su patrimonio nunca fue el objetivo, sino el medio para dejarle a sus hijos algo que no se hereda: la libertad de elegir.",
-    "temas": [
+    "bio": "Divulga sobre empresa e inversión para cerca de 350.000 personas en redes y está al frente de RACKS, que agrupa Racks Academy, Racks House o Racks Labs. Desde ahí organiza el Madrid Economic Forum, uno de los grandes foros de economía del país, que en marzo de 2026 celebró su segunda edición en el Palacio Vistalegre de Madrid.",
+    "enlaces": [
       {
-        "t": "Por qué el dinero no es la meta",
-        "d": "Carlos separa el patrimonio del propósito: multiplicar por 20 no significó nada hasta que supo para qué lo quería."
-      },
-      {
-        "t": "Empezar sin referentes",
-        "d": "Creció donde el consejo financiero era “busca un trabajo fijo”. Cómo se construye un criterio propio cuando nadie de tu entorno lo tiene."
-      },
-      {
-        "t": "Qué se le deja a un hijo",
-        "d": "La diferencia entre dejar dinero y dejar libertad, y por qué lo segundo se educa y no se transfiere."
-      },
-      {
-        "t": "La cara que no se enseña",
-        "d": "Lo que cuesta de verdad emprender, más allá de lo que se cuenta en redes."
+        "nombre": "Instagram",
+        "url": "https://www.instagram.com/carlos.adams/",
+        "persona": true
       }
     ],
+    "titulo": "Carlos Adams: «Multipliqué mi dinero por 20 para dejarle a mis hijos un legado de libertad»",
+    "tituloSeo": "Carlos Adams: dinero, legado y libertad",
+    "resumen": "Carlos Adams empezó desde cero en un entorno donde nadie hablaba de dinero y hoy está al frente de RACKS. En este episodio cuenta por qué multiplicar su patrimonio nunca fue el objetivo, sino el medio para dejarle a sus hijos algo que no se hereda: la libertad de elegir.",
     "keywords": [
       "Carlos Adams podcast",
       "entrevista Carlos Adams",
@@ -3669,6 +3630,20 @@
     "slug": "maria-mates-sin-dramas-clases-online",
     "invitado": "María",
     "rolInvitado": "Profesora de matemáticas, de Mates sin Dramas",
+    "enlaces": [
+      {
+        "nombre": "matessindramas.com",
+        "url": "https://www.matessindramas.com/"
+      },
+      {
+        "nombre": "Instagram",
+        "url": "https://www.instagram.com/matessindramas/"
+      },
+      {
+        "nombre": "YouTube",
+        "url": "https://www.youtube.com/@matessindramas1"
+      }
+    ],
     "titulo": "Suspendía matemáticas: ahora facturo más que la mayoría de profesores enseñándolas desde casa",
     "tituloSeo": "Mates sin Dramas: vivir de dar clases online",
     "resumen": "María lleva 10 años dando clases de matemáticas y tiene un negocio online, Mates sin Dramas, aunque de estudiante las suspendía y era fracaso escolar. Cuenta cómo consiguió su primer cliente sin tener ni idea de lo que hacía, por qué las matemáticas no son difíciles sino que están mal planteadas, y cómo posicionarse, subir el precio y cobrar lo que vales sin disculparte por ello.",
@@ -3843,6 +3818,12 @@
     "slug": "montse-reinventarse-educacion-financiera",
     "invitado": "Montse",
     "rolInvitado": "Experta financiera, de Diversia Partners",
+    "enlaces": [
+      {
+        "nombre": "Diversia Partners",
+        "url": "https://www.diversiapartners.com/"
+      }
+    ],
     "titulo": "Experta financiera: «Si dices que el dinero no da la felicidad es que no has regalado suficiente»",
     "tituloSeo": "Montse: reinventarse con 40 y aprender de dinero",
     "resumen": "Montse tiene 57 años y trabajó más de 20 en logística, con su puesto fijo y su rutina, hasta que con más de 40 se reinventó desde cero en el mundo financiero: primero el bitcoin y las criptomonedas, y después el oro. Habla de qué se siente al llevar toda la vida haciendo lo correcto y preguntarte si era lo que querías, y de por qué la educación financiera lo cambia todo.",
@@ -4021,6 +4002,13 @@
     "slug": "sasa-asesor-financiero-crear-riqueza",
     "invitado": "Sasa",
     "rolInvitado": "Asesor financiero",
+    "enlaces": [
+      {
+        "nombre": "Instagram",
+        "url": "https://www.instagram.com/sasa.reset/",
+        "persona": true
+      }
+    ],
     "titulo": "Asesor financiero que ayuda a personas comunes: Trabajando toda tu vida no vas a crear riqueza",
     "tituloSeo": "Asesor financiero: ahorrar no es crear riqueza",
     "resumen": "Sasa tiene 30 años y es asesor financiero de personas normales, de las que pasan por debajo de tu ventana. Fue el primer perfil financiero del podcast. Explica por qué nadie nos enseñó a manejar el dinero, cuál es el error más común (sabes lo que ganas, pero no lo que gastas) y por qué, trabajando desde los 17 y con tres trabajos a la vez, vio que acumular dinero no es lo mismo que crear riqueza.",
@@ -4361,6 +4349,13 @@
     "slug": "pablo-de-la-pena-un-puto-caos-recursos-humanos",
     "invitado": "Pablo de la Peña",
     "rolInvitado": "Psicólogo y consultor de recursos humanos, de Un Puto Caos",
+    "enlaces": [
+      {
+        "nombre": "Instagram",
+        "url": "https://www.instagram.com/soypablodelap/",
+        "persona": true
+      }
+    ],
     "titulo": "El consultor que odia a las personas: Cómo construir un equipo que no te decepcione",
     "tituloSeo": "Pablo de la Peña: un equipo que no te falle",
     "resumen": "Pablo de la Peña es psicólogo, consultor de recursos humanos y la cabeza detrás de Un Puto Caos. Habla de los errores más comunes al contratar, de cómo hacer que tu empresa atraiga talento, de la diferencia entre delegar y eliminar tareas, y de temas más hondos, como el miedo al éxito y el autosabotaje. Dice que odia a las personas, pero no habla de otra cosa.",
@@ -4843,6 +4838,13 @@
     "slug": "pablo-alonso-numen-creatividad-dinero",
     "invitado": "Pablo Alonso",
     "rolInvitado": "Diseñador y fundador de Numen",
+    "enlaces": [
+      {
+        "nombre": "Instagram",
+        "url": "https://www.instagram.com/pabloalonso_design/",
+        "persona": true
+      }
+    ],
     "titulo": "Creatividad, dinero y propósito: el dilema que todo emprendedor vive, con el fundador de SomosNumen",
     "tituloSeo": "Pablo Alonso, de Numen: creatividad y dinero",
     "resumen": "Pablo Alonso es diseñador y fundador de Numen. Habla de cómo es vivir de crear, de tomar decisiones cuando no todo está claro, de la dificultad de encasillarte en una sola etiqueta, del papel de la pareja cuando decides emprender y de lo que la inteligencia artificial está empezando a cambiar en el sector creativo.",
@@ -5005,24 +5007,6 @@
     "titulo": "Álvaro Ortín: compró una empresa de 1948 y tuvo que despedir al empleado más veterano",
     "tituloSeo": "Comprar una empresa de 1948 siendo joven: Álvaro Ortín",
     "resumen": "Álvaro Ortín y su hermano compraron Del Pozo Audiovisuales, fundada en 1948 y considerada la tercera empresa más antigua de España en el sector de los eventos. En este episodio cuenta cómo se afronta un sector muy tradicional siendo joven y qué decisiones duras trae dirigir algo con más historia que tú.",
-    "temas": [
-      {
-        "t": "Comprar una empresa histórica siendo joven",
-        "d": "Cómo surgió la oportunidad y qué dijo su entorno cuando decidió dar el paso."
-      },
-      {
-        "t": "Entrar en un sector tradicional",
-        "d": "Lo que cuesta hacerse respetar cuando llevas menos años que la empresa que diriges."
-      },
-      {
-        "t": "La decisión más dura",
-        "d": "Despedir al empleado más veterano: cómo se llega ahí y cómo se sostiene después."
-      },
-      {
-        "t": "Emprender sin manual",
-        "d": "Lo que no te cuenta nadie de asumir una empresa en marcha."
-      }
-    ],
     "keywords": [
       "Álvaro Ortín",
       "comprar una empresa siendo joven",
@@ -5189,6 +5173,16 @@
     "slug": "psicomentale-psicologia-salud-salamanca",
     "invitado": "Alejandra Polo y Pilar",
     "rolInvitado": "Psicólogas y fundadoras de Centro PsicoMentale, en Salamanca",
+    "enlaces": [
+      {
+        "nombre": "psicomentalesalamanca.es",
+        "url": "https://psicomentalesalamanca.es/"
+      },
+      {
+        "nombre": "Instagram",
+        "url": "https://www.instagram.com/psico_mentale/"
+      }
+    ],
     "titulo": "Psicología y salud: por qué mente, cuerpo y hábitos no se pueden separar",
     "tituloSeo": "PsicoMentale: mente, cuerpo y hábitos van juntos",
     "resumen": "Alejandra Polo y Pilar son psicólogas y fundaron en plena pandemia Centro PsicoMentale, un espacio de Salamanca donde conviven psicología, fisioterapia, nutrición, psiquiatría y logopedia. Hablan de ansiedad, estrés, trauma y autoestima, de por qué nos cuesta tanto parar a escucharnos y del papel de los padres en la educación emocional de los niños.",
@@ -5339,6 +5333,14 @@
     "slug": "cuatro-errores-que-destruyen-parejas",
     "invitado": "Andrea García",
     "rolInvitado": "Psicóloga",
+    "tertulia": true,
+    "enlaces": [
+      {
+        "nombre": "Instagram",
+        "url": "https://www.instagram.com/agmpsicologia/",
+        "persona": true
+      }
+    ],
     "titulo": "Los 4 errores que destruyen parejas: cómo saber si tu relación está en peligro",
     "tituloSeo": "4 errores que destruyen parejas y tipos de apego",
     "resumen": "Tertulia de San Valentín con la psicóloga Andrea García sobre el amor que no es perfecto y se trabaja. Hablan de los estilos de apego (ansioso, evitativo y seguro), de los «cuatro jinetes» de Gottman que avisan de que una relación está en peligro, de cómo la infancia influye en la forma de querer, y de dinero, convivencia, sexo y costumbre.",
@@ -5481,6 +5483,13 @@
     "slug": "andrei-empresario-reformas-25-anos",
     "invitado": "Andréi",
     "rolInvitado": "Empresario del sector de las reformas",
+    "enlaces": [
+      {
+        "nombre": "Instagram",
+        "url": "https://www.instagram.com/_andreii_00/",
+        "persona": true
+      }
+    ],
     "titulo": "25 años, 8 empleados y una segunda empresa en camino: Cambias tu mentalidad o te quedas atrás",
     "tituloSeo": "Andréi: arruinarse dos veces y volver a empezar",
     "resumen": "Andréi tiene 25 años, una empresa de reformas con 8 empleados y otra en camino. Cuenta el salto de sus primeros trabajos a montar su propio negocio, los errores financieros por falta de experiencia, las dos veces que tocó fondo y cómo se rehízo: aprender a manejar el dinero, delegar, rodearse de la gente correcta y pedir ayuda profesional cuando hace falta.",
@@ -5631,6 +5640,16 @@
     "slug": "zacarias-romero-metodo-noe-equipos",
     "invitado": "Zacarías Romero",
     "rolInvitado": "Más de 25 años dirigiendo equipos, autor del método NOE",
+    "enlaces": [
+      {
+        "nombre": "metodonoe.es",
+        "url": "https://metodonoe.es/"
+      },
+      {
+        "nombre": "Instagram",
+        "url": "https://www.instagram.com/metodo_noe/"
+      }
+    ],
     "titulo": "25 años dirigiendo equipos en grandes empresas: Lo que nadie te enseña sobre las personas y la venta",
     "tituloSeo": "Zacarías Romero: 25 años dirigiendo equipos",
     "resumen": "Zacarías Romero ha dirigido equipos durante más de 25 años en compañías como Carglass o Vitaldent, tiene dos libros publicados y es el autor del método NOE. Habla de tomar decisiones y liderar en contextos reales, de vender con empatía en lugar de avasallar y de los errores en las empresas que no se ven desde fuera.",
@@ -5773,8 +5792,15 @@
     "slug": "eduarda-belmonte-neuropsicologa-infantil",
     "invitado": "Eduarda Belmonte",
     "rolInvitado": "Neuropsicóloga infantil",
+    "enlaces": [
+      {
+        "nombre": "Instagram",
+        "url": "https://www.instagram.com/psicologa_eduardabelmonte/",
+        "persona": true
+      }
+    ],
     "titulo": "Neuropsicóloga de niños con dificultades del neurodesarrollo: Este es el mayor error al educar niños",
-    "tituloSeo": "Neuropsicóloga: el mayor error al educar niños",
+    "tituloSeo": "Eduarda Belmonte, neuropsicóloga: educar niños",
     "resumen": "Eduarda Belmonte es neuropsicóloga y trabaja con niños con dificultades del neurodesarrollo. Llegó a la psicología clínica después de pasar por la ingeniería y la astrofísica. Explica cómo se manifiestan esas dificultades, por qué importa detectar a tiempo ciertas señales, qué papel tiene la familia y por qué muchas veces no se trata de corregir al niño, sino de comprenderlo y acompañarlo.",
     "guid": "970eb6e4-1fa6-47cf-9596-854bbfdc5c0c",
     "fecha": "2026-02-03T06:00:00+01:00",
@@ -6195,6 +6221,13 @@
     "slug": "ruben-fernandez-psicologo-deportivo-betis",
     "invitado": "Rubén Fernández",
     "rolInvitado": "Psicólogo deportivo en la Fundación del Real Betis",
+    "enlaces": [
+      {
+        "nombre": "Instagram",
+        "url": "https://www.instagram.com/mipsicologo.deportivo/",
+        "persona": true
+      }
+    ],
     "titulo": "Psicología deportiva con niños de barrios vulnerables: educar más allá del resultado",
     "tituloSeo": "Rubén Fernández: psicología deportiva e infancia",
     "resumen": "Rubén Fernández es psicólogo deportivo en la Fundación del Real Betis, donde acompaña y entrena a niños y niñas a través del deporte y la intervención social. Cuenta su camino, con más de 300 horas de voluntariado, y habla de motivación, frustración, propósito y del valor del ejemplo cuando trabajas con infancia.",
@@ -6350,6 +6383,14 @@
     "slug": "metas-de-ano-nuevo-andrea-garcia",
     "invitado": "Andrea García",
     "rolInvitado": "Psicóloga",
+    "tertulia": true,
+    "enlaces": [
+      {
+        "nombre": "Instagram",
+        "url": "https://www.instagram.com/agmpsicologia/",
+        "persona": true
+      }
+    ],
     "titulo": "No te engañes con tus metas de año nuevo: Aprende a relacionarte con quien ya eres para poder cumplir",
     "tituloSeo": "Metas de año nuevo: cómo plantearlas y cumplirlas",
     "resumen": "La psicóloga Andrea García se sienta con Enara y Selu para hablar de las metas de año nuevo: por qué empezamos motivados y acabamos frustrados, de dónde salen la culpa y la autoexigencia, y cómo marcarte objetivos más amables y sostenibles. A veces no fallar también implica saber parar o replantear el camino.",
@@ -6516,6 +6557,13 @@
     "slug": "carmela-nutricion-integrativa-microbiota",
     "invitado": "Carmela",
     "rolInvitado": "Nutricionista",
+    "enlaces": [
+      {
+        "nombre": "Instagram",
+        "url": "https://www.instagram.com/nutreteconcarmela/",
+        "persona": true
+      }
+    ],
     "titulo": "Tu cuerpo no te está fallando: estás escuchando las señales equivocadas",
     "tituloSeo": "Nutricionista: qué te está diciendo tu cuerpo",
     "resumen": "Carmela es nutricionista y mira la salud de forma integrativa: cómo comes, cómo duermes y cómo gestionas el estrés. Explica la microbiota sin complicaciones, por qué a veces estás inflamado o agotado sin saber el motivo, cómo influyen las emociones en lo que comes y qué pequeños hábitos diarios ayudan a sentirte mejor.",
@@ -6610,6 +6658,17 @@
     "slug": "pablo-crecentia-emprender-con-ia-19-anos",
     "invitado": "Pablo",
     "rolInvitado": "Emprendedor y fundador de Crecentia",
+    "enlaces": [
+      {
+        "nombre": "crecentiadigital.com",
+        "url": "https://crecentiadigital.com/"
+      },
+      {
+        "nombre": "Instagram",
+        "url": "https://www.instagram.com/pablo.prz_/",
+        "persona": true
+      }
+    ],
     "titulo": "Con 19 años ya factura y emprende con IA: cómo dejó de esperar y empezó a construir",
     "tituloSeo": "Emprender con IA a los 19 años: Pablo, de Crecentia",
     "resumen": "Pablo tiene 19 años, es autónomo y ha montado Crecentia, su propia empresa, apoyándose en la inteligencia artificial. Habla de los miedos y bloqueos de emprender tan joven, de la presión por elegir bien el futuro, de rodearte de gente que te haga crecer y de empezar antes de sentirte preparado.",
@@ -6668,6 +6727,13 @@
     "slug": "julio-de-la-torre-abogado-era-del-caos",
     "invitado": "Julio de la Torre",
     "rolInvitado": "Abogado y polímata",
+    "enlaces": [
+      {
+        "nombre": "Instagram",
+        "url": "https://www.instagram.com/juliodelatorrecoach/",
+        "persona": true
+      }
+    ],
     "titulo": "Del derecho a la mente: el abogado que te enseña a vivir en la era del caos",
     "tituloSeo": "Julio de la Torre: vivir en la era del caos",
     "resumen": "Julio de la Torre es abogado y polímata. Pasó por una ruina económica, un reventón emocional y una reinvención total de vida, y hoy une derecho, espiritualidad, neurociencia, alimentación consciente, criptoeconomía e inteligencia artificial. Habla de cómo salir de la autocrítica, de la mente de principiante y del futuro del trabajo en la era de la IA.",
@@ -6766,6 +6832,13 @@
     "slug": "andrea-garcia-psicologa-gestion-emocional",
     "invitado": "Andrea García",
     "rolInvitado": "Psicóloga, experta en gestión emocional",
+    "enlaces": [
+      {
+        "nombre": "Instagram",
+        "url": "https://www.instagram.com/agmpsicologia/",
+        "persona": true
+      }
+    ],
     "titulo": "La verdad de tus emociones: Cómo dejar de reaccionar y empezar a sanar con responsabilidad",
     "tituloSeo": "Andrea García: gestión emocional y límites",
     "resumen": "Andrea García es psicóloga y experta en gestión emocional, límites y heridas de la niñez. Explica por qué sentimos lo que sentimos, cómo regular las emociones, por qué repetimos patrones, cómo poner límites sin culpa y qué significa de verdad responsabilizarte de tu vida interior.",
@@ -7154,6 +7227,13 @@
     "slug": "maria-meta-coaching-empresarial",
     "invitado": "María Meta",
     "rolInvitado": "Coach empresarial",
+    "enlaces": [
+      {
+        "nombre": "Instagram",
+        "url": "https://www.instagram.com/mariia.meta/",
+        "persona": true
+      }
+    ],
     "titulo": "La fórmula META: el método de una empresaria para crear éxito y abundancia sin inversión",
     "tituloSeo": "María Meta: coaching empresarial y abundancia",
     "resumen": "María Meta se dedica al coaching empresarial con una visión poco ortodoxa, en la que el dinero, la energía, el tiempo y las habilidades son piezas de un mismo juego interior. Ha vivido guerras, cambios de país, reinvenciones y muchos comienzos desde cero, y desde ahí habla de propósito, equilibrio y autoconocimiento.",
@@ -7296,6 +7376,13 @@
     "slug": "alessio-coppola-sindrome-de-charge",
     "invitado": "Alessio Coppola",
     "rolInvitado": "Investigador del síndrome de CHARGE",
+    "enlaces": [
+      {
+        "nombre": "Instagram",
+        "url": "https://www.instagram.com/alee_cop/",
+        "persona": true
+      }
+    ],
     "titulo": "Las enfermedades raras que nadie investiga y un joven que decidió hacerlo",
     "tituloSeo": "Alessio Coppola: investigar el síndrome de CHARGE",
     "resumen": "Alessio Coppola investiga el síndrome de CHARGE, una enfermedad rara, muy poco conocida y por eso poco financiada. Cuenta cómo es la vida detrás de un laboratorio, cómo trabajan estos grupos de investigación y por qué se dejó llevar por la pasión y no por lo económico, pudiendo elegir campos con mucho más capital, como el cáncer.",
@@ -7540,6 +7627,13 @@
     "slug": "freddy-pena-waterpolo-natacion",
     "invitado": "Freddy Peña",
     "rolInvitado": "Campeón nacional de waterpolo y entrenador de natación",
+    "enlaces": [
+      {
+        "nombre": "Instagram",
+        "url": "https://www.instagram.com/freddypenat/",
+        "persona": true
+      }
+    ],
     "titulo": "Campeón nacional y entrenador: la verdad de dejar huella y las acciones que convierten el dolor en gloria",
     "tituloSeo": "Freddy Peña: del waterpolo a dejar huella",
     "resumen": "Freddy Peña fue jugador profesional de waterpolo, campeón nacional y pasó por la selección de Venezuela, y es entrenador profesional de natación. Cuenta que los logros deportivos no son su mayor trofeo, sino acompañar a sus alumnos y verlos crecer, y comparte lo que ha aprendido de la vida, la pasión y la humildad.",
@@ -7651,27 +7745,19 @@
     "invitado": "Mateo Serrano",
     "rolInvitado": "Educador canino",
     "bio": "Vive de su pasión: acompañar a las familias para que entiendan a sus perros desde el amor, y no desde el maltrato con el que se nos ha vendido el adiestramiento hasta hoy. Tres horas de conversación sobre perros, y sobre bastante más.",
+    "enlaces": [
+      {
+        "nombre": "conperros.org",
+        "url": "https://www.conperros.org/"
+      },
+      {
+        "nombre": "Instagram",
+        "url": "https://www.instagram.com/conperroseducacioncanina/"
+      }
+    ],
     "titulo": "Mateo Serrano, educador canino: «Deja de pedir sit, aprende a comunicarte como un perro»",
     "tituloSeo": "Mateo Serrano: educación canina desde el respeto",
     "resumen": "Mateo Serrano lleva años acompañando a familias para que entiendan a sus perros desde el amor y no desde el castigo con el que se ha vendido el adiestramiento durante décadas. Tres horas de conversación sobre perros, comunicación y convivencia entre dos especies.",
-    "temas": [
-      {
-        "t": "Comunicarse en lugar de mandar",
-        "d": "Por qué pedir órdenes no es educar, y qué se pierde cuando solo buscas obediencia."
-      },
-      {
-        "t": "El adiestramiento que nos vendieron",
-        "d": "De dónde viene la idea de dominar al perro y qué daño ha hecho."
-      },
-      {
-        "t": "Tener un perro no es un capricho",
-        "d": "Lo que implica de verdad hacerse cargo de un ser vivo que depende de ti."
-      },
-      {
-        "t": "Vivir de tu pasión",
-        "d": "Cómo se construye un oficio alrededor de algo que te importa."
-      }
-    ],
     "keywords": [
       "educador canino podcast",
       "Mateo Serrano educador canino",
@@ -7970,6 +8056,13 @@
     "slug": "henry-sandoval-crecer-sin-padre",
     "invitado": "Henry Sandoval",
     "rolInvitado": "Parte del primer equipo de En Paralelo",
+    "enlaces": [
+      {
+        "nombre": "Instagram",
+        "url": "https://www.instagram.com/notsandoval/",
+        "persona": true
+      }
+    ],
     "titulo": "Golpe temprano y colegio masónico: cómo crecí sin padre y transformé la pérdida y el luto en fuerza",
     "tituloSeo": "Henry Sandoval: crecer sin padre y el duelo",
     "resumen": "Henry Sandoval, peruano de 24 años y parte del primer equipo de En Paralelo, cuenta cómo la ausencia de su padre y la pérdida más dura de su vida marcaron su camino. Habla de su infancia, de lo que aprendió en un colegio masónico y de cómo convirtió el dolor y el luto en motivación.",
@@ -7987,6 +8080,13 @@
     "slug": "selu-hablar-con-su-padre-fallecido",
     "invitado": "José Luis Garavito «Selu»",
     "rolInvitado": "Presentador de En Paralelo",
+    "enlaces": [
+      {
+        "nombre": "Instagram",
+        "url": "https://www.instagram.com/yosoyselu/",
+        "persona": true
+      }
+    ],
     "titulo": "Del miedo a la paz: Lo que vivió cuando se atrevió a hablar con su padre fallecido",
     "tituloSeo": "Selu: hablar con su padre después de su muerte",
     "resumen": "José Luis Garavito, Selu, se sienta al otro lado en uno de los primeros episodios de En Paralelo y cuenta su historia: el arte, la fe, el amor, el miedo y una conexión muy especial con su padre, incluso después de su muerte. También habla de la sensibilidad, de la necesidad de validación y de por qué decidió crear aunque a veces no lo entiendan.",
@@ -8053,6 +8153,13 @@
     "slug": "enara-jimenez-vegana-y-espiritual",
     "invitado": "Enara Jiménez",
     "rolInvitado": "Presentadora de En Paralelo",
+    "enlaces": [
+      {
+        "nombre": "Instagram",
+        "url": "https://www.instagram.com/enara.jimenez_/",
+        "persona": true
+      }
+    ],
     "titulo": "Vegana y espiritual a los 22 años: Lo que entendió sobre elegir desde el amor y no desde el miedo",
     "tituloSeo": "Enara Jiménez: vegana y espiritual a los 22",
     "resumen": "Enara Jiménez Martínez, presentadora de En Paralelo, cuenta cómo pasó de Lanzarote a Salamanca, cómo volverse vegana cambió su forma de verse a sí misma y por qué cree que elegir desde el amor, y no desde el miedo, es la clave para vivir en paz. También habla de felicidad, de educación canina y de si salir de fiesta vale la pena.",
@@ -8119,6 +8226,13 @@
     "slug": "ricardo-bermudez-emigrar-con-18-anos",
     "invitado": "Ricardo José Bermúdez",
     "rolInvitado": "Parte del primer equipo de En Paralelo",
+    "enlaces": [
+      {
+        "nombre": "Instagram",
+        "url": "https://www.instagram.com/beingricardo/",
+        "persona": true
+      }
+    ],
     "titulo": "Joven migrante a los 18 años: Cómo tomar decisiones sin miedo y que siempre te salgan bien",
     "tituloSeo": "Ricardo Bermúdez: emigrar solo a los 18 años",
     "resumen": "Ricardo José Bermúdez dejó Venezuela con solo 18 años y 600 euros en el bolsillo para empezar de cero en España. En el primer episodio de En Paralelo, del que entonces era presentador, cuenta por qué emigró, su primer trabajo, su vida en Salamanca y cómo toma decisiones sin miedo.",
