@@ -146,12 +146,7 @@
     audio.preload = 'none';
     audio.crossOrigin = 'anonymous';
     audio.src = audioSrc;
-    audio.addEventListener('ended', () => {
-      isPlaying = false;
-      if (btn) btn.innerHTML = BTN_PLAY;
-      cancelAnimationFrame(animFrame);
-      drawIdleWave();
-    });
+    audio.addEventListener('ended', enReposo);
 
     // Sin Web Audio (el modo de aislamiento del iPhone lo quita) suena igual, con la onda en reposo
     const Contexto = window.AudioContext || window.webkitAudioContext;
@@ -166,34 +161,42 @@
     analyser.connect(audioCtx.destination);
   }
 
+  function enReposo() {
+    isPlaying = false;
+    if (btn) btn.innerHTML = BTN_PLAY;
+    cancelAnimationFrame(animFrame);
+    drawIdleWave();
+  }
+
+  function enMarcha() {
+    isPlaying = true;
+    if (btn) btn.innerHTML = BTN_PAUSA;
+    cancelAnimationFrame(animFrame);
+    (analyser ? drawActiveWave : drawIdleWave)();
+  }
+
+  let peticion = 0; // la última vez que se le ha dado: lo que conteste una anterior ya no cuenta
+
   function togglePlay(loHaTocado) {
     initAudio();
+    const esta = ++peticion;
 
     if (isPlaying) {
       audio.pause();
-      isPlaying = false;
-      if (btn) btn.innerHTML = BTN_PLAY;
-      cancelAnimationFrame(animFrame);
-      drawIdleWave();
-    } else {
-      const enMarcha = () => {
-        isPlaying = true;
-        if (btn) btn.innerHTML = BTN_PAUSA;
-        cancelAnimationFrame(animFrame);
-        (analyser ? drawActiveWave : drawIdleWave)();
-      };
-      // Dentro del toque: hasta Safari 16.3 no arranca si se pide en el .then, y sonaba en silencio
-      if (audioCtx && audioCtx.state !== 'running') audioCtx.resume();
-      const suena = audio.play();
-      // El botón responde en cuanto se toca: con mala cobertura tardaba segundos en cambiar y parecía
-      // roto. Si arranca solo se espera a que suene, porque el navegador puede no dejar.
-      if (loHaTocado) enMarcha();
-      suena.then(enMarcha).catch(() => {
-        if (!audio.paused) return; // lo pausó y lo ha vuelto a pedir: manda lo último
-        isPlaying = false;
-        if (btn) btn.innerHTML = BTN_PLAY;
-      });
+      enReposo();
+      return;
     }
+    // Dentro del toque: hasta Safari 16.3 no arranca si se pide en el .then, y sonaba en silencio
+    if (audioCtx && audioCtx.state !== 'running') audioCtx.resume();
+    if (audio.error) audio.load(); // la otra vez no se pudo descargar: de nuevas
+    audio.play().then(() => {
+      if (esta === peticion) enMarcha();
+    }, () => { // el navegador no deja, o no se ha podido descargar
+      if (esta === peticion) enReposo();
+    });
+    // El botón responde en cuanto se toca: con mala cobertura tardaba segundos en cambiar y parecía
+    // roto. Si arranca solo se espera a que suene, porque el navegador puede no dejar.
+    if (loHaTocado) enMarcha();
   }
 
   // Quien ya ha tocado el botón manda: no vuelve a sonar sola aunque pase otra vez por aquí

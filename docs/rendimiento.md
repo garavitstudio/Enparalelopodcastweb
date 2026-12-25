@@ -21,7 +21,10 @@ Lo que falta está al final.
 | **Lelo salta en la gráfica** (2026-12-25): cada salto se calcula entero al despegar y se entrega al navegador con `el.animate`, en móvil y en ordenador. Dos ejes en elementos anidados (`.lelo-carril` y `#lelo-panda`) y el dibujo en piezas pequeñas, cada una en su capa | Hasta que vuelve a pisar no corre JavaScript ni se pinta nada: si el móvil se ahoga, lelo sigue su salto en vez de quedarse congelado en el aire. Y va igual de rápido a 60 que a 120 Hz |
 | **Lelo respira en reposo** (2026-12-25): cuando está posado o descansando, el dibujo sube y baja un poco, también en la gráfica (`respiracion()` en `panda.js`) | Descansaba quieto como una foto: hasta 13 s posado sobre el audio, y más de un tercio del tiempo en los móviles flojos. Se veía como un cuelgue, no como un descanso |
 | **Ningún bloque nace escondido.** `utils.js` pone la clase `espera` solo a lo que queda por debajo de la pantalla | Con `.reveal` oculto en el CSS, sin JavaScript o con uno que falla la página se quedaba en negro |
-| **Sin `content-visibility` en las tarjetas del índice** | Medido: aísla cada tarjeta en su capa y la gráfica pasa de 389 % a 570 % |
+| **Sin `content-visibility`** | En las tarjetas del índice, medido: aísla cada una en su capa y la gráfica pasa de 389 % a 570 %. En las secciones de la portada ganaba dos décimas en un móvil lento, a cambio de que la página cambie de alto mientras se baja |
+| **Nada mide al arrancar** (2026-12-25): la cinta de plataformas se monta después del primer pintado y con sus letras ya puestas | Preguntar un tamaño (`getBoundingClientRect`, y también `innerWidth`) desde un script `defer` obliga a maquetar la página entera antes de enseñar nada. En un móvil lento la portada pinta medio segundo antes |
+| **El `preload` de Inter se queda** (2026-12-25) | Con y sin él, el primer pintado sale igual dentro del ruido; sin él hay más bloqueo después (363-439 ms contra 190-205 en una ficha) |
+| **YouTube no se carga hasta que alguien lo pide**, tampoco con `?t=87` en la dirección (los momentos clave de Google): la miniatura queda preparada con «Desde 1:27» | Es lo que dice la página de cookies. Y no se pierde nada: sin un toque antes, el navegador no lo dejaba sonar |
 | **JPG en el `<img>` de cada `<picture>`** | Safari de iOS 12 y 13 no entiende AVIF ni WebP |
 | **Márgenes en vez de `gap` para los navegadores viejos** (2026-12-25), en bloques `@supports not (aspect-ratio: 1)` al final de cada hoja, y un valor fijo delante de cada `clamp()` | Chrome anterior al 84 y Safari anterior al 14.1 no conocen `gap` en flex y no se puede preguntar por él: 58 cajas salían pegadas. **Quien añada un flex con `gap` añade ahí su margen**; `separaciones.mjs` avisa de los que falten |
 | **`resize` solo si cambia el ancho** (la cinta, la onda, el carrusel) | En el móvil salta `resize` cada vez que aparece o se esconde la barra del navegador, en pleno scroll |
@@ -132,6 +135,9 @@ Fluidez con CPU ÷6 y gráfica por software, una pasada y con el ordenador compa
 | Producción, ordenador libre, 2 pasadas | 9 y 12 fps | 9 y 10 fps · 533 ms |
 | Rama terminada, ordenador libre, 4 pasadas | 41-59 fps | 43-59 fps · 33-133 ms |
 
+Primer pintado de la portada (`primer-pintado.mjs`: CPU ÷4 y 4G lenta, cinco pasadas alternas), sin medir la
+cinta al arrancar: de 3,17-4,07 s (mediana 3,58) a 2,81-3,09 (mediana 3,07).
+
 Lelo solo, dentro de cada salto en móvil (traza), antes → ahora: cálculos de estilo 13,3 → 0,4, pintados
 1,5 → 0, llamadas a JavaScript 23 → 0,9. En la página entera la diferencia se pierde en el ruido.
 
@@ -154,5 +160,4 @@ sitemap, canonical, `lang`, un `h1`, `noindex` solo en COMHIS, JSON-LD y Open Gr
 
 1. **Publicar** (decisión de Selu) y después `npm run avisar`, que manda las direcciones a Bing por IndexNow.
 2. Probar en un móvil viejo y en un iPhone: lelo, el teclado, «atrás» y las fuentes.
-3. Medir con Lighthouse el `preload` de Inter, con y sin él.
-4. Transcripciones enteras en las fichas: ya están las 55 sacadas (fuera del repo). Falta limpiarlas y decidir si se publican.
+3. Transcripciones enteras en las fichas: ya están las 55 sacadas (fuera del repo). Falta limpiarlas y decidir si se publican.
