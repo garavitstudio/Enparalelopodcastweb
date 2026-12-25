@@ -361,7 +361,8 @@
   transition: opacity 0.28s ease, visibility 0.28s;
 }
 
-.lelo-panel.open { opacity: 1; visibility: visible; pointer-events: auto; }
+/* Al abrir, visible desde ya: si no, en un aparato lento el cursor no podía ir al nombre */
+.lelo-panel.open { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 0.28s ease, visibility 0s; }
 
 .lelo-panel-card {
   position: relative;
@@ -431,6 +432,7 @@
 .lelo-panel-title {
   font-family: var(--letra-titulo);
   font-weight: 800;
+  font-size: 1.25rem; /* para los navegadores que no conocen clamp() */
   font-size: clamp(1.25rem, 2.6vw, 1.75rem);
   line-height: 1.2;
   color: #f4f4f4;

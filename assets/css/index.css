@@ -31,6 +31,7 @@
 }
 
 .hero-title {
+  font-size: 2.8rem; /* para los navegadores que no conocen clamp() */
   font-size: clamp(2.8rem, 7vw, 5.5rem);
   background: linear-gradient(135deg, #fff 60%, var(--neon-yellow) 100%);
   -webkit-background-clip: text;
@@ -485,6 +486,8 @@
 
 .carousel-dot::before {
   content: '';
+  display: block;
+  margin: 0 auto; /* antes de Chrome 83 un botón no puede ser rejilla y se iban a la izquierda */
   width: 8px;
   height: 8px;
   border-radius: 4px;
@@ -560,9 +563,16 @@
 
 /* Sin aspect-ratio (iOS 13 y 14, Chrome anterior al 88) se abría con 150 px de alto */
 @supports not (aspect-ratio: 1) {
-  .yt-modal-inner { height: 0; padding-top: 56.25%; }
+  /* El relleno en % va en un ::before: puesto en la propia caja se cuenta sobre el ancho de la
+     pantalla entera, no sobre el del vídeo */
+  .yt-modal-inner::before { content: ''; display: block; padding-top: 56.25%; }
   .yt-modal-inner iframe { position: absolute; top: 0; left: 0; }
+  .episode-thumb { height: 0; padding-top: 56.25%; }
+  .episode-thumb img { position: absolute; top: 0; left: 0; }
 }
+/* Para los que no conocen min(): con el móvil tumbado el vídeo era más alto que la pantalla y la X
+   quedaba fuera. 738 px es donde 130vh pasa de 960 px, así que en los demás no cambia nada */
+@media (max-height: 738px) { .yt-modal-inner { max-width: 130vh; } }
 
 /* Estaba en top: -40px dentro de una caja que recortaba lo que se salía: no se veía */
 .yt-modal-close {
@@ -957,4 +967,25 @@
   .hero-cta-row { flex-direction: column; align-items: stretch; }
   .btn-primary, .btn-secondary { justify-content: center; }
 
+}
+
+/* Sin «gap» en flex: ver el final de global.css */
+@supports not (aspect-ratio: 1) {
+  .hero-cta-row, .side-panel-hosts, .host-avatar, .copy-body, .carousel-track, .ticker-platform,
+  .brands-grid, .waveform-controls, .profile-card { gap: 0; }
+  .hero-cta-row > * { margin: 0 14px 14px 0; }
+  .side-panel-hosts > * + * { margin-left: 16px; }
+  .host-avatar > * + * { margin-top: 8px; }
+  .copy-body > * + * { margin-top: 20px; }
+  .carousel-wrapper { gap: 0; }
+  #carousel-prev { margin-right: 16px; }
+  #carousel-next { margin-left: 16px; }
+  .carousel-track > * + * { margin-left: var(--carousel-gap); }
+  .ticker-platform > svg { margin-right: 7px; }
+  .brands-grid > * + * { margin-top: 14px; }
+  .waveform-controls > * { margin: 10px; }
+  .profile-card > * + * { margin-left: 14px; }
+}
+@supports not (aspect-ratio: 1) {
+  @media (max-width: 480px) { .hero-cta-row > * { margin: 0 0 14px; } }
 }

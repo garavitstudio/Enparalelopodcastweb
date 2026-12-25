@@ -138,16 +138,25 @@
   }
 
   function initAudio() {
-    if (audioCtx) return;
+    if (audio) return;
 
-    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     // Sin precarga: el intento automático de más abajo casi siempre lo frena el
     // navegador, y con la precarga normal se descargaban 650 KB para nada.
     audio = new Audio();
     audio.preload = 'none';
     audio.crossOrigin = 'anonymous';
     audio.src = audioSrc;
+    audio.addEventListener('ended', () => {
+      isPlaying = false;
+      if (btn) btn.innerHTML = BTN_PLAY;
+      cancelAnimationFrame(animFrame);
+      drawIdleWave();
+    });
 
+    // Sin Web Audio (el modo de aislamiento del iPhone lo quita) suena igual, con la onda en reposo
+    const Contexto = window.AudioContext || window.webkitAudioContext;
+    if (!Contexto) return;
+    audioCtx = new Contexto();
     analyser = audioCtx.createAnalyser();
     analyser.fftSize = 256;
     dataArray = new Uint8Array(analyser.frequencyBinCount);
@@ -155,13 +164,6 @@
     const source = audioCtx.createMediaElementSource(audio);
     source.connect(analyser);
     analyser.connect(audioCtx.destination);
-
-    audio.addEventListener('ended', () => {
-      isPlaying = false;
-      if (btn) btn.innerHTML = BTN_PLAY;
-      cancelAnimationFrame(animFrame);
-      drawIdleWave();
-    });
   }
 
   function togglePlay() {
@@ -176,12 +178,13 @@
     } else {
       // Solo cambiamos el estado si el navegador permite reproducir
       // (el autoplay puede estar bloqueado hasta que el usuario interactúe)
+      // Dentro del toque: hasta Safari 16.3 no arranca si se pide en el .then, y sonaba en silencio
+      if (audioCtx && audioCtx.state !== 'running') audioCtx.resume();
       audio.play().then(() => {
         isPlaying = true;
         if (btn) btn.innerHTML = BTN_PAUSA;
-        if (audioCtx.state === 'suspended') audioCtx.resume();
         cancelAnimationFrame(animFrame);
-        drawActiveWave();
+        (analyser ? drawActiveWave : drawIdleWave)();
       }).catch(() => {
         isPlaying = false;
         if (btn) btn.innerHTML = BTN_PLAY;
@@ -202,7 +205,7 @@
     cancelAnimationFrame(animFrame);
     animFrame = 0;
     if (enPantalla && !ctx) { ajustar(); ctx = canvas.getContext('2d'); }
-    if (enPantalla) (isPlaying ? drawActiveWave : drawIdleWave)();
+    if (enPantalla) (isPlaying && analyser ? drawActiveWave : drawIdleWave)();
   }
 
   // Auto-trigger on scroll

@@ -238,3 +238,10 @@
   .live-badge.glitching .live-text,
   .live-badge.glitching .live-dot { animation: none; }
 }
+
+/* Sin «gap» en flex: ver el final de global.css */
+@supports not (aspect-ratio: 1) {
+  .live-badge, .ep-tab { gap: 0; }
+  .live-dot { margin-right: 8px; }
+  .ep-tab > span { margin-top: 3px; }
+}

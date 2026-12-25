@@ -18,7 +18,7 @@
   <!--[carga] la escribe build-paginas.cjs desde piezas.cjs: no editar aquí -->
   <link rel="preload" href="/assets/fonts/outfit.woff2?v=5decd354" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/assets/fonts/inter.woff2?v=119ebcb6" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="/assets/dist/comun.css?v=e20e2fe0" />
+  <link rel="stylesheet" href="/assets/dist/comun.css?v=12ca3875" />
   <script defer src="/assets/dist/fondo.js?v=9bf338d9"></script>
   <!--[/carga]-->
 
@@ -37,6 +37,7 @@
 
     .thanks-logo {
       display: block;
+      width: 160px; /* sin clamp() */
       width: clamp(160px, 35vw, 280px);
       margin: 0 auto 48px;
       animation: neonFlicker 3.5s ease-in-out infinite;
@@ -63,10 +64,12 @@
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
       box-shadow: 0 8px 40px rgba(0,0,0,0.5), inset 0 1px 1px rgba(255,255,255,0.08);
+      padding: 36px; /* sin clamp() */
       padding: clamp(36px, 7vw, 64px);
     }
 
     .thanks-heart {
+      font-size: 52px; /* sin clamp() */
       font-size: clamp(52px, 10vw, 72px);
       line-height: 1;
       margin-bottom: 28px;
@@ -83,6 +86,7 @@
 
     .thanks-text {
       font-family: 'Outfit', sans-serif;
+      font-size: 17px; /* sin clamp() */
       font-size: clamp(17px, 3.5vw, 22px);
       font-weight: 400;
       color: #d4d4d4;

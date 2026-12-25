@@ -1479,6 +1479,7 @@ function lelo() {
     apartar();
 
     panel.classList.add('open');
+    panel.querySelector('.lelo-panel-card').scrollTop = 0; // si no, vuelve por donde se dejó, con la X fuera
     document.body.style.overflow = 'hidden';
     fondoQuieto(true);
     // El botón «atrás» del móvil cierra el formulario en vez de sacar de la web

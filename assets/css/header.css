@@ -135,3 +135,12 @@
 
   .site-nav { display: none; }
 }
+
+/* Sin «gap» en flex: ver el final de global.css */
+@supports not (aspect-ratio: 1) {
+  @media (min-width: 769px) {
+    #site-header, .site-nav { gap: 0; }
+    #site-header > * + * { margin-left: 24px; }
+  }
+  @media (min-width: 1024px) { .site-nav > * + * { margin-left: 8px; } } /* más estrecho va sin hueco: ver app.css */
+}

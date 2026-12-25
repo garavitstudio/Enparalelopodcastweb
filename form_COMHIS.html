@@ -18,7 +18,7 @@
   <!--[carga] la escribe build-paginas.cjs desde piezas.cjs: no editar aquí -->
   <link rel="preload" href="/assets/fonts/outfit.woff2?v=5decd354" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/assets/fonts/inter.woff2?v=119ebcb6" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="/assets/dist/comun.css?v=e20e2fe0" />
+  <link rel="stylesheet" href="/assets/dist/comun.css?v=12ca3875" />
   <script defer src="/assets/dist/fondo.js?v=9bf338d9"></script>
   <script defer src="/assets/dist/comhis.js?v=10fc0ca1"></script>
   <!--[/carga]-->
@@ -39,6 +39,7 @@
     /* Logo hero — same neon flicker as the header */
     .comhis-logo {
       display: block;
+      width: 180px; /* sin clamp() */
       width: clamp(180px, 40vw, 320px);
       margin: 0 auto 48px;
       animation: neonFlicker 3.5s ease-in-out infinite;
@@ -60,6 +61,7 @@
     .comhis-card {
       width: 100%;
       max-width: 680px;
+      padding: 32px; /* sin clamp() */
       padding: clamp(32px, 6vw, 56px);
     }
 
@@ -67,6 +69,7 @@
     .comhis-copy {
       color: #d4d4d4;
       font-family: 'Inter', sans-serif;
+      font-size: 15px; /* sin clamp() */
       font-size: clamp(15px, 2.2vw, 17px);
       line-height: 1.75;
       margin-bottom: 40px;
@@ -80,6 +83,7 @@
     .comhis-copy .hook {
       display: block;
       font-family: 'Outfit', sans-serif;
+      font-size: 20px; /* sin clamp() */
       font-size: clamp(20px, 3.5vw, 26px);
       font-weight: 700;
       color: #f0f0f0;
@@ -246,6 +250,15 @@
       font-size: 13px;
       color: var(--text-dim);
       text-shadow: var(--halo-letra);
+    }
+
+    /* Sin «gap» en flex: ver el final de global.css */
+    @supports not (aspect-ratio: 1) {
+      .comhis-form, .phone-row { gap: 0; }
+      .comhis-form > div + div, .comhis-form > div + label.form-consent { margin-top: 16px; }
+      .comhis-submit { margin-top: 24px; }
+      .data-note { margin-top: 32px; }
+      #telefono-numero { margin-left: 10px; }
     }
 
     @media (max-width: 500px) {

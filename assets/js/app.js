@@ -57,8 +57,10 @@
   // En Chrome y compañía lo hacen las speculation rules del <head>. En Safari y Firefox,
   // esto: en cuanto el dedo o el ratón tocan un enlace interno se va pidiendo la página,
   // que queda en la caché (vercel.json la deja cinco minutos) para cuando llega el clic.
+  // El motor de Safari de finales de 2026 dice que sí, pero no conoce 'inline-speculation-rules' de la
+  // CSP y las rechaza: se quedaba sin las dos cosas.
   const yaLoHaceElNavegador = window.HTMLScriptElement && HTMLScriptElement.supports &&
-    HTMLScriptElement.supports('speculationrules');
+    HTMLScriptElement.supports('speculationrules') && !/^Apple/.test(navigator.vendor);
   const conn = navigator.connection || {};
   if (!yaLoHaceElNavegador && !conn.saveData && !/2g|3g/.test(conn.effectiveType || '')) {
     const pedidas = new Set([location.pathname]);

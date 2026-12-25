@@ -599,6 +599,7 @@
 .gs-name {
   font-family: var(--letra-titulo);
   font-weight: 800;
+  font-size: 1.5rem; /* para los navegadores que no conocen clamp() */
   font-size: clamp(1.5rem, 3vw, 2rem);
   line-height: 1.1;
   margin: 14px 0 10px;
@@ -773,6 +774,7 @@
 .gs-tab-role {
   display: block;
   margin-top: 4px;
+  font-family: var(--letra-texto); /* dentro de un botón no se hereda */
   font-size: 0.7rem;
   color: var(--text-muted);
   line-height: 1.35;
@@ -831,7 +833,7 @@
 @media (min-width: 769px) {
   .ep-hero { padding-top: 60px; }
   .ep-hero .subpage-hero-inner { max-width: 940px; }
-  .ep-hero h1 { font-size: clamp(2.2rem, 4.2vw, 3.6rem); }
+  .ep-hero h1 { font-size: 3rem; font-size: clamp(2.2rem, 4.2vw, 3.6rem); }
   .ep-hero > .section-wrapper { padding-bottom: 0; }
   .ep-hero + .subpage-content > .section-wrapper { padding-top: 24px; }
 }
@@ -1051,9 +1053,31 @@
 
 /* Sin aspect-ratio (iOS 13 y 14, Chrome anterior al 88) el vídeo se abría con 150 px de alto */
 @supports not (aspect-ratio: 1) {
+  /* Sin «gap» en flex: ver el final de global.css */
+  .story-full, .hosts, .process-steps, .process-step, .benefit-list, .benefit-item, .subpage-cta-row,
+  .gs-link, .gs-link:hover, .gs-swipe, .gs-nav, .ep-plat-row { gap: 0; }
+  .story-full > * + * { margin-top: 60px; }
+  .hosts > * + * { margin-top: 26px; }
+  .process-steps > * + * { margin-top: 28px; }
+  .process-step > * + * { margin-left: 20px; }
+  .benefit-list > * + * { margin-top: 18px; }
+  .benefit-item > * + * { margin-left: 14px; }
+  .subpage-cta-row > * { margin: 0 14px 14px 0; }
+  .gs-link > svg { margin-left: 8px; }
+  .gs-swipe-hand { margin-right: 9px; }
+  .gs-nav > * + * { margin-left: 14px; }
+  .ep-plat-row > * { margin: 0 10px 10px 0; }
+
   .ep-media, .gs-media { height: 0; padding-top: 56.25%; }
   .ep-media img, .ep-media iframe,
   .gs-media img, .gs-media iframe { position: absolute; top: 0; left: 0; }
+
+  /* La miniatura del índice reserva su sitio: si no, la página crece diez pantallas mientras llegan */
+  .ep-card-thumb { position: relative; height: 0; padding-top: 56.25%; }
+  .ep-card-thumb img { position: absolute; top: 0; left: 0; }
+}
+@supports not (aspect-ratio: 1) {
+  @media (max-width: 900px) { .hosts > * + * { margin: 0 0 0 22px; } }
 }
 
 /* ===== ÍNDICE DE EPISODIOS ===== */

@@ -167,3 +167,13 @@
     text-align: center;
   }
 }
+
+/* Sin «gap» en flex: ver el final de global.css */
+@supports not (aspect-ratio: 1) {
+  .footer-social, .footer-col ul, .footer-contact-row, .contact-icon-link, .footer-bottom { gap: 0; }
+  .footer-social > * + * { margin-left: 10px; }
+  .footer-col ul > * + * { margin-top: 10px; }
+  .footer-contact-row > * + * { margin-left: 12px; }
+  .contact-icon-link > svg { margin-right: 7px; }
+  .footer-bottom > * { margin: 6px 0; }
+}

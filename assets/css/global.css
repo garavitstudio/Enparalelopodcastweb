@@ -64,12 +64,13 @@ h1, h2, h3, h4, h5, h6 {
 /* Ese apretado es para los titulares grandes: en los pequeños las letras se tocan */
 h3, h4, h5, h6 { letter-spacing: 0; }
 
-h1 { font-size: clamp(2.4rem, 6vw, 5rem); }
+/* El primer valor es para los navegadores que no conocen clamp() */
+h1 { font-size: 2.4rem; font-size: clamp(2.4rem, 6vw, 5rem); }
 /* Móviles estrechos (360 px es lo normal en los baratos): el titular cabe en sus dos líneas.
    En tres, la última palabra se quedaba sola y perdía el amarillo. */
 @media (max-width: 430px) { h1 { font-size: 9vw; } }
-h2 { font-size: clamp(1.8rem, 4vw, 3.2rem); }
-h3 { font-size: clamp(1.3rem, 2.5vw, 2rem); }
+h2 { font-size: 1.8rem; font-size: clamp(1.8rem, 4vw, 3.2rem); }
+h3 { font-size: 1.3rem; font-size: clamp(1.3rem, 2.5vw, 2rem); }
 
 p {
   font-family: var(--letra-texto);
@@ -609,4 +610,16 @@ p { text-wrap: pretty; }
   .hero-main-panel.reveal,
   .hero-side-panel.reveal,
   .subpage-hero-inner.reveal { animation: none; }
+}
+
+/* ===== SIN «gap» EN FLEX (Chrome anterior al 84, Safari anterior al 14.1) =====
+   No se puede preguntar por él con @supports, así que se pregunta por aspect-ratio, que llegó
+   después a todos: quien no lo tiene separa con márgenes. El gap: 0 es para los que tienen gap
+   pero no aspect-ratio (Chrome 84-87, iOS 14.5): sin él llevarían el hueco doble. Lo mismo
+   en header, footer, app, index y subpage: si se añade un flex con gap, va también aquí. */
+@supports not (aspect-ratio: 1) {
+  .form-group, .form-consent, .scroll-indicator { gap: 0; }
+  .form-group > * + * { margin-top: 6px; }
+  .form-consent > * + * { margin-left: 10px; }
+  .scroll-indicator > * + * { margin-top: 5px; }
 }
