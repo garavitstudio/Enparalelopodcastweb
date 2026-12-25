@@ -166,7 +166,7 @@
     analyser.connect(audioCtx.destination);
   }
 
-  function togglePlay() {
+  function togglePlay(loHaTocado) {
     initAudio();
 
     if (isPlaying) {
@@ -176,16 +176,20 @@
       cancelAnimationFrame(animFrame);
       drawIdleWave();
     } else {
-      // Solo cambiamos el estado si el navegador permite reproducir
-      // (el autoplay puede estar bloqueado hasta que el usuario interactúe)
-      // Dentro del toque: hasta Safari 16.3 no arranca si se pide en el .then, y sonaba en silencio
-      if (audioCtx && audioCtx.state !== 'running') audioCtx.resume();
-      audio.play().then(() => {
+      const enMarcha = () => {
         isPlaying = true;
         if (btn) btn.innerHTML = BTN_PAUSA;
         cancelAnimationFrame(animFrame);
         (analyser ? drawActiveWave : drawIdleWave)();
-      }).catch(() => {
+      };
+      // Dentro del toque: hasta Safari 16.3 no arranca si se pide en el .then, y sonaba en silencio
+      if (audioCtx && audioCtx.state !== 'running') audioCtx.resume();
+      const suena = audio.play();
+      // El botón responde en cuanto se toca: con mala cobertura tardaba segundos en cambiar y parecía
+      // roto. Si arranca solo se espera a que suene, porque el navegador puede no dejar.
+      if (loHaTocado) enMarcha();
+      suena.then(enMarcha).catch(() => {
+        if (!audio.paused) return; // lo pausó y lo ha vuelto a pedir: manda lo último
         isPlaying = false;
         if (btn) btn.innerHTML = BTN_PLAY;
       });
@@ -195,7 +199,7 @@
   // Quien ya ha tocado el botón manda: no vuelve a sonar sola aunque pase otra vez por aquí
   let arranque = 0;
   function mandaLaPersona() { triggered = true; clearTimeout(arranque); }
-  if (btn) btn.addEventListener('click', () => { mandaLaPersona(); togglePlay(); });
+  if (btn) btn.addEventListener('click', () => { mandaLaPersona(); togglePlay(true); });
   document.addEventListener('ep:video', () => { mandaLaPersona(); if (isPlaying) togglePlay(); });
 
   // Solo se anima mientras la sección está en pantalla (2026-12-07). Antes la onda
@@ -206,6 +210,14 @@
     animFrame = 0;
     if (enPantalla && !ctx) { ajustar(); ctx = canvas.getContext('2d'); }
     if (enPantalla) (isPlaying && analyser ? drawActiveWave : drawIdleWave)();
+  }
+
+  // Sin él (iPhone con iOS 12.1 o anterior) la onda se queda quieta y el botón suena igual
+  if (!('IntersectionObserver' in window)) {
+    ajustar();
+    ctx = canvas.getContext('2d');
+    drawIdleWave();
+    return;
   }
 
   // Auto-trigger on scroll

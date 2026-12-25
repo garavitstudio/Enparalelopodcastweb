@@ -63,22 +63,33 @@
     }
   }
 
+  // Con la pestaña oculta no hay fotogramas, y al volver el hueco dura lo que se haya estado fuera:
+  // una medida partida así no vale y se empieza de cero.
+  let ocultaciones = 0;
+  document.addEventListener('visibilitychange', () => { if (document.hidden) ocultaciones++; });
+
   // Mide con todo en marcha, un segundo y medio como mucho: contando solo fotogramas, un
-  // equipo que va a 5 por segundo tardaba veinte segundos en aligerarse. Se usa la mediana
-  // para que un tirón suelto (una imagen que entra, otra pestaña) no cuente.
+  // equipo que va a 5 por segundo tardaba veinte segundos en aligerarse. Manda la mediana, y
+  // también la media sin los tres peores huecos: así un tirón suelto (una imagen que entra) no
+  // cuenta, pero sí uno de cada pocos fotogramas, que la mediana no ve.
   function comprobarFluidez() {
+    if (document.hidden) { cuandoVisible(comprobarFluidez); return; }
+    const vista = ocultaciones;
     const huecos = [];
     let inicio = 0;
     let antes = 0;
     function mide(t) {
       if (ligero) return;
-      if (document.hidden) { cuandoVisible(comprobarFluidez); return; } // así la medida no vale
+      if (ocultaciones !== vista) { comprobarFluidez(); return; }
       if (antes) huecos.push(t - antes);
       else inicio = t;
       antes = t;
       if (huecos.length < 90 && t - inicio < 1500) { requestAnimationFrame(mide); return; }
       huecos.sort((a, b) => a - b);
-      if (huecos[huecos.length >> 1] > (aTreinta ? 42 : 25)) aligerar();
+      const tope = aTreinta ? 42 : 25;
+      const normales = huecos.slice(0, -3);
+      const media = normales.reduce((suma, h) => suma + h, 0) / (normales.length || 1);
+      if (huecos[huecos.length >> 1] > tope || media > tope * 1.3) aligerar();
     }
     requestAnimationFrame(mide);
   }
@@ -204,9 +215,12 @@
   // clavado, porque uno que va mal da huecos desiguales.
   let aTreinta = false;
   function mirarElPaso() {
+    if (document.hidden) { cuandoVisible(mirarElPaso); return; }
+    const vista = ocultaciones;
     const huecos = [];
     let antes = 0;
     requestAnimationFrame(function mira(t) {
+      if (ocultaciones !== vista) { mirarElPaso(); return; }
       if (antes) huecos.push(t - antes);
       antes = t;
       if (huecos.length < 12) { requestAnimationFrame(mira); return; }

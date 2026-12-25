@@ -3,19 +3,38 @@
 
 // Se cumple si ha llegado. Si no, falla con un texto que se le puede enseñar a la persona.
 window.epEnviar = function (form) {
+  // Mientras sale no se escribe: al llegar se vacía y se perdería lo tecleado entre medias
+  const campos = Array.from(form.querySelectorAll('input, textarea'));
+  const cerrar = (si) => campos.forEach((c) => { c.readOnly = si; });
+  cerrar(true);
+
+  // Con mala cobertura, que no se quede en «Enviando…». El reloj va aparte porque hay navegadores
+  // que no saben cortar una petición
   const corte = typeof AbortController === 'function' ? new AbortController() : null;
-  const reloj = setTimeout(() => corte && corte.abort(), 25000); // con mala cobertura, que no se quede en «Enviando…»
-  return fetch('https://formspree.io/f/xpqkqnrg', {
+  let sinRespuesta = false;
+  let reloj = 0;
+  const plazo = new Promise((_, mal) => {
+    reloj = setTimeout(() => {
+      sinRespuesta = true;
+      mal(new Error('sin respuesta'));
+      if (corte) corte.abort();
+    }, 25000);
+  });
+  return Promise.race([plazo, fetch('https://formspree.io/f/xpqkqnrg', {
     method: 'POST',
     body: new FormData(form),
     headers: { 'Accept': 'application/json' },
     signal: corte ? corte.signal : undefined
-  }).then((res) => {
+  })]).then((res) => {
     clearTimeout(reloj);
+    cerrar(false);
     if (!res.ok) throw new Error('HTTP ' + res.status);
   }).catch(() => {
     clearTimeout(reloj);
-    throw new Error('No se ha podido enviar. Lo que has escrito sigue aquí: prueba otra vez o escríbenos a enparalelopodcast@gmail.com.');
+    cerrar(false);
+    throw new Error(sinRespuesta
+      ? 'La conexión va muy lenta y no sabemos si ha llegado. Lo que has escrito sigue aquí: envíalo otra vez, que si nos llega repetido no pasa nada.'
+      : 'No se ha podido enviar. Lo que has escrito sigue aquí: prueba otra vez o escríbenos a enparalelopodcast@gmail.com.');
   });
 };
 

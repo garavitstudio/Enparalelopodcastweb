@@ -20,6 +20,9 @@ const episodios = JSON.parse(fs.readFileSync(DATOS, 'utf8'))
   .sort((a, b) => b.fecha.localeCompare(a.fecha));
 for (const ep of episodios) {
   if (!ep.slug || !ep.resumen || !ep.fecha || !ep.duracionSeg) throw new Error(`Faltan datos en la ficha de «${ep.titulo}». La fecha y la duración las pone npm run episodios.`);
+  const minutos = [...(ep.capitulos || []).map(c => c[0]), ...(ep.respuestas || []).map(r => r.t).filter(t => t != null)];
+  const malo = minutos.find(t => !Number.isInteger(t) || t < 0 || t >= ep.duracionSeg);
+  if (malo !== undefined) throw new Error(`En «${ep.titulo}» hay un minuto que no existe: ${malo}. Van en segundos y no pueden pasar de ${ep.duracionSeg}.`);
 }
 
 const PLATAFORMAS = ep => [

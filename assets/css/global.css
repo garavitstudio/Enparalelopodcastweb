@@ -18,7 +18,8 @@
   /* Grises medidos con el vídeo de fondo en su momento más claro (banco-web, legible.mjs):
      con #888 y #7c7c7c, uno de cada tres textos no llegaba al contraste mínimo. */
   --text-muted: #b0b0b0;
-  --text-dim: #9e9e9e;
+  --text-dim: #a6a6a6;
+  --text-suelto: #c6c6c6; /* gris de lo que va directamente sobre el vídeo, sin cristal */
   /* Halo del mismo negro que el fondo: con la pantalla en negro no se ve, y cuando pasa el
      vídeo la letra sigue sobre negro, como un subtítulo de cine. Es para los textos SIN
      cristal detrás; son pocos y cortos, así que el desenfoque se pinta una vez y no pesa. */
@@ -581,7 +582,7 @@ p { text-wrap: pretty; }
 .ligero .scan-lines,
 .ligero .bg-senal { display: none; }
 .ligero body { background-image: url('../images/grano-suave.png'); background-size: 128px 128px; }
-.ligero .ticker-track { animation: none; }
+.ligero .ticker-track.lista { animation: none; }
 
 /* Safari amplía la página él solo al tocar un campo con la letra a menos de 16 px */
 @media (hover: none), (pointer: coarse) {

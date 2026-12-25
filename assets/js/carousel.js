@@ -58,10 +58,7 @@
     pintarEstado();
   }
 
-  // Medir obliga a calcular la página: se deja para cuando la sección está cerca
-  const cerca = new IntersectionObserver((entradas) => {
-    if (!entradas.some((e) => e.isIntersecting)) return;
-    cerca.disconnect();
+  function preparar() {
     montar();
     let ancho = window.innerWidth;
     let espera = null;
@@ -71,8 +68,17 @@
       clearTimeout(espera);
       espera = setTimeout(montar, 120);
     });
-  }, { rootMargin: '100% 0px' });
-  cerca.observe(seccion);
+  }
+
+  // Medir obliga a calcular la página: se deja para cuando la sección está cerca
+  if ('IntersectionObserver' in window) {
+    const cerca = new IntersectionObserver((entradas) => {
+      if (!entradas.some((e) => e.isIntersecting)) return;
+      cerca.disconnect();
+      preparar();
+    }, { rootMargin: '100% 0px' });
+    cerca.observe(seccion);
+  } else preparar(); // iPhone con iOS 12.1 o anterior
 
   vista.addEventListener('scroll', pintarEstado, { passive: true });
   prevBtn.addEventListener('click', () => ir(actual - 1));

@@ -12,7 +12,7 @@ const DIR = __dirname;
 const DOM = 'https://enparalelopodcast.com';
 const REGISTRO = path.join(DIR, 'contenido', 'fechas.json');
 
-const episodios = JSON.parse(fs.readFileSync(path.join(DIR, 'contenido', 'episodios.json'), 'utf8'));
+const episodios = JSON.parse(fs.readFileSync(path.join(DIR, 'contenido', 'episodios.json'), 'utf8')).filter(e => !e.borrador); // sin página todavía
 const rutas = ['/', '/episodios', ...episodios.map(e => `/episodios/${e.slug}`),
   '/nosotros', '/comunidad', '/invitados', '/patrocinadores', '/privacidad', '/aviso-legal', '/cookies'];
 

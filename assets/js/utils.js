@@ -14,7 +14,7 @@
     track.appendChild(probe);
     const unitWidth = probe.getBoundingClientRect().width;
     track.removeChild(probe);
-    if (!unitWidth) return 0;
+    if (!unitWidth) return;
 
     // 2. Repetirla hasta cubrir la pantalla: si el grupo fuese más estrecho
     //    que el viewport se vería un hueco al final de cada vuelta.
@@ -36,39 +36,31 @@
     // El banner es decorativo (aria-hidden) y su contenido está repetido:
     // sus enlaces no deben recibir el foco del teclado (están en el pie).
     track.querySelectorAll('a').forEach(a => a.setAttribute('tabindex', '-1'));
-
-    return unitWidth;
+    track.classList.add('lista');
   }
 
   tracks.forEach(track => {
     const original = track.innerHTML;
-    let measuredAt = build(track, original);
 
-    // Las medidas cambian cuando entran las fuentes autoalojadas: si el
-    // ancho real difiere, se reconstruye con los valores definitivos.
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(() => {
-        const probe = document.createElement('div');
-        probe.className = 'ticker-group';
-        probe.style.cssText = 'position:absolute;visibility:hidden;top:0;left:0;';
-        probe.innerHTML = original;
-        track.appendChild(probe);
-        const now = probe.getBoundingClientRect().width;
-        track.removeChild(probe);
-        if (Math.abs(now - measuredAt) > 1) measuredAt = build(track, original);
-      });
-    }
+    // Después del primer pintado y ya con sus letras; hasta entonces se ve quieta. Midiéndola al
+    // arrancar, el navegador maquetaba la portada entera antes de enseñar nada (0,7 s en un móvil
+    // flojo) y otra vez al llegar las fuentes. Preguntar por innerWidth obliga a lo mismo.
+    requestAnimationFrame(() => setTimeout(() => {
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => build(track, original));
+      else build(track, original);
+      anchoVisto = window.innerWidth;
+    }, 0));
 
     // Al girar el móvil o redimensionar puede hacer falta otra repetición. Solo si
     // cambia el ancho: en el móvil también salta "resize" cada vez que se esconde o
     // aparece la barra del navegador, y rehacer la cinta en pleno scroll daba un tirón.
     let t = null;
-    let anchoVisto = window.innerWidth;
+    let anchoVisto = 0;
     window.addEventListener('resize', () => {
-      if (window.innerWidth === anchoVisto) return;
+      if (!anchoVisto || window.innerWidth === anchoVisto) return;
       anchoVisto = window.innerWidth;
       clearTimeout(t);
-      t = setTimeout(() => { measuredAt = build(track, original); }, 200);
+      t = setTimeout(() => build(track, original), 200);
     });
   });
 })();

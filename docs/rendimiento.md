@@ -13,14 +13,17 @@ Lo que falta está al final.
 | **Se queda en HTML estático sin framework** | Se valoró cambiar de base. No compensa: es la más rápida que hay. Lo caro era el decorado |
 | **El pulso:** todo lo decorativo cambia a la vez 12 veces por segundo (`steps()`, duraciones múltiplo de 1/12 s, solo `transform` y `opacity`), activado por la clase `.crt` en `<html>` | Una sola animación viva obliga a recomponer toda la pantalla en cada fotograma. Si todo cambia en el mismo instante, la pantalla se recompone 12 veces por segundo en vez de 60 o 120 |
 | **Modo `.ligero`:** sin `.crt` si `deviceMemory <= 2`, `hardwareConcurrency <= 2` o la mediana de 90 fotogramas pasa de 25 ms (se recuerda en `sessionStorage`, `ep:ligero`). Con movimiento reducido, igual | El equipo que no puede con el decorado se queda con la web quieta, no con la web a tirones |
+| **Ir a 30 fps no es ir mal** (2026-12-25): antes de encender el decorado se miran 12 fotogramas, y si ya salían a 30 el límite sube de 25 a 42 ms | Un iPhone en modo de bajo consumo, o Chrome con el ahorro de energía, van clavados a 30 fps. Antes se les quitaba el decorado sin que les costara nada |
 | **En táctil, sin `backdrop-filter` ni sombras exteriores** (tintes más opacos, `--glass-shadow` solo con un filo interior sin desenfoque) | El desenfoque y cualquier sombra con difuminado, incluso `inset 0 1px 1px`, van por la vía lenta de la GPU. En una GPU floja eran la mayor parte del trabajo |
 | **El fondo, sin canvas:** grano en `body::before` con `grano.png` de 128 px, líneas fijas, barrido a saltos | Estrenar un `<canvas>` bloqueaba el hilo ~150 ms reales al arrancar (×4 en Lighthouse) |
 | **Vídeo fantasma tardío:** arranca 1 s después de `load` y en un momento libre; nunca con ahorro de datos ni en 2G/3G | 5 MB de vídeo decorativo competían con el contenido en redes lentas |
-| **El texto se lee aunque pase el vídeo** (2026-12-25): los vídeos salen ya oscuros de `optimize-videos.cjs`, con las escenas claras igualadas a las demás y sin sus subtítulos; los grises suben un punto y el texto sin cristal lleva un halo del negro del fondo (`--halo-letra`), que en reposo no se ve | Con una pared blanca detrás, 36 de los 69 textos sin cristal no llegaban al contraste mínimo (4,5:1), y el peor se quedaba en 1,75:1. Ahora llegan todos y el peor da 5,57:1. Sin más cristales, sin filtros por fotograma y con vídeos de la mitad de peso |
+| **El texto se lee aunque pase el vídeo** (2026-12-25): los vídeos salen ya oscuros de `optimize-videos.cjs`, con las escenas claras igualadas a las demás y sin sus subtítulos; los grises suben un punto y el texto sin cristal lleva un halo del negro del fondo (`--halo-letra`), que en reposo no se ve | Con una pared blanca detrás, 36 de los 69 textos sin cristal no llegaban al contraste mínimo (4,5:1), y el peor se quedaba en 1,75:1. Ahora llegan todos y el peor da 5,8:1 (`--text-suelto` es el gris de lo que va sin cristal). Sin más cristales, sin filtros por fotograma y con vídeos de la mitad de peso |
 | **Lelo salta en la gráfica** (2026-12-25): cada salto se calcula entero al despegar y se entrega al navegador con `el.animate`, en móvil y en ordenador. Dos ejes en elementos anidados (`.lelo-carril` y `#lelo-panda`) y el dibujo en piezas pequeñas, cada una en su capa | Hasta que vuelve a pisar no corre JavaScript ni se pinta nada: si el móvil se ahoga, lelo sigue su salto en vez de quedarse congelado en el aire. Y va igual de rápido a 60 que a 120 Hz |
+| **Lelo respira en reposo** (2026-12-25): cuando está posado o descansando, el dibujo sube y baja un poco, también en la gráfica (`respiracion()` en `panda.js`) | Descansaba quieto como una foto: hasta 13 s posado sobre el audio, y más de un tercio del tiempo en los móviles flojos. Se veía como un cuelgue, no como un descanso |
 | **Ningún bloque nace escondido.** `utils.js` pone la clase `espera` solo a lo que queda por debajo de la pantalla | Con `.reveal` oculto en el CSS, sin JavaScript o con uno que falla la página se quedaba en negro |
 | **Sin `content-visibility` en las tarjetas del índice** | Medido: aísla cada tarjeta en su capa y la gráfica pasa de 389 % a 570 % |
 | **JPG en el `<img>` de cada `<picture>`** | Safari de iOS 12 y 13 no entiende AVIF ni WebP |
+| **Márgenes en vez de `gap` para los navegadores viejos** (2026-12-25), en bloques `@supports not (aspect-ratio: 1)` al final de cada hoja, y un valor fijo delante de cada `clamp()` | Chrome anterior al 84 y Safari anterior al 14.1 no conocen `gap` en flex y no se puede preguntar por él: 58 cajas salían pegadas. **Quien añada un flex con `gap` añade ahí su margen**; `separaciones.mjs` avisa de los que falten |
 | **`resize` solo si cambia el ancho** (la cinta, la onda, el carrusel) | En el móvil salta `resize` cada vez que aparece o se esconde la barra del navegador, en pleno scroll |
 | **CSS y JS empaquetados** con esbuild en `assets/dist/` | La portada pedía 8 hojas y 6 scripts; las hojas bloquean el primer pintado y con mala cobertura cada petición cuenta |
 | **Versión por huella de contenido** (`?v=` + 8 caracteres de sha256), también dentro del CSS y el JS | Todo `/assets` se sirve `immutable` un año: sin cambiar la URL, quien ya vino nunca recibe lo nuevo |
@@ -69,7 +72,8 @@ Lo que **no** se hace:
 - **`panda.css` / `panda.js`:** reescrito el 2026-12-25. Todo cuelga del borde de abajo, como la barra:
   la del navegador puede esconderse sin recolocar nada. Los estados cambian solo en `cambiar()`, los
   temporizadores tienen nombre y se paran con la pestaña oculta, y `vigilar()` lo levanta si se queda
-  parado. En `.ligero` se mueve el conjunto (2 capas en vez de 8) y descansa más.
+  parado. En `.ligero` mueve las mismas ocho piezas y descansa algo más: antes movía solo el conjunto, pero
+  las piezas cuestan 0,3 ms de gráfica por fotograma (60,0 → 60,3) y sin ellas saltaba tieso.
 - **`waveform.js`:** 30 fps, contexto creado al llegar, audio con `preload="none"` (650 KB que se
   bajaban siempre). No suena por su cuenta si la persona aún no ha tocado la página.
 - **`app.js`:** el badge ya viene en el HTML; el chispazo «ESTÁS VIVO» y la precarga para Safari y Firefox.
@@ -131,8 +135,10 @@ Fluidez con CPU ÷6 y gráfica por software, una pasada y con el ordenador compa
 Lelo solo, dentro de cada salto en móvil (traza), antes → ahora: cálculos de estilo 13,3 → 0,4, pintados
 1,5 → 0, llamadas a JavaScript 23 → 0,9. En la página entera la diferencia se pierde en el ruido.
 
-**No está probado en un móvil viejo de verdad ni en Safari**: los apaños para iOS 12-14 y Chrome 70-88
-están escritos, pero no ejecutados allí.
+**Probado en Chrome 74, 80 y 83 de verdad y en WebKit, el motor de Safari** (2026-12-25): todas las páginas, lo que se
+toca, los saltos de lelo y la separación de 1.353 cajas en ocho anchos, igual que en el Chrome de hoy. **Lo que no está
+probado es un aparato de verdad**: ni un móvil viejo ni un iPhone. WebKit en Windows no es Safari de iOS: comparte cómo
+dibuja la página, no el audio, el teclado ni el ahorro de batería.
 
 ## Auditoría de Codex (2026-12-07, repo entero en `88e6558`)
 
@@ -149,5 +155,4 @@ sitemap, canonical, `lang`, un `h1`, `noindex` solo en COMHIS, JSON-LD y Open Gr
 1. **Publicar** (decisión de Selu) y después `npm run avisar`, que manda las direcciones a Bing por IndexNow.
 2. Probar en un móvil viejo y en un iPhone: lelo, el teclado, «atrás» y las fuentes.
 3. Medir con Lighthouse el `preload` de Inter, con y sin él.
-4. `gap` en flex no existe en iOS 14 ni en Chrome 83: ahí algunos bloques salen pegados, pero se leen.
-5. Transcripciones: el RSS trae las automáticas de 34 episodios. Es lo que más sumaría en buscadores.
+4. Transcripciones enteras en las fichas: ya están las 55 sacadas (fuera del repo). Falta limpiarlas y decidir si se publican.

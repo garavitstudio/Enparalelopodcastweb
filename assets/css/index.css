@@ -609,9 +609,9 @@
   align-items: center;
   white-space: nowrap;
   width: max-content;
-  animation: ticker 30s linear infinite;
   will-change: transform;
 }
+.ticker-track.lista { animation: ticker 30s linear infinite; } /* la clase la pone utils.js cuando ya ha medido */
 
 /* Dos grupos idénticos: al desplazar exactamente el 50% del track, el
    segundo cae justo donde estaba el primero y el bucle es invisible. */
@@ -635,7 +635,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ticker-track { animation: none; }
+  .ticker-track.lista { animation: none; }
 }
 
 .ticker-item {

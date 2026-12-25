@@ -38,7 +38,7 @@
 
 .subpage-subtitle {
   font-size: 1.15rem;
-  color: var(--text-muted);
+  color: var(--text-suelto);
   font-family: var(--letra-rotulo);
   text-shadow: var(--halo-letra);
 }
@@ -516,7 +516,7 @@
 }
 
 /* --- Fotos del estudio (Nosotros) --- */
-.galeria { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 16px; }
+.galeria { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 16px; }
 .galeria > div { border-radius: 16px; overflow: hidden; aspect-ratio: 3 / 2; }
 .galeria img { width: 100%; height: 100%; object-fit: cover; }
 
@@ -776,7 +776,7 @@
   margin-top: 4px;
   font-family: var(--letra-texto); /* dentro de un botón no se hereda */
   font-size: 0.7rem;
-  color: var(--text-muted);
+  color: #bdbdbd; /* lo más pequeño de la página */
   line-height: 1.35;
 }
 
@@ -820,7 +820,7 @@
 .ep-breadcrumb {
   font-family: var(--letra-rotulo);
   font-size: 0.78rem;
-  color: var(--text-muted);
+  color: var(--text-suelto);
   margin-bottom: 22px;
   letter-spacing: 0.04em;
   text-shadow: var(--halo-letra);
@@ -838,15 +838,16 @@
   .ep-hero + .subpage-content > .section-wrapper { padding-top: 24px; }
 }
 
-.ep-breadcrumb a { color: var(--text-muted); text-decoration: none; }
+.ep-breadcrumb a { color: var(--text-suelto); text-decoration: none; }
 .ep-breadcrumb a:hover { color: var(--neon-yellow); }
 .ep-breadcrumb span { margin: 0 6px; }
+.ep-breadcrumb span:last-child { margin: 0; }
 
 .ep-datos {
   margin-top: 18px;
   font-family: var(--letra-rotulo);
   font-size: 0.85rem;
-  color: var(--text-muted);
+  color: var(--text-suelto);
   letter-spacing: 0.04em;
   text-shadow: var(--halo-letra);
 }
@@ -860,6 +861,7 @@
   border: 1px solid rgba(255, 255, 255, 0.08);
   cursor: pointer;
   margin-bottom: 28px;
+  scroll-margin-top: 96px; /* al saltar a un minuto, que no quede bajo la cabecera */
 }
 
 .ep-media img,
@@ -886,6 +888,22 @@
 }
 
 .ep-play svg { width: 26px; height: 26px; margin-left: 3px; }
+
+/* Al llegar desde un momento clave de Google: el minuto en el que va a empezar */
+.ep-desde {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  padding: 4px 13px;
+  border-radius: 999px;
+  background: rgba(10, 10, 10, 0.8);
+  color: var(--neon-yellow);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+@media (min-width: 700px) { .ep-desde { top: calc(50% + 52px); bottom: auto; font-size: 0.98rem; } }
 
 .ep-media:hover .ep-play {
   transform: scale(1.1);

@@ -29,13 +29,13 @@ const IMAGENES = path.join(DIR, 'assets', 'images');
 const MINIATURAS = path.join(IMAGENES, 'episodios');
 const ANCHOS_MINIATURA = [480, 640, 960, 1280];
 
-// `de`: se prueba en orden, porque _originals/ no viaja en el repo.
+// `de`: se prueba en orden, porque _originals/ no viaja en el repo. El JPG de respaldo es el del <img>.
 // `marco`: proporción ancho/alto a la que se ve (null = entera).
 const FOTOS = [
   { base: 'enara-retrato', de: ['assets/images/enara-retrato.jpg'], anchos: [128, 296, 440] },
   { base: 'jose-retrato', de: ['assets/images/jose-retrato.jpg'], anchos: [128, 296, 440] },
   { base: 'enara-jose-1', de: ['_originals/Enara y jose 1.JPG', 'assets/images/enara-jose-1.jpg'], marco: 3 / 4, anchos: [440, 868] },
-  { base: 'enara-jose-2', de: ['_originals/Enara y jose 2.JPG', 'assets/images/Enara y jose 2.JPG'], marco: 3 / 2, anchos: [320, 500, 970] },
+  { base: 'enara-jose-2', de: ['_originals/Enara y jose 2.JPG', 'assets/images/enara-jose-2.jpg'], marco: 3 / 2, anchos: [320, 500, 970] },
   { base: 'enara-jose-3', de: ['_originals/Enara y jose 3.png', 'assets/images/enara-jose-3.jpg'], marco: 3 / 2, anchos: [320, 500, 970] },
   { base: 'se-un-invitado', de: ['_originals/Sé un invitado .jpg', 'assets/images/se-un-invitado.jpg'], marco: 3 / 4, anchos: [410, 820] },
   { base: 'porque-nacio', de: ['assets/images/porque-nacio.jpg'], anchos: [360, 685] },
@@ -86,9 +86,9 @@ async function run() {
   for (const f of FOTOS) {
     const origen = f.de.find(existe);
     if (!origen) continue;
-    const ahora = huella(origen), apuntada = huellas[f.base];
-    if (apuntada && apuntada.de === origen && apuntada.huella !== ahora) cambiadas.add(f.base);
-    if (!apuntada || apuntada.de === origen) huellas[f.base] = { de: origen, huella: ahora };
+    const ahora = huella(origen), suyas = huellas[f.base] = huellas[f.base] || {};
+    if (suyas[origen] && suyas[origen] !== ahora) cambiadas.add(f.base);
+    suyas[origen] = ahora;
   }
   const apuntar = () => { if (JSON.stringify(huellas) !== antes) fs.writeFileSync(HUELLAS, JSON.stringify(huellas, null, 2) + '\n'); };
   const fotos = FOTOS.filter(f => cambiadas.has(f.base) || f.anchos.some(a => !existe(`assets/images/${f.base}-${a}.avif`) || !existe(`assets/images/${f.base}-${a}.webp`)));

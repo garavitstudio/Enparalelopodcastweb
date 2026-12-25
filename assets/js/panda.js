@@ -614,28 +614,38 @@ function lelo() {
       var f = clamp((nivel - altura) / 260, 0, 1);
       return ['translate3d(' + xs.toFixed(1) + 'px, ' + (nivel + gs).toFixed(1) + 'px, 0) scale(' + (1 - 0.55 * f).toFixed(3) + ')', (0.9 - 0.72 * f).toFixed(3)];
     }
-    var niv0 = aire ? tr.y : tr.tramos[0].y, s0 = sombraEn(tr.tramos[0].y, niv0);
-    ks.push([0, s0[0], 'linear', { opacity: s0[1] }]);
-    tr.tramos.forEach(function (s) {
+    // La sombra va por el suelo del que sale y, desde que empieza a bajar, por el suelo en el que
+    // cae. Si no son el mismo, en ese momento se apaga en uno y sale en el otro
+    var nivel = aire ? tr.y : tr.tramos[0].y, otroSuelo = Math.abs(nivel - tr.y) > 4;
+    function sombraA(t, altura, curva, apagada) {
+      var s = sombraEn(altura, nivel);
+      ks.push([t, s[0], curva || 'linear', { opacity: apagada && otroSuelo ? 0 : s[1] }]);
+    }
+    sombraA(0, tr.tramos[0].y);
+    tr.tramos.forEach(function (s, i) {
       var t = C + s.t, y1 = s.y + s.vy * s.d + s.g * s.d * s.d / 2;
       var dc = -s.vy / s.g; // lo que tarda en llegar arriba
       kx.push([t, s.x], [t + s.d, s.x + s.vx * s.d]);
-      var a = sombraEn(s.y, niv0), z = sombraEn(y1, tr.y);
       if (dc > 1 && dc < s.d - 1) {
-        var yc = s.y - s.vy * s.vy / (2 * s.g);
-        var m0 = sombraEn(yc, niv0), m1 = sombraEn(yc, tr.y);
-        if (Math.abs(niv0 - tr.y) > 4) m0[1] = m1[1] = 0; // cambia de suelo: se apaga en uno y sale en el otro
+        var yc = s.y - s.vy * s.vy / (2 * s.g), sube = parabola(s.vy, dc, yc - s.y), baja = parabola(0, s.d - dc, y1 - yc);
         cima = t + dc;
-        ky.push([t, s.y, parabola(s.vy, dc, yc - s.y)], [t + dc, yc, parabola(0, s.d - dc, y1 - yc)]);
-        ks.push([t, a[0], parabola(s.vy, dc, yc - s.y), { opacity: a[1] }],
-          [t + dc, m0[0], 'linear', { opacity: m0[1] }],
-          [t + dc, m1[0], parabola(0, s.d - dc, y1 - yc), { opacity: m1[1] }]);
+        ky.push([t, s.y, sube], [t + dc, yc, baja]);
+        sombraA(t, s.y, sube);
+        sombraA(t + dc, yc, '', true);
+        nivel = tr.y;
+        sombraA(t + dc, yc, baja, true);
       } else {
-        ky.push([t, s.y, parabola(s.vy, s.d, y1 - s.y)]);
-        ks.push([t, a[0], parabola(s.vy, s.d, y1 - s.y), { opacity: a[1] }]);
+        var curva = parabola(s.vy, s.d, y1 - s.y);
+        ky.push([t, s.y, curva]);
+        var cae = i > 0 && s.vy >= 0 && nivel !== tr.y; // ha dado en un techo: baja sin haber llegado arriba
+        if (cae) {
+          if (otroSuelo) ks[ks.length - 1][3].opacity = 0;
+          nivel = tr.y;
+        }
+        sombraA(t, s.y, curva, cae);
       }
       ky.push([t + s.d, y1]);
-      ks.push([t + s.d, z[0], 'linear', { opacity: z[1] }]);
+      sombraA(t + s.d, y1);
     });
     if (!cima) cima = C;
     if (tr.colado) cima = Math.min(cima, C + tr.colado);
@@ -944,7 +954,7 @@ function lelo() {
     if (bubble.classList.contains('show')) sitio -= bubbleH + 26;
     alto = clamp(alto, 34, Math.max(34, sitio));
     vy = -Math.sqrt(2 * G * alto);
-    if (Math.abs(vx) > 0.22) vx *= 0.75;            // lo que le quede de un lanzamiento
+    if (Math.abs(vx) > 0.22) vx *= Math.abs(vx) > 0.45 ? 0.45 : 0.75; // lo que le quede de un lanzamiento o de un viaje largo
     if (!vx || Math.random() < 0.35) {              // a veces cambia de rumbo
       vx = (Math.random() < 0.5 ? -1 : 1) * azar(0.1, 0.2);
     }
@@ -974,7 +984,11 @@ function lelo() {
     if (agachado) vy = plan.tr.tramos[0].vy;
     var cuela = tunnelArmed || (plan.colandose && y > suelo - 1);
     acotarSuave(cuela);
-    if (y >= suelo - 2 && !cuela) { botar('reposo', agachado); return; }
+    if (y >= suelo - 2 && !cuela) {
+      landings.length = 0; // es el mismo salto: estirando la ventana contaba como quedarse encajado
+      botar('reposo', agachado);
+      return;
+    }
     var colandose = plan.colandose;
     lanzar(trayecto(x, y, vx, vy, cuela, paneles || panelesSolidos()), { desde: 'aire' });
     plan.colandose = colandose || cuela;
@@ -1112,6 +1126,16 @@ function lelo() {
     }, {
       desde: y < suelo - 4 && !apoyado ? 'aire' : 'reposo',
       alCaer: function () {
+        if (alLlegar === posarse && !audioALaVista) {
+          // Ha perdido de vista el audio por el camino: ni lo persigue ni pisa en el vacío, sigue cayendo
+          var cae = plan.tr.uy;
+          cambiar('bounce');
+          acotarSuave();
+          vx = clamp(vx, -0.6, 0.6);
+          vy = cae;
+          botar(y < suelo - 2 ? 'aire' : 'reposo');
+          return;
+        }
         var z = destino();
         if (Math.abs(z.x - x) + Math.abs(z.y - y) > 14 && (intentos || 0) < 4) {
           volarA(destino, 34, alLlegar, (intentos || 0) + 1, true);
@@ -1418,7 +1442,7 @@ function lelo() {
         '<div class="lelo-panel-body">' +
           '<span class="lelo-panel-label">lelo tiene algo que decirte</span>' +
           '<h2 class="lelo-panel-title">Venga, va. Rellénalo y<br />nos perdonamos de una vez,<br />que me aburro.</h2>' +
-          '<form class="lelo-panel-form" novalidate>' +
+          '<form class="lelo-panel-form" action="https://formspree.io/f/xpqkqnrg" method="POST" novalidate>' +
             '<input type="text" name="_gotcha" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" />' +
             '<input type="hidden" name="origen" value="lelo" />' +
             '<label class="lelo-panel-field">' +
@@ -1522,12 +1546,13 @@ function lelo() {
   window.addEventListener('popstate', function () { if (panelAbierto) quitarPanel(); });
 
   function enviarPanel(e) {
-    e.preventDefault();
     var form = e.currentTarget;
     var btn = form.querySelector('[type="submit"]');
     var original = btn.textContent;
 
-    if (!form.checkValidity()) { form.reportValidity(); return; }
+    if (!form.checkValidity()) { e.preventDefault(); form.reportValidity(); return; }
+    if (!window.epEnviar) return; // base.js no ha llegado: que lo mande el navegador
+    e.preventDefault();
 
     btn.textContent = 'Enviando…';
     btn.disabled = true;
@@ -1912,9 +1937,18 @@ function lelo() {
     }
     dormido = false;
     Object.keys(relojes).forEach(armar);
-    medir();
+    remedir();
     // Posado en el audio y la página se ha ido a otro sitio mientras tanto: ahí ya no pinta nada
-    if (mode === 'perched' && !audioALaVista) hopOff(); else colocar();
+    if (mode === 'perched' && !audioALaVista) { hopOff(); return; }
+    colocar();
+    if (mode === 'perched') respiracion(14000); // al dormirse se le quitó
+  }
+
+  // Otro tamaño de lelo u otra barra (ha girado el móvil): el audio se vigila con otros márgenes
+  function remedir() {
+    var w0 = W, s0 = suelo;
+    medir();
+    if (W !== w0 || Math.abs(suelo - s0) >= 2) vigilarAudio();
   }
 
   if (modal && 'MutationObserver' in window) {
@@ -1927,22 +1961,21 @@ function lelo() {
   window.addEventListener('pageshow', function (e) {
     if (!e.persisted) return;
     revisarSueno();
-    if (!dormido) { medir(); colocar(); }
+    if (!dormido) { remedir(); colocar(); }
   });
 
   function onResize() {
     apartar();
     if (dormido) return; // al despertar se vuelve a medir
     var w0 = W, h0 = H, p0 = pw, s0 = suelo;
-    medir();
+    remedir();
     // La barra del navegador del móvil, en pleno scroll: todo cuelga de abajo y nada cambia
     if (enMovil && W === w0 && pw === p0 && Math.abs(suelo - s0) < 2) return;
     if (W === w0 && H === h0 && Math.abs(suelo - s0) < 2) return;
-    if (W !== w0) vigilarAudio(); // otro tamaño de lelo, otra barra
     colocar();
     poner('giro', function () { // tras girar el móvil, la barra tarda en colocarse
       var s = suelo;
-      medir();
+      remedir();
       if (Math.abs(suelo - s) >= 2) colocar();
     }, 400);
   }
