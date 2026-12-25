@@ -1,49 +1,84 @@
 /* ===== FONDO ANIMADO =====
-   Capas, de abajo arriba: color base del body (#080808) → grano (.bg-grano) →
-   vídeos fantasma y cortes de señal (#bg-canvas) → líneas y barrido (.scan-lines).
-   Todo lo que se mueve aquí va por transform u opacity, que los hace la GPU sin
-   tocar el hilo principal. El porqué, en la cabecera de assets/js/background.js. */
+   Capas, de abajo arriba: color base del body (#080808) → grano (body::before) →
+   vídeos fantasma y cortes de señal (.bg-senal) → líneas y barrido (.scan-lines).
+   El porqué de cada decisión, en la cabecera de assets/js/background.js.
 
-/* Grano: lo pinta background.js una sola vez; aquí solo se desplaza a saltos,
-   ~20 veces por segundo, como el grano de una señal analógica. */
-.bg-grano {
+   EL PULSO (2026-12-16). Cada adorno que cambia obliga al móvil a recomponer la
+   pantalla entera. Con cada uno a su aire eran 60-120 veces por segundo; ahora todos
+   (grano, barrido, LED de EN VIVO, logo, iconos, puntos del final) cambian A LA VEZ,
+   12 veces por segundo, y solo con transform u opacity. Reglas para que siga así:
+   - Se activan con .crt en <html>, que pone background.js cuando la página ya ha
+     cargado: así arrancan en el mismo instante y no compiten con el primer pintado.
+   - Su duración y sus retrasos son múltiplos de 1/12 s (0,08333 s) y van con steps().
+   - Nada de animar filter, box-shadow ni text-shadow: repintan en el hilo principal.
+   Sin .crt (movimiento reducido, o .ligero en un móvil muy justo) todo se queda quieto. */
+
+/* Grano: una textura pequeña repetida, que solo se desplaza a saltos, como el grano de
+   una señal analógica. Sobresale 64 px por cada lado para no enseñar nunca el borde. */
+body::before {
+  content: '';
   position: fixed;
-  top: -128px;
-  left: -128px;
+  inset: -64px;
   z-index: 1;
   pointer-events: none;
+  background: url('../images/grano.png') 0 0 / 128px 128px;
   opacity: 0.10;
-  animation: grano-baile 0.5s step-end infinite;
   will-change: transform;
 }
 
 @media (max-width: 768px) {
   /* En móvil los paneles tapan casi todo: el grano gana intensidad */
-  .bg-grano { opacity: 0.15; }
+  body::before { opacity: 0.15; }
 }
+
+.crt body::before { animation: grano-baile 0.83333s step-end infinite; } /* 10 pasos */
 
 @keyframes grano-baile {
   0%   { transform: translate3d(0, 0, 0); }
-  10%  { transform: translate3d(-97px, 43px, 0); }
-  20%  { transform: translate3d(61px, -88px, 0); }
-  30%  { transform: translate3d(-23px, -51px, 0); }
-  40%  { transform: translate3d(89px, 27px, 0); }
-  50%  { transform: translate3d(-64px, 92px, 0); }
-  60%  { transform: translate3d(35px, 71px, 0); }
-  70%  { transform: translate3d(-82px, -12px, 0); }
-  80%  { transform: translate3d(14px, -99px, 0); }
-  90%  { transform: translate3d(76px, -37px, 0); }
-  100% { transform: translate3d(-41px, 58px, 0); }
+  10%  { transform: translate3d(-49px, 22px, 0); }
+  20%  { transform: translate3d(31px, -44px, 0); }
+  30%  { transform: translate3d(-12px, -58px, 0); }
+  40%  { transform: translate3d(45px, 14px, 0); }
+  50%  { transform: translate3d(-32px, 47px, 0); }
+  60%  { transform: translate3d(18px, 36px, 0); }
+  70%  { transform: translate3d(-57px, -6px, 0); }
+  80%  { transform: translate3d(7px, -50px, 0); }
+  90%  { transform: translate3d(60px, -19px, 0); }
+  100% { transform: translate3d(-21px, 29px, 0); }
 }
 
-#bg-canvas {
+/* Vídeos fantasma y cortes de señal: los pone y los quita background.js */
+.bg-senal {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
+  inset: 0;
   z-index: 1;
   pointer-events: none;
+  overflow: hidden;
+}
+
+.bg-fantasma {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.6;
+  visibility: hidden;
+}
+.bg-fantasma.se-ve { visibility: visible; }
+
+@media (max-width: 768px) {
+  .bg-fantasma { opacity: 0.78; }
+}
+
+.bg-corte {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px; /* el alto de verdad lo da scaleY */
+  transform-origin: 0 0;
+  visibility: hidden;
 }
 
 /* ===== SCAN LINES + BARRIDO V-SYNC ===== */
@@ -63,7 +98,10 @@
     rgba(0, 0, 0, 0.03) 2px,
     rgba(0, 0, 0, 0.03) 4px
   );
-  animation: scanFlicker 8s linear infinite;
+  /* Antes esta opacidad parpadeaba entre 0,3 y 0,6 sesenta veces por segundo. Medido
+     sobre la captura: cambiaba 2 niveles de 255 como mucho. No se veía y costaba más
+     que todo lo demás junto. Se queda en el punto medio. */
+  opacity: 0.45;
 }
 
 /* La banda que baja por la pantalla (antes se pintaba en el canvas cada fotograma) */
@@ -75,15 +113,11 @@
   top: 0;
   height: 12vh;
   background: rgba(255, 255, 255, 0.025);
-  animation: barrido 8s linear infinite;
+  transform: translate3d(0, -12vh, 0);
   will-change: transform;
 }
 
-@keyframes scanFlicker {
-  0%, 100% { opacity: 0.5; }
-  50% { opacity: 0.3; }
-  75% { opacity: 0.6; }
-}
+.crt .scan-lines::after { animation: barrido 8s steps(96, end) infinite; }
 
 @keyframes barrido {
   from { transform: translate3d(0, -12vh, 0); }
@@ -91,8 +125,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bg-grano,
-  .scan-lines { animation: none; }
   .scan-lines::after { display: none; }
 }
 

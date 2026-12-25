@@ -1,50 +1,53 @@
-// Añade una marca de versión a los recursos locales para que los
-// navegadores descarguen los cambios.
-//
-// Hace falta porque en vercel.json todo lo que cuelga de /assets se sirve
-// como "immutable" durante un año: sin cambiar la URL, el navegador no
-// vuelve a pedir el archivo aunque su contenido sea distinto. Esto incluye
-// las imágenes, no solo el CSS y el JavaScript.
+// Último paso de `npm run publicar`: pone la huella a cada recurso de los HTML (ver
+// versiones.cjs) y repasa que no se publique nada roto. Si algo falla, se para y lo dice.
 const fs = require('fs');
 const path = require('path');
+const { versionar } = require('./versiones.cjs');
 
-const dir = __dirname;
-
-// Las páginas de episodio viven en su propia carpeta y también hay que
-// versionarlas: si no, se quedan pidiendo el CSS de la versión anterior.
-const files = [
-  ...fs.readdirSync(dir).filter(f => f.endsWith('.html')),
-  ...(fs.existsSync(path.join(dir, 'episodios'))
-    ? fs.readdirSync(path.join(dir, 'episodios'))
-        .filter(f => f.endsWith('.html'))
-        .map(f => path.join('episodios', f))
-    : []),
+const DIR = __dirname;
+const paginas = [
+  ...fs.readdirSync(DIR).filter(f => f.endsWith('.html')),
+  ...fs.readdirSync(path.join(DIR, 'episodios')).filter(f => f.endsWith('.html')).map(f => 'episodios/' + f),
 ];
-const stamp = Date.now();
 
-// Solo rutas relativas (las que abren justo tras la comilla del atributo).
-// Así no se tocan las URLs absolutas de las etiquetas para redes sociales,
-// que deben quedar limpias al compartir el enlace.
-// Las páginas de episodio enlazan con /assets, con barra inicial.
-const IMAGENES = /(?<=["'])(\/?assets\/images\/[\w .-]+?\.(?:webp|jpe?g|png|svg|gif))(\?v=[\w.]+)?/g;
-
-let total = 0;
-for (const file of files) {
-  const filePath = path.join(dir, file);
-  let content = fs.readFileSync(filePath, 'utf8');
-
-  // Marcador de las páginas recién generadas
-  content = content.replace(/__V__/g, String(stamp));
-  content = content.replace(/__VER__/g, String(stamp));
-
-  content = content.replace(/\.css(\?v=\d+)?"/g, `.css?v=${stamp}"`);
-  content = content.replace(/\.js(\?v=\d+)?"/g, `.js?v=${stamp}"`);
-  content = content.replace(IMAGENES, (m, ruta) => {
-    total++;
-    return `${ruta}?v=${stamp}`;
-  });
-
-  fs.writeFileSync(filePath, content, 'utf8');
+const textos = new Map();
+for (const p of paginas) {
+  const antes = fs.readFileSync(path.join(DIR, p), 'utf8');
+  const html = versionar(antes, p);
+  if (html !== antes) fs.writeFileSync(path.join(DIR, p), html);
+  textos.set(p, html);
 }
 
-console.log(`version ${stamp} · ${total} referencias a imagenes actualizadas`);
+// ---------- REPASO ----------
+const fallos = [];
+const archivoDe = ruta => ruta === '/' ? 'index.html' : ruta.slice(1) + '.html';
+
+for (const [p, html] of textos) {
+  // El mismo script o la misma hoja dos veces: pasó el 2026-12-07 y cada ficha de
+  // episodio arrancaba dos fondos y dos pandas.
+  const vistos = new Set();
+  for (const [, ruta] of html.matchAll(/<(?:script[^>]*? src|link rel="stylesheet" href)="([^"?]+)/g)) {
+    if (vistos.has(ruta)) fallos.push(`${p}: carga dos veces ${ruta}`);
+    vistos.add(ruta);
+  }
+  if (!vistos.size) fallos.push(`${p}: no carga ninguna hoja ni script`);
+
+  // Enlaces internos que no llevan a ningún sitio
+  for (const [, ruta, ancla] of html.matchAll(/ href="(\/[^"#?]*|)(?:#([\w-]+))?"/g)) {
+    if (ruta.startsWith('/assets/') || ruta.startsWith('/api/') || (!ruta && !ancla)) continue;
+    const destino = ruta ? archivoDe(ruta) : p;
+    if (!textos.has(destino)) fallos.push(`${p}: enlace roto a ${ruta}`);
+    else if (ancla && !textos.get(destino).includes(`id="${ancla}"`)) fallos.push(`${p}: ${ruta}#${ancla} no existe`);
+  }
+
+  // Sin medidas la página da un salto al llegar la imagen; sin alt, no se puede leer
+  for (const [img] of html.matchAll(/<img\b[^>]*>/g)) {
+    if (!/ alt="/.test(img) || !/ width="/.test(img) || !/ height="/.test(img)) fallos.push(`${p}: imagen sin alt, width o height: ${img.slice(0, 110)}`);
+  }
+}
+
+if (fallos.length) {
+  console.error(`\nNO PUBLICAR, hay ${fallos.length} fallo(s):\n  ` + [...new Set(fallos)].join('\n  '));
+  process.exit(1);
+}
+console.log(`versiones: ${paginas.length} páginas al día y repasadas`);

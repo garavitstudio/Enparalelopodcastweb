@@ -1,4 +1,4 @@
-/* Las fuentes se cargan autoalojadas desde fonts.css (ver <head> de cada página) */
+/* Las fuentes están en fonts.css, con sus suplentes del sistema para mientras cargan */
 
 /* ===== DESIGN TOKENS ===== */
 :root {
@@ -21,6 +21,9 @@
   --radius-md: 16px;
   --radius-sm: 12px;
   --blur-glass: blur(16px);
+  --letra-titulo: 'Outfit', 'Outfit PC', 'Outfit Android', sans-serif;
+  --letra-texto: 'Inter', 'Inter PC', 'Inter Android', sans-serif;
+  --letra-rotulo: 'Space Grotesk', 'Grotesk PC', 'Grotesk Android', sans-serif;
   --transition-smooth: all 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
 
@@ -39,7 +42,7 @@ html {
 body {
   background-color: var(--bg-dark);
   color: var(--text-primary);
-  font-family: 'Inter', sans-serif;
+  font-family: var(--letra-texto);
   line-height: 1.6;
   overflow-x: hidden;
   min-height: 100vh;
@@ -47,7 +50,7 @@ body {
 
 /* ===== TYPOGRAPHY ===== */
 h1, h2, h3, h4, h5, h6 {
-  font-family: 'Outfit', sans-serif;
+  font-family: var(--letra-titulo);
   line-height: 1.1;
   font-weight: 800;
   letter-spacing: -0.02em;
@@ -58,7 +61,7 @@ h2 { font-size: clamp(1.8rem, 4vw, 3.2rem); }
 h3 { font-size: clamp(1.3rem, 2.5vw, 2rem); }
 
 p {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--letra-texto);
   font-weight: 400;
   color: var(--text-primary);
   line-height: 1.75;
@@ -72,6 +75,19 @@ a {
 img {
   max-width: 100%;
   display: block;
+}
+
+/* <picture> no pinta nada: que no se interponga entre la imagen y su marco */
+picture { display: contents; }
+
+/* Texto solo para lectores de pantalla */
+.solo-lector {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* ===== GLASS PANEL ===== */
@@ -114,7 +130,7 @@ img {
   border: 1px solid rgba(255,237,74,0.5);
   border-radius: 50px;
   color: var(--neon-yellow);
-  font-family: 'Outfit', sans-serif;
+  font-family: var(--letra-titulo);
   font-weight: 700;
   font-size: 0.95rem;
   letter-spacing: 0.05em;
@@ -154,7 +170,7 @@ img {
   border: 1px solid var(--glass-border);
   border-radius: 50px;
   color: var(--text-muted);
-  font-family: 'Outfit', sans-serif;
+  font-family: var(--letra-titulo);
   font-weight: 600;
   font-size: 0.9rem;
   cursor: pointer;
@@ -183,7 +199,7 @@ img {
 /* ===== NEON LABEL ===== */
 .neon-label {
   display: inline-block;
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: var(--letra-rotulo);
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.2em;
@@ -209,63 +225,57 @@ img {
   /* Mismo tubo de neón que el logo, a menor escala: los iconos son
      pequeños y con el halo del logo se emborronarían. */
   filter:
-    drop-shadow(0 0 4px rgba(255, 237, 74, 0.5))
-    drop-shadow(0 0 11px rgba(255, 237, 74, 0.22));
-  animation: iconNeon 6s ease-in-out infinite;
+    drop-shadow(0 0 5px rgba(255, 237, 74, 0.6))
+    drop-shadow(0 0 13px rgba(255, 237, 74, 0.3));
 }
 
-/* Respira y, de vez en cuando, pega el parpadeo del tubo fundido */
+/* Respira y, de vez en cuando, pega el parpadeo del tubo fundido.
+   Se anima la caja que envuelve al icono, no el icono: así el resplandor (filter) se
+   pinta una sola vez y la GPU solo le cambia la opacidad. Animar el filter de cada
+   icono se llevaba un tercio del procesador de un móvil modesto, incluso con los
+   iconos fuera de pantalla. Ritmo: el pulso de background.css (72 pasos). */
+.crt .col-icon,
+.crt .profile-icon { animation: iconNeon 6s infinite; }
+/* Aparte: un navegador que no entienda :has() descartaría también los de arriba */
+.crt .stat-number:has(> .ui-icon) { animation: iconNeon 6s infinite; }
+
 @keyframes iconNeon {
-  0%, 100% {
-    opacity: 0.92;
-    filter: drop-shadow(0 0 4px rgba(255, 237, 74, 0.5)) drop-shadow(0 0 11px rgba(255, 237, 74, 0.22));
-  }
-  42% {
-    opacity: 1;
-    filter: drop-shadow(0 0 7px rgba(255, 237, 74, 0.75)) drop-shadow(0 0 18px rgba(255, 237, 74, 0.4));
-  }
-  70%, 74% {
-    opacity: 0.55;
-    filter: drop-shadow(0 0 2px rgba(255, 237, 74, 0.18));
-  }
-  72%, 78% {
-    opacity: 1;
-    filter: drop-shadow(0 0 7px rgba(255, 237, 74, 0.7)) drop-shadow(0 0 16px rgba(255, 237, 74, 0.35));
-  }
+  0%       { opacity: 0.9; animation-timing-function: steps(30, end); }
+  41.6667% { opacity: 1;   animation-timing-function: steps(20, end); }
+  69.4444% { opacity: 0.5; animation-timing-function: step-end; }
+  72.2222% { opacity: 1;   animation-timing-function: step-end; }
+  75%      { opacity: 0.5; animation-timing-function: step-end; }
+  77.7778% { opacity: 1;   animation-timing-function: steps(16, end); }
+  100%     { opacity: 0.9; }
 }
 
 /* Los desfases evitan que toda la página parpadee a la vez, que parecería
    un fallo de la web y no un letrero. En negativo para que arranquen ya
-   repartidos, sin espera inicial. */
-.col-card:nth-child(2) .ui-icon,
-.dist-stat:nth-child(2) .ui-icon,
-.sponsor-stat:nth-child(2) .ui-icon,
-.profile-card:nth-child(2) .ui-icon { animation-delay: -2.1s; }
+   repartidos, sin espera inicial. Múltiplos de 1/12 s, para no salirse del pulso. */
+.crt .col-card:nth-child(2) .col-icon,
+.crt .sponsor-stat:nth-child(2) .stat-number,
+.crt .profile-card:nth-child(2) .profile-icon { animation-delay: -2.08333s; }
 
-.col-card:nth-child(3) .ui-icon,
-.dist-stat:nth-child(3) .ui-icon,
-.sponsor-stat:nth-child(3) .ui-icon,
-.profile-card:nth-child(3) .ui-icon { animation-delay: -4.3s; }
+.crt .col-card:nth-child(3) .col-icon,
+.crt .sponsor-stat:nth-child(3) .stat-number,
+.crt .profile-card:nth-child(3) .profile-icon { animation-delay: -4.25s; }
 
-.sponsor-stat:nth-child(4) .ui-icon,
-.profile-card:nth-child(4) .ui-icon { animation-delay: -1.2s; }
+.crt .sponsor-stat:nth-child(4) .stat-number,
+.crt .profile-card:nth-child(4) .profile-icon { animation-delay: -1.16667s; }
 
-.sponsor-stat:nth-child(5) .ui-icon { animation-delay: -3.4s; }
-.sponsor-stat:nth-child(6) .ui-icon { animation-delay: -5.1s; }
+.crt .sponsor-stat:nth-child(5) .stat-number { animation-delay: -3.41667s; }
+.crt .sponsor-stat:nth-child(6) .stat-number { animation-delay: -5.08333s; }
 
 /* Al pasar por encima de la tarjeta, el icono sube de intensidad */
+.crt .col-card:hover .col-icon,
+.crt .sponsor-stat:hover .stat-number { animation: none; }
+
 .col-card:hover .ui-icon,
-.dist-stat:hover .ui-icon,
 .sponsor-stat:hover .ui-icon {
-  animation: none;
   opacity: 1;
   filter:
     drop-shadow(0 0 8px rgba(255, 237, 74, 1))
     drop-shadow(0 0 22px rgba(255, 237, 74, 0.55));
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ui-icon { animation: none; }
 }
 
 /* Cuando acompaña a un texto en la misma línea */
@@ -297,16 +307,20 @@ img {
   height: 5px;
   border-radius: 50%;
   background: var(--neon-yellow);
-  animation: scrollBounce 1.5s ease-in-out infinite;
   box-shadow: 0 0 6px var(--neon-yellow);
 }
 
-.scroll-indicator span:nth-child(2) { animation-delay: 0.2s; opacity: 0.6; }
-.scroll-indicator span:nth-child(3) { animation-delay: 0.4s; opacity: 0.3; }
+.scroll-indicator span:nth-child(2) { opacity: 0.6; }
+.scroll-indicator span:nth-child(3) { opacity: 0.3; }
+
+.crt .scroll-indicator span { animation: scrollBounce 1.5s infinite; } /* 18 pasos */
+.crt .scroll-indicator span:nth-child(2) { animation-delay: 0.16667s; }
+.crt .scroll-indicator span:nth-child(3) { animation-delay: 0.33333s; }
 
 @keyframes scrollBounce {
-  0%, 100% { transform: translateY(0); opacity: 1; }
-  50% { transform: translateY(6px); opacity: 0.4; }
+  0%   { transform: translateY(0); opacity: 1; animation-timing-function: steps(9, end); }
+  50%  { transform: translateY(6px); opacity: 0.4; animation-timing-function: steps(9, end); }
+  100% { transform: translateY(0); opacity: 1; }
 }
 
 @media (max-width: 480px) {
@@ -329,7 +343,7 @@ img {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-muted);
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: var(--letra-rotulo);
 }
 
 .form-input {
@@ -338,7 +352,7 @@ img {
   border-radius: var(--radius-sm);
   padding: 12px 16px;
   color: var(--text-primary);
-  font-family: 'Inter', sans-serif;
+  font-family: var(--letra-texto);
   font-size: 0.95rem;
   outline: none;
   transition: var(--transition-smooth);
@@ -406,7 +420,7 @@ textarea.form-input {
   align-items: flex-start;
   gap: 10px;
   margin: 4px 0 16px;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--letra-texto);
   font-size: 0.78rem;
   color: var(--text-muted);
   line-height: 1.5;
@@ -479,8 +493,14 @@ textarea.form-input {
    principal de los tirones, incluso en un S24 Ultra. En táctiles se cambia por un
    tinte algo más opaco: sobre un fondo oscuro con grano se ve casi igual y cuesta
    casi nada. En ordenador el cristal sigue como estaba. Los tintes de las páginas
-   con app.css se ajustan al final de app.css. */
-@media (hover: none), (pointer: coarse) {
+   con app.css se ajustan al final de app.css.
+   Los cortes por tamaño están porque no todos los móviles dicen ser táctiles: los que
+   traen lápiz (como el S24 Ultra) pueden declararse con puntero fino.
+   Y sin la sombra exterior de los cristales: negra sobre negro no se ve (medido: 0,3
+   niveles de 255 de media) y había que desenfocarla en cada trozo de página nuevo.
+   La línea de brillo de arriba va sin desenfoque (0 en vez de 1px): se ve igual y la
+   gráfica la pinta por la vía rápida. Solo eso bajó el bloqueo al arrancar a un tercio. */
+@media (hover: none), (pointer: coarse), (max-width: 768px), (max-height: 480px) {
   *, *::before, *::after {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
@@ -488,7 +508,30 @@ textarea.form-input {
   :root {
     --glass-bg: rgba(14, 14, 14, 0.46);
     --glass-bg-hover: rgba(22, 22, 22, 0.54);
+    --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
   }
+}
+
+/* Con el dedo no existe "pasar por encima": al tocar un cristal, el :hover se quedaba
+   puesto y repintaba el panel entero con sus sombras. */
+@media (hover: none), (pointer: coarse) {
+  .glass-panel:hover {
+    background: var(--glass-bg);
+    border-color: var(--glass-border);
+    box-shadow: var(--glass-shadow);
+  }
+}
+
+/* Modo ligero: lo pone background.js en <html> si el equipo es muy modesto o si ve que
+   no llega a los fotogramas. Vale también para ordenadores sin gráfica. */
+.ligero *, .ligero *::before, .ligero *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+:root.ligero {
+  --glass-bg: rgba(14, 14, 14, 0.46);
+  --glass-bg-hover: rgba(22, 22, 22, 0.54);
+  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 /* ===== LO DE ARRIBA NO ESPERA AL JAVASCRIPT (2026-12-07) =====

@@ -1,10 +1,9 @@
-// Genera una página propia para cada episodio, el índice y el sitemap.
+// Genera una página propia para cada episodio y el índice.
 //
-// Publicar un episodio nuevo son tres pasos:
+// Publicar un episodio nuevo son dos pasos:
 //   1. Añadir su ficha a contenido/episodios.json (basta con el id de YouTube
 //      y los textos: la fecha y la duración se buscan solas).
-//   2. npm run episodios
-//   3. npm run cache-bust
+//   2. npm run publicar
 //
 // Sin página propia, todo el tráfico de búsqueda por el nombre del invitado
 // o por el tema del episodio se lo queda YouTube en vez del dominio.
@@ -14,15 +13,10 @@ const { execSync } = require('child_process');
 
 const DIR = __dirname;
 const DOM = 'https://enparalelopodcast.com';
-const V = '__V__'; // lo sustituye cache-bust-assets.cjs
+const { carga, cabecera: menu, pie, miniatura } = require('./piezas.cjs');
 
 const DATOS = path.join(DIR, 'contenido', 'episodios.json');
 const episodios = JSON.parse(fs.readFileSync(DATOS, 'utf8'));
-// Sin sus <script>: la lista única es la de `scripts` (más abajo). Con los dos, cada
-// página de episodio cargaba dos veces el fondo, el panda, app.js y utils.js (2026-12-07).
-const pie = fs.readFileSync(path.join(DIR, 'contenido', '_pie.html'), 'utf8')
-  .replace(/[ \t]*<script\b[^>]*>\s*<\/script>[ \t]*\r?\n?/g, '');
-
 const PLATAFORMAS = [
   ['YouTube', null], // se completa con el id del episodio
   ['Spotify', 'https://open.spotify.com/show/2THwTIRw39gN3p7ME2pCTD'],
@@ -67,12 +61,7 @@ function fechaLarga(iso) {
   return `${d.getUTCDate()} de ${meses[d.getUTCMonth()]} de ${d.getUTCFullYear()}`;
 }
 
-function cabecera({ titulo, desc, url, imagen, jsonld, activo }) {
-  const nav = [
-    ['/', 'Inicio'], ['/nosotros', 'Nosotros'], ['/episodios', 'Episodios'],
-    ['/comunidad', 'Comunidad'], ['/invitados', 'Invitados'], ['/patrocinadores', 'Marcas'],
-  ].map(([h, t]) => `      <a href="${h}"${h === activo ? ' class="active"' : ''}>${t}</a>`).join('\n');
-
+function cabecera({ titulo, desc, url, imagen, jsonld, js }) {
   return `<!DOCTYPE html>
 <html lang="es">
 <head>
@@ -85,7 +74,10 @@ function cabecera({ titulo, desc, url, imagen, jsonld, activo }) {
   <meta name="google-site-verification" content="Y-yf8BwAHSARxnP3PtK5AOyoX5-Uar_PU6i9t7VG3Pw" />
   <link rel="canonical" href="${url}" />
 
-  <link rel="icon" href="/assets/images/favicon.svg?v=${V}" type="image/svg+xml" />
+  <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/assets/images/favicon-48.png" sizes="48x48" type="image/png" />
+  <link rel="icon" href="/assets/images/favicon-192.png" sizes="192x192" type="image/png" />
+  <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png" />
 
   <meta property="og:type" content="article" />
   <meta property="og:url" content="${url}" />
@@ -100,46 +92,19 @@ function cabecera({ titulo, desc, url, imagen, jsonld, activo }) {
   <meta name="twitter:description" content="${esc(desc)}" />
   <meta name="twitter:image" content="${imagen}" />
 
-  <link rel="preload" href="/assets/css/global.css?v=${V}" as="style" />
-  <link rel="stylesheet" href="/assets/css/fonts.css?v=${V}" />
-  <link rel="stylesheet" href="/assets/css/global.css?v=${V}" />
-  <link rel="stylesheet" href="/assets/css/background.css?v=${V}" />
-  <link rel="stylesheet" href="/assets/css/header.css?v=${V}" />
-  <link rel="stylesheet" href="/assets/css/footer.css?v=${V}" />
-  <link rel="stylesheet" href="/assets/css/subpage.css?v=${V}" />
-  <link rel="stylesheet" href="/assets/css/panda.css?v=${V}" />
-  <link rel="stylesheet" href="/assets/css/app.css?v=${V}" />
+${carga({ css: 'pagina', js, panda: true })}
 
   <script type="application/ld+json">
 ${jsonld}
   </script>
 </head>
 <body>
-  <canvas id="bg-canvas" aria-hidden="true"></canvas>
-  <div class="scan-lines" aria-hidden="true"></div>
-  <div class="glitch-overlay" aria-hidden="true">
-    <div class="glitch-line"></div><div class="glitch-line"></div>
-    <div class="glitch-line"></div><div class="glitch-line"></div><div class="glitch-line"></div>
-    <div class="glitch-burst"></div><div class="glitch-burst"></div>
-  </div>
-
-  <header id="site-header">
-    <a href="/" class="neon-logo">
-      <img src="/assets/images/logo-neon.svg?v=${V}" alt="En Paralelo Podcast" class="logo-img" />
-    </a>
-    <button class="hamburger" aria-label="Menú" aria-expanded="false"><span></span><span></span><span></span></button>
-    <nav class="site-nav">
-${nav}
-    </nav>
-  </header>
+${menu(url.replace(DOM, ''))}
 `;
 }
 
-const scripts = `  <script src="/assets/js/background.js?v=${V}"></script>
-  <script src="/assets/js/utils.js?v=${V}"></script>
-  <script src="/assets/js/app.js?v=${V}"></script>
-  <script src="/assets/js/episodio.js?v=${V}"></script>
-  <script src="/assets/js/panda.js?v=${V}"></script>
+const final = () => `
+${pie()}
 </body>
 </html>
 `;
@@ -238,9 +203,9 @@ function paginaEpisodio(ep, i) {
   return cabecera({
     titulo: ep.tituloSeo + ' — En Paralelo Podcast',
     desc: ep.resumen.slice(0, 158),
-    url, imagen, jsonld, activo: '/episodios',
+    url, imagen, jsonld, js: ['episodio'],
   }) + `
-  <div id="app">
+  <main id="app">
     <section class="subpage-hero">
       <div class="section-wrapper">
         <nav class="ep-breadcrumb" aria-label="Ruta">
@@ -265,7 +230,7 @@ function paginaEpisodio(ep, i) {
 
         <div class="glass-panel content-panel reveal">
           <div class="ep-media" role="button" tabindex="0" data-yt="${ep.id}" aria-label="Reproducir el episodio con ${esc(ep.invitado)}">
-            <img src="https://img.youtube.com/vi_webp/${ep.id}/maxresdefault.webp" alt="Episodio de En Paralelo con ${esc(ep.invitado)}" width="1280" height="720" fetchpriority="high" />
+            ${miniatura(ep.id, { alt: 'Episodio de En Paralelo con ' + esc(ep.invitado), sizes: '(max-width: 1200px) calc(100vw - 84px), 1052px', urgente: true })}
             <span class="ep-play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.2v13.6L19 12z"/></svg></span>
           </div>
 
@@ -314,9 +279,8 @@ ${bloqueTranscripcion(ep)}
       <span></span>
     </div>
 
-  </div>
-
-${pie.replace(/<\/body>\s*<\/html>\s*$/, '')}${scripts}`;
+  </main>
+${final()}`;
 }
 
 // ---------- ÍNDICE ----------
@@ -350,11 +314,11 @@ function paginaIndice() {
     ],
   }, null, 2).split('\n').map(l => '  ' + l).join('\n');
 
-  const tarjetas = episodios.map(ep => `
+  const tarjetas = episodios.map((ep, i) => `
           <article class="glass-panel ep-card">
             <a href="/episodios/${ep.slug}" class="ep-card-link">
               <div class="ep-card-thumb">
-                <img src="https://img.youtube.com/vi_webp/${ep.id}/sddefault.webp" alt="Episodio con ${esc(ep.invitado)}" loading="lazy" width="480" height="270" />
+                ${miniatura(ep.id, { alt: 'Episodio con ' + esc(ep.invitado), sizes: '(max-width: 900px) calc(100vw - 34px), 564px', urgente: i === 0 })}
               </div>
               <div class="ep-card-body">
                 <span class="ep-card-meta"><time datetime="${ep.fecha}">${fechaLarga(ep.fecha)}</time> · ${duracionTexto(ep.duracionSeg)}</span>
@@ -368,9 +332,9 @@ function paginaIndice() {
   return cabecera({
     titulo: 'Episodios — En Paralelo Podcast',
     desc: 'Todos los episodios de En Paralelo: conversaciones sin guion sobre propósito, autoconocimiento y espiritualidad con empresarios, sanitarias, mentores y gente con algo vivido.',
-    url, imagen: DOM + '/assets/images/og-cover.jpg', jsonld, activo: '/episodios',
+    url, imagen: DOM + '/assets/images/og-cover.jpg', jsonld,
   }) + `
-  <div id="app">
+  <main id="app">
     <section class="subpage-hero">
       <div class="section-wrapper">
         <div class="subpage-hero-inner reveal">
@@ -394,9 +358,8 @@ function paginaIndice() {
       <span></span>
     </div>
 
-  </div>
-
-${pie.replace(/<\/body>\s*<\/html>\s*$/, '')}${scripts}`;
+  </main>
+${final()}`;
 }
 
 // ---------- ESCRITURA ----------
@@ -411,34 +374,7 @@ episodios.forEach((ep, i) => {
 
 fs.writeFileSync(path.join(DIR, 'episodios.html'), paginaIndice());
 
-const hoy = new Date().toISOString().slice(0, 10);
-const urls = [
-  ['/', '1.0', 'weekly', hoy],
-  ['/episodios', '0.9', 'weekly', hoy],
-  ...episodios.map(ep => [`/episodios/${ep.slug}`, '0.8', 'monthly', ep.fecha]),
-  ['/nosotros', '0.8', 'monthly', hoy],
-  ['/comunidad', '0.7', 'monthly', hoy],
-  ['/invitados', '0.8', 'monthly', hoy],
-  ['/patrocinadores', '0.7', 'monthly', hoy],
-  ['/privacidad', '0.2', 'yearly', hoy],
-  ['/aviso-legal', '0.2', 'yearly', hoy],
-  ['/cookies', '0.2', 'yearly', hoy],
-];
-
-fs.writeFileSync(path.join(DIR, 'sitemap.xml'),
-  `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map(([u, p, c, m]) => `  <url>
-    <loc>${DOM}${u}</loc>
-    <lastmod>${m}</lastmod>
-    <changefreq>${c}</changefreq>
-    <priority>${p}</priority>
-  </url>`).join('\n')}
-</urlset>
-`);
-
-console.log(`${episodios.length} episodios · ${conTranscripcion} con transcripción · sitemap con ${urls.length} URLs`);
+console.log(`${episodios.length} episodios · ${conTranscripcion} con transcripción`);
 if (conTranscripcion < episodios.length) {
   console.log(`Pendientes de transcribir: ${episodios.filter(e => !e.transcripcion).map(e => e.invitado).join(', ')}`);
 }
-console.log('Recuerda ejecutar después: npm run cache-bust');

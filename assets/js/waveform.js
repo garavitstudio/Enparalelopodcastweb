@@ -4,7 +4,7 @@
   const section = document.getElementById('waveform-section');
   const canvas = document.getElementById('waveform-canvas');
   const btn = document.getElementById('waveform-btn');
-  const audioSrc = 'assets/audio/clip.m4a';
+  const audioSrc = '/assets/audio/clip.m4a';
 
   // Iconos propios en lugar de los símbolos de texto
   const ICO = 'class="ui-icon ui-icon--inline" viewBox="0 0 24 24" fill="none" ' +
@@ -15,7 +15,7 @@
 
   if (!canvas || !section) return;
 
-  const ctx = canvas.getContext('2d');
+  let ctx = null; // se crea al llegar a la sección: estrenar un canvas bloquea el hilo
   let audio = null;
   let analyser = null;
   let audioCtx = null;
@@ -26,19 +26,51 @@
 
   let enPantalla = false; // la sección se ve: solo entonces se anima
 
-  function resize() {
+  // Coste (2026-12-16): la onda va a 30 fotogramas por segundo y con un punto cada
+  // 4 px, que con estas curvas tan suaves no se distingue de uno por píxel. El halo son
+  // dos trazos, uno ancho y tenue debajo: shadowBlur desenfocaba cada línea en cada
+  // fotograma y era, con diferencia, lo más caro de la sección.
+  const PASO_MS = 1000 / 30;
+  const PASO_PX = 4;
+  let ultimo = 0;
+
+  function toca(t) {
+    if (t - ultimo < PASO_MS - 3) return false;
+    ultimo = t;
+    return true;
+  }
+
+  function trazar(color, ancho, halo) {
+    ctx.strokeStyle = color;
+    ctx.lineJoin = 'round';
+    const base = ctx.globalAlpha;
+    ctx.globalAlpha = base * 0.16;
+    ctx.lineWidth = ancho + halo;
+    ctx.stroke();
+    ctx.globalAlpha = base * 0.28;
+    ctx.lineWidth = ancho + halo * 0.45;
+    ctx.stroke();
+    ctx.globalAlpha = base;
+    ctx.lineWidth = ancho;
+    ctx.stroke();
+  }
+
+  function ajustar() {
     canvas.width = canvas.offsetWidth;
     canvas.height = canvas.offsetHeight;
   }
-  resize();
-  window.addEventListener('resize', resize);
+  window.addEventListener('resize', () => {
+    if (ctx && canvas.width !== canvas.offsetWidth) ajustar(); // solo si cambia el ancho
+  });
 
   // Siri-style wave (without audio)
-  let idleT = 0;
-  function drawIdleWave() {
+  function drawIdleWave(t = performance.now()) {
+    animFrame = enPantalla ? requestAnimationFrame(drawIdleWave) : 0;
+    if (!toca(t) && enPantalla) return;
+
     const w = canvas.width;
     const h = canvas.height;
-    idleT += 0.015;
+    const idleT = t * 0.0009; // por tiempo, no por fotograma: igual a 60 que a 120 Hz
 
     ctx.clearRect(0, 0, w, h);
 
@@ -51,10 +83,8 @@
 
     waves.forEach(wave => {
       ctx.beginPath();
-      ctx.strokeStyle = wave.color;
-      ctx.lineWidth = 2;
 
-      for (let x = 0; x <= w; x++) {
+      for (let x = 0; x <= w + PASO_PX; x += PASO_PX) {
         const y = h / 2 +
           Math.sin(x * wave.freq + idleT * wave.speed + wave.offset) * wave.amp +
           Math.sin(x * wave.freq * 2.3 + idleT * wave.speed * 0.7 + wave.offset) * (wave.amp * 0.4);
@@ -62,17 +92,15 @@
         x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
       }
 
-      ctx.shadowColor = wave.color;
-      ctx.shadowBlur = 8;
-      ctx.stroke();
+      trazar(wave.color, 2, 9);
     });
-
-    animFrame = enPantalla ? requestAnimationFrame(drawIdleWave) : 0;
   }
 
   // Active wave (with audio analyser)
-  function drawActiveWave() {
+  function drawActiveWave(t = performance.now()) {
     if (!analyser) return;
+    animFrame = enPantalla ? requestAnimationFrame(drawActiveWave) : 0;
+    if (!toca(t) && enPantalla) return;
 
     const w = canvas.width;
     const h = canvas.height;
@@ -86,10 +114,6 @@
     const step = Math.floor(dataArray.length / barCount);
 
     ctx.beginPath();
-    ctx.strokeStyle = 'rgba(255,237,74,0.8)';
-    ctx.lineWidth = 2.5;
-    ctx.shadowColor = 'rgba(255,237,74,0.6)';
-    ctx.shadowBlur = 12;
 
     for (let i = 0; i < barCount; i++) {
       const x = (i / barCount) * w;
@@ -98,13 +122,10 @@
 
       i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
     }
-    ctx.stroke();
+    trazar('rgba(255,237,74,0.8)', 2.5, 13);
 
     // Mirror below
     ctx.beginPath();
-    ctx.strokeStyle = 'rgba(255,237,74,0.3)';
-    ctx.lineWidth = 1.5;
-    ctx.shadowBlur = 6;
 
     for (let i = 0; i < barCount; i++) {
       const x = (i / barCount) * w;
@@ -113,17 +134,19 @@
 
       i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
     }
-    ctx.stroke();
-
-    animFrame = enPantalla ? requestAnimationFrame(drawActiveWave) : 0;
+    trazar('rgba(255,237,74,0.3)', 1.5, 7);
   }
 
   function initAudio() {
     if (audioCtx) return;
 
     audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    audio = new Audio(audioSrc);
+    // Sin precarga: el intento automático de más abajo casi siempre lo frena el
+    // navegador, y con la precarga normal se descargaban 650 KB para nada.
+    audio = new Audio();
+    audio.preload = 'none';
     audio.crossOrigin = 'anonymous';
+    audio.src = audioSrc;
 
     analyser = audioCtx.createAnalyser();
     analyser.fftSize = 256;
@@ -174,6 +197,7 @@
   function animar() {
     cancelAnimationFrame(animFrame);
     animFrame = 0;
+    if (enPantalla && !ctx) { ajustar(); ctx = canvas.getContext('2d'); }
     if (enPantalla) (isPlaying ? drawActiveWave : drawIdleWave)();
   }
 
@@ -183,11 +207,12 @@
       enPantalla = entry.isIntersecting;
       animar();
       if (entry.isIntersecting && entry.intersectionRatio >= 0.4 && !triggered) {
+        // Solo suena sola si ya ha habido algún toque en la página: sin él, el
+        // navegador no deja, y montar el audio para nada cuesta un tirón.
+        const toques = navigator.userActivation;
+        if (toques && !toques.hasBeenActive) return;
         triggered = true;
-        // Try auto-play after user interaction (may be blocked by browser)
-        setTimeout(() => {
-          togglePlay();
-        }, 800);
+        setTimeout(() => { if (enPantalla && !isPlaying) togglePlay(); }, 800);
       }
     });
   }, { threshold: [0, 0.4] });

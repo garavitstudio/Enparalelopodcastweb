@@ -1,6 +1,7 @@
 /* ============================================
    APP LAYER — badge EN VIVO + experiencia móvil
-   El badge y la barra de pestañas los inyecta assets/js/app.js.
+   Los dos van en el HTML de cada página (piezas.cjs). Antes los ponía app.js y en el
+   móvil desaparecían un instante en cada cambio de página.
    ============================================ */
 
 /* ===== BADGE "EN VIVO" (PC y móvil) ===== */
@@ -12,7 +13,7 @@
   border-radius: 100px;
   border: 1px solid rgba(255, 255, 255, 0.14);
   background: rgba(255, 255, 255, 0.05);
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: var(--letra-rotulo);
   font-size: 0.64rem;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -28,15 +29,18 @@
   height: 8px;
   border-radius: 50%;
   background: #ff3b46;
-  box-shadow: 0 0 6px #ff3b46, 0 0 14px rgba(255, 59, 70, 0.7);
-  animation: liveDotPulse 1.6s ease-in-out infinite;
+  box-shadow: 0 0 6px #ff3b46, 0 0 16px rgba(255, 59, 70, 0.8);
   flex: 0 0 auto;
   transition: background 0.2s ease, box-shadow 0.2s ease;
 }
 
+/* Al ritmo del pulso de background.css: 20 pasos, y 10 cuando pasa a amarillo */
+.crt .live-dot { animation: liveDotPulse 1.66667s infinite; }
+
 @keyframes liveDotPulse {
-  0%, 100% { opacity: 1; box-shadow: 0 0 6px #ff3b46, 0 0 16px rgba(255, 59, 70, 0.8); }
-  50% { opacity: 0.5; box-shadow: 0 0 3px rgba(255, 59, 70, 0.5); }
+  0%   { opacity: 1;    animation-timing-function: steps(10, end); }
+  50%  { opacity: 0.42; animation-timing-function: steps(10, end); }
+  100% { opacity: 1; }
 }
 
 /* Estado "ESTÁS VIVO": el LED pasa al amarillo neón de la marca */
@@ -48,13 +52,14 @@
 .live-badge.alive .live-dot {
   background: var(--neon-yellow);
   box-shadow: 0 0 6px var(--neon-yellow), 0 0 16px rgba(255, 237, 74, 0.8);
-  animation-duration: 0.9s;
 }
+.crt .live-badge.alive .live-dot { animation-duration: 0.83333s; }
 
 /* Cortocircuito */
 .live-badge.glitching { animation: liveJitter 0.55s steps(2, end) infinite; }
 .live-badge.glitching .live-text { animation: liveGlitch 0.55s steps(2, end) infinite; }
-.live-badge.glitching .live-dot { animation: liveDotShort 0.14s steps(2, end) infinite; }
+.live-badge.glitching .live-dot,
+.crt .live-badge.glitching .live-dot { animation: liveDotShort 0.14s steps(2, end) infinite; }
 
 @keyframes liveGlitch {
   0%   { text-shadow: -2px 0 #ff004c, 2px 0 var(--neon-blue); transform: translateX(-1px); }
@@ -80,6 +85,10 @@
 /* PC: la píldora vive sola en el lado izquierdo, centrada a la altura
    del menú (que flota arriba a la derecha), como pieza independiente. */
 @media (min-width: 769px) {
+  /* Viene dentro de la cabecera, que es su sitio en el móvil. app.js lo saca a <body>:
+     hasta entonces no se enseña, para que no se le vea dar el salto. */
+  #site-header .live-badge { display: none; }
+
   .live-badge {
     position: fixed;
     top: 41px; /* centro óptico del header: 32px + 60px/2 - 42px/2 */
@@ -112,8 +121,8 @@
   z-index: 21000; /* por encima del panda: bota sobre ella como si fuera el suelo */
   display: none;
   align-items: stretch;
-  gap: 2px;
-  padding: 8px 6px;
+  gap: 0;
+  padding: 8px 4px;
   border-radius: 26px;
   background: rgba(12, 12, 12, 0.62);
   backdrop-filter: blur(22px) saturate(140%);
@@ -123,19 +132,22 @@
 }
 
 .ep-tab {
-  flex: 1;
+  flex: 1 1 0;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 3px;
-  padding: 7px 2px 5px;
+  padding: 7px 0 5px;
   border-radius: 18px;
-  color: rgba(255, 255, 255, 0.55);
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: 0.55rem;
+  color: rgba(255, 255, 255, 0.72);
+  font-family: var(--letra-rotulo);
+  /* Son seis pestañas: en minúscula caben en un móvil de 360 px y se leen mejor que
+     en mayúsculas diminutas */
+  font-size: clamp(0.53rem, 2.75vw, 0.68rem);
   font-weight: 600;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
   transition: color 0.2s ease, background 0.2s ease;
 }
@@ -156,10 +168,7 @@
 
 /* ===== MODO APP EN MÓVIL ===== */
 @media (max-width: 768px) {
-  /* La barra inferior sustituye al menú hamburguesa */
   .ep-tabbar { display: flex; }
-  #site-header .hamburger,
-  #site-header .site-nav { display: none !important; }
 
   /* Aire para que la barra no tape el pie de página */
   #site-footer { padding-bottom: 118px; }
@@ -177,18 +186,38 @@
    para que el texto se lea igual sin el desenfoque, y casi opacos los elementos
    fijos, que tienen la página pasando por debajo. Va después del bloque móvil
    para ganarle a sus variables. */
-@media (hover: none), (pointer: coarse) {
+@media (hover: none), (pointer: coarse), (max-width: 768px), (max-height: 480px) {
   :root {
     --glass-bg: rgba(14, 14, 14, 0.46);
     --glass-bg-hover: rgba(22, 22, 22, 0.54);
   }
+  /* La cabecera no cambia al empezar a bajar: sus 0,3 s de transición de sombra y
+     fondo se repintaban justo en los primeros fotogramas del scroll */
   #site-header,
-  #site-header.scrolled { background: rgba(14, 14, 14, 0.86); }
-  .ep-tabbar { background: rgba(12, 12, 12, 0.9); }
+  #site-header.scrolled {
+    background: rgba(14, 14, 14, 0.92);
+    border-color: var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    transition: none;
+  }
+  .ep-tabbar {
+    background: rgba(12, 12, 12, 0.97);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  }
+}
+.ligero #site-header,
+.ligero #site-header.scrolled {
+  background: rgba(14, 14, 14, 0.92);
+  border-color: var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  transition: none;
+}
+.ligero .ep-tabbar {
+  background: rgba(12, 12, 12, 0.97);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .live-dot { animation: none; }
   .live-badge.glitching,
   .live-badge.glitching .live-text,
   .live-badge.glitching .live-dot { animation: none; }

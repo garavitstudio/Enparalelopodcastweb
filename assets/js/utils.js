@@ -59,9 +59,14 @@
       });
     }
 
-    // Al girar el móvil o redimensionar puede hacer falta otra repetición
+    // Al girar el móvil o redimensionar puede hacer falta otra repetición. Solo si
+    // cambia el ancho: en el móvil también salta "resize" cada vez que se esconde o
+    // aparece la barra del navegador, y rehacer la cinta en pleno scroll daba un tirón.
     let t = null;
+    let anchoVisto = window.innerWidth;
     window.addEventListener('resize', () => {
+      if (window.innerWidth === anchoVisto) return;
+      anchoVisto = window.innerWidth;
       clearTimeout(t);
       t = setTimeout(() => { measuredAt = build(track, original); }, 200);
     });
@@ -110,30 +115,6 @@
 })();
 
 
-// ===== MOBILE NAV HAMBURGER =====
-
-(function () {
-  const hamburger = document.querySelector('.hamburger');
-  const nav = document.querySelector('.site-nav');
-  if (!hamburger || !nav) return;
-
-  function setOpen(open) {
-    hamburger.classList.toggle('open', open);
-    nav.classList.toggle('open', open);
-    hamburger.setAttribute('aria-expanded', String(open));
-  }
-
-  hamburger.addEventListener('click', () => {
-    setOpen(!nav.classList.contains('open'));
-  });
-
-  // Close on link click
-  nav.querySelectorAll('a').forEach(link => {
-    link.addEventListener('click', () => setOpen(false));
-  });
-})();
-
-
 // ===== FORM SUBMISSION (Formspree) =====
 
 (function () {
@@ -175,22 +156,5 @@
         btn.disabled = false;
       }, 4000);
     });
-  });
-})();
-
-
-// ===== ACTIVE NAV LINK =====
-
-(function () {
-  // Funciona tanto con /nosotros (cleanUrls en producción) como con /nosotros.html (local)
-  const path = (window.location.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/');
-
-  document.querySelectorAll('.site-nav a').forEach(link => {
-    const href = (link.getAttribute('href') || '').split('#')[0].replace(/\.html$/, '');
-    if (!href) return;
-    const isHome = href === '/' || href === 'index' || href === '.';
-    if ((isHome && (path === '/' || path.endsWith('/index'))) || (!isHome && path.endsWith(href.replace(/^\//, '')) && href !== '/')) {
-      link.classList.add('active');
-    }
   });
 })();

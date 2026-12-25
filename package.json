@@ -7,12 +7,12 @@
     "dev": "npx serve .",
     "optimize-images": "node optimize-images.cjs",
     "optimize-videos": "node optimize-videos.cjs",
-    "cache-bust": "node cache-bust-assets.cjs",
-    "episodios": "node build-episodios.cjs",
-    "publicar": "node build-episodios.cjs && node cache-bust-assets.cjs"
+    "miniaturas": "node build-imagenes.cjs --miniaturas && npm run publicar",
+    "publicar": "node build-imagenes.cjs && node build-episodios.cjs && node build-paginas.cjs && node build-assets.cjs && node build-sitemap.cjs && node cache-bust-assets.cjs"
   },
   "devDependencies": {
     "@ffmpeg-installer/ffmpeg": "^1.1.0",
+    "esbuild": "^0.28.2",
     "fluent-ffmpeg": "^2.1.3",
     "sharp": "^0.33.3"
   },

@@ -19,6 +19,17 @@
   filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.45));
 }
 
+/* En móvil, sin sombra: sobre un fondo negro no se ve y la GPU tendría que
+   desenfocarla otra vez en cada fotograma del salto. */
+@media (hover: none), (pointer: coarse), (max-width: 768px), (max-height: 480px) {
+  #lelo-panda { filter: none; }
+}
+.ligero #lelo-panda { filter: none; }
+
+/* Entra cuando la página ya ha cargado (ver el principio de panda.js) */
+#lelo-panda svg { animation: leloEntra 0.4s ease both; }
+@keyframes leloEntra { from { opacity: 0; } }
+
 #lelo-panda:active { cursor: grabbing; }
 
 #lelo-panda:focus-visible {
@@ -109,12 +120,13 @@
   bottom: 24px;
   width: 110px; /* ajustada al tamaño del panda (92px de ancho) */
   opacity: 0;
+  visibility: hidden; /* además de transparente: así no ocupa una capa en la GPU */
   transform: translateY(14px) scale(0.92);
-  transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.34, 1.4, 0.64, 1);
+  transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.34, 1.4, 0.64, 1), visibility 0s 0.3s;
   pointer-events: none;
 }
 
-.lelo-box.show { opacity: 1; transform: none; }
+.lelo-box.show { opacity: 1; transform: none; visibility: visible; transition-delay: 0s; }
 
 /* Resaltada mientras arrastras el panda por encima */
 .lelo-box.hot { transform: scale(1.06); }
@@ -170,17 +182,20 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #lelo-panda.tantrum .p-sprite { animation: none; }
+  #lelo-panda.tantrum .p-sprite,
+  #lelo-panda svg { animation: none; }
 }
 
 /* ===== Bocadillo de cómic ===== */
 .lelo-bubble {
   position: fixed;
+  top: 0; /* panda.js lo coloca con la propiedad translate */
+  left: 0;
   z-index: 20005; /* por encima del frente de la caja */
   max-width: 240px;
   background: #fdfcf7;
   color: #141414;
-  font-family: 'Outfit', 'Inter', sans-serif;
+  font-family: var(--letra-titulo);
   font-weight: 600;
   font-size: 0.85rem;
   line-height: 1.4;
@@ -189,15 +204,18 @@
   border-radius: 16px;
   box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.4);
   opacity: 0;
+  visibility: hidden;
   transform: scale(0.5);
   transform-origin: bottom left;
-  transition: opacity 0.16s ease, transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: opacity 0.16s ease, transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), visibility 0s 0.22s;
   pointer-events: none;
 }
 
 .lelo-bubble.show {
   opacity: 1;
+  visibility: visible;
   transform: scale(1);
+  transition-delay: 0s;
 }
 
 /* Lo único pulsable es el enlace. El cuerpo del bocadillo nunca captura el
@@ -361,7 +379,7 @@
 
 .lelo-panel-label {
   display: inline-block;
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: var(--letra-rotulo);
   font-size: 0.7rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -370,7 +388,7 @@
 }
 
 .lelo-panel-title {
-  font-family: 'Outfit', sans-serif;
+  font-family: var(--letra-titulo);
   font-weight: 800;
   font-size: clamp(1.25rem, 2.6vw, 1.75rem);
   line-height: 1.2;
@@ -388,7 +406,7 @@
   margin-bottom: 6px;
   font-size: 0.78rem;
   color: var(--text-muted);
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: var(--letra-rotulo);
   letter-spacing: 0.05em;
 }
 

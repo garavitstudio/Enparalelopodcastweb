@@ -11,12 +11,12 @@
   <link rel="canonical" href="https://enparalelopodcast.com/comunidad" />
 
   <!-- Favicon -->
-  <link rel="icon" href="/assets/images/favicon.svg?v=1796606765361" type="image/svg+xml" />
-  <link rel="icon" href="/assets/images/favicon-48.png?v=1796606765361" sizes="48x48" type="image/png" />
-  <link rel="icon" href="/assets/images/favicon-96.png?v=1796606765361" sizes="96x96" type="image/png" />
-  <link rel="icon" href="/assets/images/favicon-192.png?v=1796606765361" sizes="192x192" type="image/png" />
-  <link rel="icon" href="/assets/images/favicon-512.png?v=1796606765361" sizes="512x512" type="image/png" />
-  <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png?v=1796606765361" />
+  <link rel="icon" href="/assets/images/favicon.svg?v=30e0c0b0" type="image/svg+xml" />
+  <link rel="icon" href="/assets/images/favicon-48.png?v=2976dd3b" sizes="48x48" type="image/png" />
+  <link rel="icon" href="/assets/images/favicon-96.png?v=0d0db6bf" sizes="96x96" type="image/png" />
+  <link rel="icon" href="/assets/images/favicon-192.png?v=f1f0385d" sizes="192x192" type="image/png" />
+  <link rel="icon" href="/assets/images/favicon-512.png?v=86d010e4" sizes="512x512" type="image/png" />
+  <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png?v=0da17be3" />
 
   <!-- Open Graph -->
   <meta property="og:type" content="website" />
@@ -33,17 +33,15 @@
   <meta name="twitter:description" content="Únete a la comunidad de En Paralelo Podcast. Un espacio para pensar, compartir y conectar con personas que buscan algo más." />
   <meta name="twitter:image" content="https://enparalelopodcast.com/assets/images/og-cover.jpg" />
 
-  <!-- Preload -->
-  <link rel="preload" href="assets/css/global.css?v=1796606765361" as="style" />
-  <link rel="preload" href="assets/images/logo-neon.svg?v=1796606765361" as="image" type="image/svg+xml" />
-  <link rel="stylesheet" href="assets/css/fonts.css?v=1796606765361" />
-  <link rel="stylesheet" href="assets/css/global.css?v=1796606765361" />
-  <link rel="stylesheet" href="assets/css/background.css?v=1796606765361" />
-  <link rel="stylesheet" href="assets/css/header.css?v=1796606765361" />
-  <link rel="stylesheet" href="assets/css/footer.css?v=1796606765361" />
-  <link rel="stylesheet" href="assets/css/subpage.css?v=1796606765361" />
-  <link rel="stylesheet" href="assets/css/panda.css?v=1796606765361" />
-  <link rel="stylesheet" href="assets/css/app.css?v=1796606765361" />
+  <!--[carga] la escribe build-paginas.cjs desde piezas.cjs: no editar aquí -->
+  <link rel="preload" href="/assets/fonts/outfit.woff2?v=5decd354" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/assets/fonts/inter.woff2?v=119ebcb6" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/assets/dist/comun.css?v=2494e6b2" />
+  <link rel="stylesheet" href="/assets/dist/pagina.css?v=836d1c04" />
+  <script defer src="/assets/dist/base.js?v=7647ee4d"></script>
+  <script defer src="/assets/dist/panda.js?v=444a9598" fetchpriority="low"></script>
+  <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/api/*"}},{"not":{"href_matches":"/assets/*"}}]},"eagerness":"moderate"}]}</script>
+  <!--[/carga]-->
 
   <!-- Datos estructurados -->
   <script type="application/ld+json">
@@ -70,31 +68,36 @@
   </script>
 </head>
 <body>
-  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <!--[cabecera] la escribe build-paginas.cjs desde piezas.cjs: no editar aquí -->
+  <div class="bg-senal" aria-hidden="true"></div>
   <div class="scan-lines" aria-hidden="true"></div>
-  <div class="glitch-overlay" aria-hidden="true">
-    <div class="glitch-line"></div><div class="glitch-line"></div>
-    <div class="glitch-line"></div><div class="glitch-line"></div>
-    <div class="glitch-line"></div>
-    <div class="glitch-burst"></div><div class="glitch-burst"></div>
-  </div>
 
   <header id="site-header">
     <a href="/" class="neon-logo">
-      <img src="assets/images/logo-neon.svg?v=1796606765361" alt="En Paralelo Podcast" class="logo-img" />
+      <img src="/assets/images/logo-neon.svg?v=c4c8eb9b" alt="En Paralelo Podcast" class="logo-img" width="1247" height="338" decoding="sync" fetchpriority="high" />
     </a>
-    <button class="hamburger" aria-label="Menú" aria-expanded="false"><span></span><span></span><span></span></button>
-    <nav class="site-nav">
+    <a href="https://www.youtube.com/@enparalelopodcast" target="_blank" rel="noopener" class="live-badge"><span class="live-dot" aria-hidden="true"></span><span class="live-text">EN VIVO</span><span class="solo-lector"> en YouTube</span></a>
+    <nav class="site-nav" aria-label="Menú">
       <a href="/">Inicio</a>
       <a href="/nosotros">Nosotros</a>
       <a href="/episodios">Episodios</a>
-      <a href="/comunidad" class="active">Comunidad</a>
+      <a href="/comunidad" class="active" aria-current="page">Comunidad</a>
       <a href="/invitados">Invitados</a>
       <a href="/patrocinadores">Marcas</a>
     </nav>
   </header>
 
-  <div id="app">
+  <nav class="ep-tabbar" aria-label="Navegación principal">
+    <a href="/" class="ep-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg><span>Inicio</span></a>
+    <a href="/episodios" class="ep-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3.2"/><path d="M10.2 9.2v5.6l4.8-2.8z"/></svg><span>Episodios</span></a>
+    <a href="/nosotros" class="ep-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8.5" cy="8" r="3.2"/><circle cx="16" cy="9.5" r="2.6"/><path d="M3.5 19c.6-3.2 2.6-5 5-5s4.4 1.8 5 5"/><path d="M14.5 14.6c2.2.3 3.9 1.9 4.4 4.4"/></svg><span>Nosotros</span></a>
+    <a href="/comunidad" class="ep-tab active" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a7.5 7.5 0 0 1-7.5 7.5c-1.2 0-2.4-.3-3.4-.8L5 19.5l1.4-4A7.5 7.5 0 1 1 21 11.5z"/></svg><span>Comunidad</span></a>
+    <a href="/invitados" class="ep-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3.5"/><path d="M8.5 21.5h7"/></svg><span>Invitados</span></a>
+    <a href="/patrocinadores" class="ep-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 3.5 8v7.5L12 20.5l8.5-5V8z"/><path d="M3.5 8 12 12.5 20.5 8"/><path d="M12 12.5v8"/></svg><span>Marcas</span></a>
+  </nav>
+  <!--[/cabecera]-->
+
+  <main id="app">
     <section class="subpage-hero">
       <div class="section-wrapper">
         <div class="subpage-hero-inner reveal">
@@ -221,15 +224,16 @@
       <span></span>
     </div>
 
-  </div>
+  </main>
 
+  <!--[pie] la escribe build-paginas.cjs desde piezas.cjs: no editar aquí -->
   <footer id="site-footer">
     <div class="footer-inner">
       <div class="footer-top">
 
         <div class="footer-brand">
-          <a href="/" class="neon-logo" aria-label="En Paralelo Podcast">
-            <img src="assets/images/logo-neon.svg?v=1796606765361" alt="En Paralelo Podcast" class="logo-img logo-img--footer" />
+          <a href="/" class="neon-logo">
+            <img src="/assets/images/logo-neon.svg?v=c4c8eb9b" alt="En Paralelo Podcast" class="logo-img logo-img--footer" width="1247" height="338" loading="lazy" />
           </a>
           <p>El podcast donde las conversaciones van más allá. Nuevo episodio cada martes a las 6AM.</p>
           <div class="footer-social">
@@ -246,8 +250,9 @@
         </div>
 
         <div class="footer-col">
-          <h4>Páginas</h4>
+          <h2>Páginas</h2>
           <ul>
+            <li><a href="/episodios">Episodios</a></li>
             <li><a href="/nosotros">Nosotros</a></li>
             <li><a href="/invitados">Ser un Invitado</a></li>
             <li><a href="/comunidad">¿Caminamos en Paralelo?</a></li>
@@ -256,7 +261,7 @@
         </div>
 
         <div class="footer-col">
-          <h4>Legal</h4>
+          <h2>Legal</h2>
           <ul>
             <li><a href="/privacidad">Política de Privacidad</a></li>
             <li><a href="/aviso-legal">Aviso Legal</a></li>
@@ -265,7 +270,7 @@
         </div>
 
         <div class="footer-col">
-          <h4>Contacto</h4>
+          <h2>Contacto</h2>
           <ul>
             <li>¿Tienes alguna duda?</li>
           </ul>
@@ -291,10 +296,7 @@
       </div>
     </div>
   </footer>
+  <!--[/pie]-->
 
-  <script src="assets/js/background.js?v=1796606765361"></script>
-  <script src="assets/js/utils.js?v=1796606765361"></script>
-  <script src="assets/js/app.js?v=1796606765361"></script>
-  <script src="assets/js/panda.js?v=1796606765361"></script>
 </body>
 </html>

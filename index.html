@@ -11,12 +11,12 @@
   <link rel="canonical" href="https://enparalelopodcast.com/" />
 
   <!-- Favicon -->
-  <link rel="icon" href="/assets/images/favicon.svg?v=1796606765361" type="image/svg+xml" />
-  <link rel="icon" href="/assets/images/favicon-48.png?v=1796606765361" sizes="48x48" type="image/png" />
-  <link rel="icon" href="/assets/images/favicon-96.png?v=1796606765361" sizes="96x96" type="image/png" />
-  <link rel="icon" href="/assets/images/favicon-192.png?v=1796606765361" sizes="192x192" type="image/png" />
-  <link rel="icon" href="/assets/images/favicon-512.png?v=1796606765361" sizes="512x512" type="image/png" />
-  <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png?v=1796606765361" />
+  <link rel="icon" href="/assets/images/favicon.svg?v=30e0c0b0" type="image/svg+xml" />
+  <link rel="icon" href="/assets/images/favicon-48.png?v=2976dd3b" sizes="48x48" type="image/png" />
+  <link rel="icon" href="/assets/images/favicon-96.png?v=0d0db6bf" sizes="96x96" type="image/png" />
+  <link rel="icon" href="/assets/images/favicon-192.png?v=f1f0385d" sizes="192x192" type="image/png" />
+  <link rel="icon" href="/assets/images/favicon-512.png?v=86d010e4" sizes="512x512" type="image/png" />
+  <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png?v=0da17be3" />
 
   <!-- Open Graph -->
   <meta property="og:type" content="website" />
@@ -35,20 +35,17 @@
   <meta name="twitter:description" content="Conversaciones sobre espiritualidad, autoconocimiento y la vida que de verdad merece la pena." />
   <meta name="twitter:image" content="https://enparalelopodcast.com/assets/images/og-cover.jpg" />
 
-  <!-- Preload critical assets -->
-  <link rel="preload" href="assets/css/global.css?v=1796606765361" as="style" />
-  <link rel="preload" href="assets/css/header.css?v=1796606765361" as="style" />
-  <link rel="preload" href="assets/images/logo-neon.svg?v=1796606765361" as="image" type="image/svg+xml" />
 
-  <!-- Styles -->
-  <link rel="stylesheet" href="assets/css/fonts.css?v=1796606765361" />
-  <link rel="stylesheet" href="assets/css/global.css?v=1796606765361" />
-  <link rel="stylesheet" href="assets/css/background.css?v=1796606765361" />
-  <link rel="stylesheet" href="assets/css/header.css?v=1796606765361" />
-  <link rel="stylesheet" href="assets/css/footer.css?v=1796606765361" />
-  <link rel="stylesheet" href="assets/css/index.css?v=1796606765361" />
-  <link rel="stylesheet" href="assets/css/panda.css?v=1796606765361" />
-  <link rel="stylesheet" href="assets/css/app.css?v=1796606765361" />
+  <!--[carga] la escribe build-paginas.cjs desde piezas.cjs: no editar aquí -->
+  <link rel="preload" href="/assets/fonts/outfit.woff2?v=5decd354" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/assets/fonts/inter.woff2?v=119ebcb6" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/assets/dist/comun.css?v=2494e6b2" />
+  <link rel="stylesheet" href="/assets/dist/portada.css?v=f7565827" />
+  <script defer src="/assets/dist/base.js?v=7647ee4d"></script>
+  <script defer src="/assets/dist/portada.js?v=500b187a"></script>
+  <script defer src="/assets/dist/panda.js?v=444a9598" fetchpriority="low"></script>
+  <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/api/*"}},{"not":{"href_matches":"/assets/*"}}]},"eagerness":"moderate"}]}</script>
+  <!--[/carga]-->
 
   <!-- Datos estructurados: ficha del podcast para buscadores y asistentes de IA -->
   <script type="application/ld+json">
@@ -148,29 +145,17 @@
 </head>
 <body>
 
-  <!-- ===== ANIMATED BACKGROUND ===== -->
-  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <!--[cabecera] la escribe build-paginas.cjs desde piezas.cjs: no editar aquí -->
+  <div class="bg-senal" aria-hidden="true"></div>
   <div class="scan-lines" aria-hidden="true"></div>
-  <div class="glitch-overlay" aria-hidden="true">
-    <div class="glitch-line"></div>
-    <div class="glitch-line"></div>
-    <div class="glitch-line"></div>
-    <div class="glitch-line"></div>
-    <div class="glitch-line"></div>
-    <div class="glitch-burst"></div>
-    <div class="glitch-burst"></div>
-  </div>
 
-  <!-- ===== HEADER ===== -->
   <header id="site-header">
-    <a href="/" class="neon-logo" aria-label="En Paralelo Podcast">
-      <img src="assets/images/logo-neon.svg?v=1796606765361" alt="En Paralelo Podcast" class="logo-img" />
+    <a href="/" class="neon-logo">
+      <img src="/assets/images/logo-neon.svg?v=c4c8eb9b" alt="En Paralelo Podcast" class="logo-img" width="1247" height="338" decoding="sync" fetchpriority="high" />
     </a>
-    <button class="hamburger" aria-label="Menú" aria-expanded="false">
-      <span></span><span></span><span></span>
-    </button>
-    <nav class="site-nav">
-      <a href="/" class="active">Inicio</a>
+    <a href="https://www.youtube.com/@enparalelopodcast" target="_blank" rel="noopener" class="live-badge"><span class="live-dot" aria-hidden="true"></span><span class="live-text">EN VIVO</span><span class="solo-lector"> en YouTube</span></a>
+    <nav class="site-nav" aria-label="Menú">
+      <a href="/" class="active" aria-current="page">Inicio</a>
       <a href="/nosotros">Nosotros</a>
       <a href="/episodios">Episodios</a>
       <a href="/comunidad">Comunidad</a>
@@ -179,8 +164,17 @@
     </nav>
   </header>
 
-  <!-- ===== MAIN CONTENT ===== -->
-  <div id="app">
+  <nav class="ep-tabbar" aria-label="Navegación principal">
+    <a href="/" class="ep-tab active" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg><span>Inicio</span></a>
+    <a href="/episodios" class="ep-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3.2"/><path d="M10.2 9.2v5.6l4.8-2.8z"/></svg><span>Episodios</span></a>
+    <a href="/nosotros" class="ep-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8.5" cy="8" r="3.2"/><circle cx="16" cy="9.5" r="2.6"/><path d="M3.5 19c.6-3.2 2.6-5 5-5s4.4 1.8 5 5"/><path d="M14.5 14.6c2.2.3 3.9 1.9 4.4 4.4"/></svg><span>Nosotros</span></a>
+    <a href="/comunidad" class="ep-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a7.5 7.5 0 0 1-7.5 7.5c-1.2 0-2.4-.3-3.4-.8L5 19.5l1.4-4A7.5 7.5 0 1 1 21 11.5z"/></svg><span>Comunidad</span></a>
+    <a href="/invitados" class="ep-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3.5"/><path d="M8.5 21.5h7"/></svg><span>Invitados</span></a>
+    <a href="/patrocinadores" class="ep-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 3.5 8v7.5L12 20.5l8.5-5V8z"/><path d="M3.5 8 12 12.5 20.5 8"/><path d="M12 12.5v8"/></svg><span>Marcas</span></a>
+  </nav>
+  <!--[/cabecera]-->
+
+  <main id="app">
 
     <!-- =============== 1. HERO =============== -->
     <section id="hero" class="hero-section">
@@ -232,17 +226,11 @@
               </p>
               <div class="side-panel-hosts">
                 <div class="host-avatar">
-                  <picture>
-                    <source srcset="assets/images/enara-retrato.webp?v=1796606765361" type="image/webp" />
-                    <img src="assets/images/enara-retrato.jpg?v=1796606765361" alt="Enara Jiménez, presentadora de En Paralelo" loading="eager" width="80" height="80" />
-                  </picture>
+                  <picture><source type="image/avif" srcset="/assets/images/enara-retrato-128.avif?v=3e1d4536 128w, /assets/images/enara-retrato-296.avif?v=71e0b71d 296w" sizes="64px" /><source type="image/webp" srcset="/assets/images/enara-retrato-128.webp?v=96e38c6a 128w, /assets/images/enara-retrato-296.webp?v=93900438 296w" sizes="64px" /><img src="/assets/images/enara-retrato.jpg?v=bdc0c7e3" alt="Enara Jiménez, presentadora de En Paralelo" width="440" height="440" loading="lazy" decoding="async" /></picture>
                   <span>Enara</span>
                 </div>
                 <div class="host-avatar">
-                  <picture>
-                    <source srcset="assets/images/jose-retrato.webp?v=1796606765361" type="image/webp" />
-                    <img src="assets/images/jose-retrato.jpg?v=1796606765361" alt="Selu, presentador de En Paralelo" loading="eager" width="80" height="80" />
-                  </picture>
+                  <picture><source type="image/avif" srcset="/assets/images/jose-retrato-128.avif?v=1cf2eb70 128w, /assets/images/jose-retrato-296.avif?v=b58ca0ab 296w" sizes="64px" /><source type="image/webp" srcset="/assets/images/jose-retrato-128.webp?v=c30ee953 128w, /assets/images/jose-retrato-296.webp?v=e9de8485 296w" sizes="64px" /><img src="/assets/images/jose-retrato.jpg?v=8a3f0035" alt="Selu, presentador de En Paralelo" width="440" height="440" loading="lazy" decoding="async" /></picture>
                   <span>Selu</span>
                 </div>
               </div>
@@ -418,10 +406,7 @@
 
             <div class="story-image">
               <div class="story-img-frame glass-panel">
-                <picture>
-                  <source srcset="assets/images/enara-jose-1.webp?v=1796606765361" type="image/webp" />
-                  <img src="assets/images/enara-jose-1.jpg?v=1796606765361" alt="Enara y Selu, presentadores de En Paralelo" loading="lazy" width="733" height="1100" />
-                </picture>
+                <picture><source type="image/avif" srcset="/assets/images/enara-jose-1-440.avif?v=e0d21415 440w, /assets/images/enara-jose-1-868.avif?v=bf73a056 868w" sizes="434px" /><source type="image/webp" srcset="/assets/images/enara-jose-1-440.webp?v=6a3fabed 440w, /assets/images/enara-jose-1-868.webp?v=3814b5dc 868w" sizes="434px" /><img src="/assets/images/enara-jose-1.jpg?v=2fde4361" alt="Enara y Selu, presentadores de En Paralelo" width="733" height="1100" loading="lazy" decoding="async" /></picture>
                 <div class="img-neon-caption">Enara y Selu</div>
               </div>
             </div>
@@ -443,67 +428,67 @@
           <button id="carousel-prev" class="carousel-arrow" aria-label="Anterior">&#8592;</button>
 
           <div class="carousel-viewport">
-            <div class="carousel-track" style="cursor:grab;">
+            <div class="carousel-track">
 
-              <div class="glass-panel episode-card" data-ytid="cRmk_IPwRi8">
-                <div class="episode-thumb">
-                  <img src="https://img.youtube.com/vi_webp/cRmk_IPwRi8/sddefault.webp" alt="Carlos Adams: Multipliqué mi dinero por 20" loading="lazy" width="480" height="270" />
-                  <div class="episode-play-btn" aria-label="Reproducir">&#9654;</div>
-                </div>
+              <article class="glass-panel episode-card" data-ytid="cRmk_IPwRi8">
+                <button type="button" class="episode-thumb" aria-label="Reproducir: Carlos Adams: Multipliqué mi dinero por 20">
+                  <picture><source type="image/avif" srcset="/assets/images/episodios/cRmk_IPwRi8-480.avif?v=b2ce56ec 480w, /assets/images/episodios/cRmk_IPwRi8-640.avif?v=196dbc4b 640w, /assets/images/episodios/cRmk_IPwRi8-960.avif?v=06dc9c10 960w, /assets/images/episodios/cRmk_IPwRi8-1280.avif?v=031a6a2f 1280w" sizes="(max-width: 639px) calc(100vw - 34px), (max-width: 1023px) 46vw, 398px" /><img src="/assets/images/episodios/cRmk_IPwRi8-640.webp?v=e447b6e0" srcset="/assets/images/episodios/cRmk_IPwRi8-480.webp?v=3bb0ff37 480w, /assets/images/episodios/cRmk_IPwRi8-640.webp?v=e447b6e0 640w, /assets/images/episodios/cRmk_IPwRi8-960.webp?v=ba630356 960w, /assets/images/episodios/cRmk_IPwRi8-1280.webp?v=9ac2cc63 1280w" sizes="(max-width: 639px) calc(100vw - 34px), (max-width: 1023px) 46vw, 398px" alt="" width="640" height="360" loading="lazy" decoding="async" /></picture>
+                  <span class="episode-play-btn" aria-hidden="true">&#9654;</span>
+                </button>
                 <div class="episode-info">
                   <span class="episode-num">En Paralelo</span>
-                  <p class="episode-title">Carlos Adams: Multipliqué mi dinero por 20 para dejar a mis hijos y al mundo un legado de libertad</p>
+                  <h3 class="episode-title"><a href="/episodios/carlos-adams-legado-libertad">Carlos Adams: Multipliqué mi dinero por 20 para dejar a mis hijos y al mundo un legado de libertad</a></h3>
                   <span class="episode-meta">@enparalelopodcast</span>
                 </div>
-              </div>
+              </article>
 
-              <div class="glass-panel episode-card" data-ytid="1_GCLy25eOg">
-                <div class="episode-thumb">
-                  <img src="https://img.youtube.com/vi_webp/1_GCLy25eOg/sddefault.webp" alt="Antonio Hidalgo: Del campo, a comprar Air Europa" loading="lazy" width="480" height="270" />
-                  <div class="episode-play-btn" aria-label="Reproducir">&#9654;</div>
-                </div>
+              <article class="glass-panel episode-card" data-ytid="1_GCLy25eOg">
+                <button type="button" class="episode-thumb" aria-label="Reproducir: Antonio Hidalgo: Del campo, a comprar Air Europa">
+                  <picture><source type="image/avif" srcset="/assets/images/episodios/1_GCLy25eOg-480.avif?v=2eece0ca 480w, /assets/images/episodios/1_GCLy25eOg-640.avif?v=996f5c37 640w, /assets/images/episodios/1_GCLy25eOg-960.avif?v=df91204d 960w, /assets/images/episodios/1_GCLy25eOg-1280.avif?v=af014e15 1280w" sizes="(max-width: 639px) calc(100vw - 34px), (max-width: 1023px) 46vw, 398px" /><img src="/assets/images/episodios/1_GCLy25eOg-640.webp?v=413179b6" srcset="/assets/images/episodios/1_GCLy25eOg-480.webp?v=5c28ae74 480w, /assets/images/episodios/1_GCLy25eOg-640.webp?v=413179b6 640w, /assets/images/episodios/1_GCLy25eOg-960.webp?v=483a1719 960w, /assets/images/episodios/1_GCLy25eOg-1280.webp?v=00e96731 1280w" sizes="(max-width: 639px) calc(100vw - 34px), (max-width: 1023px) 46vw, 398px" alt="" width="640" height="360" loading="lazy" decoding="async" /></picture>
+                  <span class="episode-play-btn" aria-hidden="true">&#9654;</span>
+                </button>
                 <div class="episode-info">
                   <span class="episode-num">En Paralelo</span>
-                  <p class="episode-title">Antonio Hidalgo: Del campo, a comprar Air Europa e ir a The Wild Project con 74 años</p>
+                  <h3 class="episode-title"><a href="/episodios/antonio-hidalgo-globalia-air-europa">Antonio Hidalgo: Del campo, a comprar Air Europa e ir a The Wild Project con 74 años</a></h3>
                   <span class="episode-meta">@enparalelopodcast</span>
                 </div>
-              </div>
+              </article>
 
-              <div class="glass-panel episode-card" data-ytid="r37dF3vVWYk">
-                <div class="episode-thumb">
-                  <img src="https://img.youtube.com/vi_webp/r37dF3vVWYk/sddefault.webp" alt="Ángel Llanos, mentor en autoconocimiento" loading="lazy" width="480" height="270" />
-                  <div class="episode-play-btn" aria-label="Reproducir">&#9654;</div>
-                </div>
+              <article class="glass-panel episode-card" data-ytid="r37dF3vVWYk">
+                <button type="button" class="episode-thumb" aria-label="Reproducir: Ángel Llanos, mentor en autoconocimiento">
+                  <picture><source type="image/avif" srcset="/assets/images/episodios/r37dF3vVWYk-480.avif?v=0d4834c5 480w, /assets/images/episodios/r37dF3vVWYk-640.avif?v=42e7adfe 640w, /assets/images/episodios/r37dF3vVWYk-960.avif?v=ecc5176b 960w, /assets/images/episodios/r37dF3vVWYk-1280.avif?v=c81ee51e 1280w" sizes="(max-width: 639px) calc(100vw - 34px), (max-width: 1023px) 46vw, 398px" /><img src="/assets/images/episodios/r37dF3vVWYk-640.webp?v=6a54ccf4" srcset="/assets/images/episodios/r37dF3vVWYk-480.webp?v=89afbfa2 480w, /assets/images/episodios/r37dF3vVWYk-640.webp?v=6a54ccf4 640w, /assets/images/episodios/r37dF3vVWYk-960.webp?v=2ad1574c 960w, /assets/images/episodios/r37dF3vVWYk-1280.webp?v=f02c1834 1280w" sizes="(max-width: 639px) calc(100vw - 34px), (max-width: 1023px) 46vw, 398px" alt="" width="640" height="360" loading="lazy" decoding="async" /></picture>
+                  <span class="episode-play-btn" aria-hidden="true">&#9654;</span>
+                </button>
                 <div class="episode-info">
                   <span class="episode-num">En Paralelo</span>
-                  <p class="episode-title">Ángel Llanos, mentor en autoconocimiento: Por esto sientes que algo te falta aunque avances</p>
+                  <h3 class="episode-title"><a href="/episodios/angel-llanos-autoconocimiento">Ángel Llanos, mentor en autoconocimiento: Por esto sientes que algo te falta aunque avances</a></h3>
                   <span class="episode-meta">@enparalelopodcast</span>
                 </div>
-              </div>
+              </article>
 
-              <div class="glass-panel episode-card" data-ytid="Dle9EjaL46g">
-                <div class="episode-thumb">
-                  <img src="https://img.youtube.com/vi_webp/Dle9EjaL46g/sddefault.webp" alt="Compró una empresa de 1948, la 3ª más antigua de España" loading="lazy" width="480" height="270" />
-                  <div class="episode-play-btn" aria-label="Reproducir">&#9654;</div>
-                </div>
+              <article class="glass-panel episode-card" data-ytid="Dle9EjaL46g">
+                <button type="button" class="episode-thumb" aria-label="Reproducir: Compró una empresa de 1948, la 3ª más antigua de España">
+                  <picture><source type="image/avif" srcset="/assets/images/episodios/Dle9EjaL46g-480.avif?v=06a49b62 480w, /assets/images/episodios/Dle9EjaL46g-640.avif?v=5d7e4ef4 640w, /assets/images/episodios/Dle9EjaL46g-960.avif?v=dd9c620e 960w, /assets/images/episodios/Dle9EjaL46g-1280.avif?v=1e9f1a0d 1280w" sizes="(max-width: 639px) calc(100vw - 34px), (max-width: 1023px) 46vw, 398px" /><img src="/assets/images/episodios/Dle9EjaL46g-640.webp?v=21ae54f3" srcset="/assets/images/episodios/Dle9EjaL46g-480.webp?v=da5f6659 480w, /assets/images/episodios/Dle9EjaL46g-640.webp?v=21ae54f3 640w, /assets/images/episodios/Dle9EjaL46g-960.webp?v=964cfa83 960w, /assets/images/episodios/Dle9EjaL46g-1280.webp?v=ede911cf 1280w" sizes="(max-width: 639px) calc(100vw - 34px), (max-width: 1023px) 46vw, 398px" alt="" width="640" height="360" loading="lazy" decoding="async" /></picture>
+                  <span class="episode-play-btn" aria-hidden="true">&#9654;</span>
+                </button>
                 <div class="episode-info">
                   <span class="episode-num">En Paralelo</span>
-                  <p class="episode-title">Compró una empresa de 1948, la 3ª más antigua de España: Tuve que despedir al empleado más veterano</p>
+                  <h3 class="episode-title"><a href="/episodios/alvaro-ortin-empresa-1948">Compró una empresa de 1948, la 3ª más antigua de España: Tuve que despedir al empleado más veterano</a></h3>
                   <span class="episode-meta">@enparalelopodcast</span>
                 </div>
-              </div>
+              </article>
 
-              <div class="glass-panel episode-card" data-ytid="hwHc3MYHt3c">
-                <div class="episode-thumb">
-                  <img src="https://img.youtube.com/vi_webp/hwHc3MYHt3c/sddefault.webp" alt="16 años, marca propia y vistiendo a referentes como Ilia Topuria" loading="lazy" width="480" height="270" />
-                  <div class="episode-play-btn" aria-label="Reproducir">&#9654;</div>
-                </div>
+              <article class="glass-panel episode-card" data-ytid="hwHc3MYHt3c">
+                <button type="button" class="episode-thumb" aria-label="Reproducir: 16 años, marca propia y vistiendo a referentes como Ilia Topuria">
+                  <picture><source type="image/avif" srcset="/assets/images/episodios/hwHc3MYHt3c-480.avif?v=b486cb19 480w, /assets/images/episodios/hwHc3MYHt3c-640.avif?v=b766acc7 640w, /assets/images/episodios/hwHc3MYHt3c-960.avif?v=25facf12 960w, /assets/images/episodios/hwHc3MYHt3c-1280.avif?v=27418af8 1280w" sizes="(max-width: 639px) calc(100vw - 34px), (max-width: 1023px) 46vw, 398px" /><img src="/assets/images/episodios/hwHc3MYHt3c-640.webp?v=68519e66" srcset="/assets/images/episodios/hwHc3MYHt3c-480.webp?v=70af14bc 480w, /assets/images/episodios/hwHc3MYHt3c-640.webp?v=68519e66 640w, /assets/images/episodios/hwHc3MYHt3c-960.webp?v=d448b1c4 960w, /assets/images/episodios/hwHc3MYHt3c-1280.webp?v=efcadf3d 1280w" sizes="(max-width: 639px) calc(100vw - 34px), (max-width: 1023px) 46vw, 398px" alt="" width="640" height="360" loading="lazy" decoding="async" /></picture>
+                  <span class="episode-play-btn" aria-hidden="true">&#9654;</span>
+                </button>
                 <div class="episode-info">
                   <span class="episode-num">En Paralelo</span>
-                  <p class="episode-title">16 años, marca propia y vistiendo a referentes como Ilia Topuria: Así piensa un joven diferente</p>
+                  <h3 class="episode-title"><a href="https://www.youtube.com/watch?v=hwHc3MYHt3c" target="_blank" rel="noopener">16 años, marca propia y vistiendo a referentes como Ilia Topuria: Así piensa un joven diferente</a></h3>
                   <span class="episode-meta">@enparalelopodcast</span>
                 </div>
-              </div>
+              </article>
 
             </div>
           </div>
@@ -512,14 +497,14 @@
         </div>
 
         <div id="carousel-dots" class="carousel-dots"></div>
+
+        <p class="episodes-more"><a href="/episodios" class="btn-secondary">Ver todos los episodios →</a></p>
       </div>
 
       <!-- YouTube Modal -->
       <div id="yt-modal" class="yt-modal" role="dialog" aria-modal="true" aria-label="Reproductor de video">
         <div class="yt-modal-inner">
-          <button id="yt-modal-close" class="yt-modal-close" aria-label="Cerrar">✕</button>
-          <iframe id="yt-modal-iframe" width="100%" height="100%"
-            allow="autoplay; fullscreen" allowfullscreen title="Episodio de En Paralelo"></iframe>
+          <button type="button" id="yt-modal-close" class="yt-modal-close" aria-label="Cerrar">✕</button>
         </div>
       </div>
     </section>
@@ -582,10 +567,7 @@
             </div>
             <div class="guest-img-col">
               <div class="glass-panel guest-img-frame">
-                <picture>
-                  <source srcset="assets/images/se-un-invitado.webp?v=1796606765361" type="image/webp" />
-                  <img src="assets/images/se-un-invitado.jpg?v=1796606765361" alt="Invitado grabando un episodio en el estudio de En Paralelo" loading="lazy" width="1100" height="1099" />
-                </picture>
+                <picture><source type="image/avif" srcset="/assets/images/se-un-invitado-410.avif?v=3980ecee 410w, /assets/images/se-un-invitado-820.avif?v=fccc696e 820w" sizes="402px" /><source type="image/webp" srcset="/assets/images/se-un-invitado-410.webp?v=12b5b006 410w, /assets/images/se-un-invitado-820.webp?v=35bb3931 820w" sizes="402px" /><img src="/assets/images/se-un-invitado.jpg?v=8f8b360c" alt="Invitado grabando un episodio en el estudio de En Paralelo" width="1100" height="1099" loading="lazy" decoding="async" /></picture>
               </div>
             </div>
           </div>
@@ -786,17 +768,16 @@
       </div>
     </section>
 
-  </div>
-  <!-- /#app -->
+  </main>
 
-  <!-- ===== FOOTER ===== -->
+  <!--[pie] la escribe build-paginas.cjs desde piezas.cjs: no editar aquí -->
   <footer id="site-footer">
     <div class="footer-inner">
       <div class="footer-top">
 
         <div class="footer-brand">
-          <a href="/" class="neon-logo" aria-label="En Paralelo Podcast">
-            <img src="assets/images/logo-neon.svg?v=1796606765361" alt="En Paralelo Podcast" class="logo-img logo-img--footer" />
+          <a href="/" class="neon-logo">
+            <img src="/assets/images/logo-neon.svg?v=c4c8eb9b" alt="En Paralelo Podcast" class="logo-img logo-img--footer" width="1247" height="338" loading="lazy" />
           </a>
           <p>El podcast donde las conversaciones van más allá. Nuevo episodio cada martes a las 6AM.</p>
           <div class="footer-social">
@@ -813,8 +794,9 @@
         </div>
 
         <div class="footer-col">
-          <h4>Páginas</h4>
+          <h2>Páginas</h2>
           <ul>
+            <li><a href="/episodios">Episodios</a></li>
             <li><a href="/nosotros">Nosotros</a></li>
             <li><a href="/invitados">Ser un Invitado</a></li>
             <li><a href="/comunidad">¿Caminamos en Paralelo?</a></li>
@@ -823,7 +805,7 @@
         </div>
 
         <div class="footer-col">
-          <h4>Legal</h4>
+          <h2>Legal</h2>
           <ul>
             <li><a href="/privacidad">Política de Privacidad</a></li>
             <li><a href="/aviso-legal">Aviso Legal</a></li>
@@ -832,7 +814,7 @@
         </div>
 
         <div class="footer-col">
-          <h4>Contacto</h4>
+          <h2>Contacto</h2>
           <ul>
             <li>¿Tienes alguna duda?</li>
           </ul>
@@ -858,14 +840,8 @@
       </div>
     </div>
   </footer>
+  <!--[/pie]-->
 
-  <!-- ===== SCRIPTS ===== -->
-  <script src="assets/js/background.js?v=1796606765361"></script>
-  <script src="assets/js/utils.js?v=1796606765361"></script>
-  <script src="assets/js/carousel.js?v=1796606765361"></script>
-  <script src="assets/js/waveform.js?v=1796606765361"></script>
-  <script src="assets/js/app.js?v=1796606765361"></script>
-  <script src="assets/js/panda.js?v=1796606765361"></script>
 
 </body>
 </html>

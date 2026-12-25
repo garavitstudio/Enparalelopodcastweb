@@ -11,12 +11,12 @@
   <link rel="canonical" href="https://enparalelopodcast.com/invitados" />
 
   <!-- Favicon -->
-  <link rel="icon" href="/assets/images/favicon.svg?v=1796606765361" type="image/svg+xml" />
-  <link rel="icon" href="/assets/images/favicon-48.png?v=1796606765361" sizes="48x48" type="image/png" />
-  <link rel="icon" href="/assets/images/favicon-96.png?v=1796606765361" sizes="96x96" type="image/png" />
-  <link rel="icon" href="/assets/images/favicon-192.png?v=1796606765361" sizes="192x192" type="image/png" />
-  <link rel="icon" href="/assets/images/favicon-512.png?v=1796606765361" sizes="512x512" type="image/png" />
-  <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png?v=1796606765361" />
+  <link rel="icon" href="/assets/images/favicon.svg?v=30e0c0b0" type="image/svg+xml" />
+  <link rel="icon" href="/assets/images/favicon-48.png?v=2976dd3b" sizes="48x48" type="image/png" />
+  <link rel="icon" href="/assets/images/favicon-96.png?v=0d0db6bf" sizes="96x96" type="image/png" />
+  <link rel="icon" href="/assets/images/favicon-192.png?v=f1f0385d" sizes="192x192" type="image/png" />
+  <link rel="icon" href="/assets/images/favicon-512.png?v=86d010e4" sizes="512x512" type="image/png" />
+  <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png?v=0da17be3" />
 
   <!-- Open Graph -->
   <meta property="og:type" content="website" />
@@ -33,17 +33,16 @@
   <meta name="twitter:description" content="¿Tienes un camino vivido que contar? Sé invitado en En Paralelo y comparte tu historia en una conversación real." />
   <meta name="twitter:image" content="https://enparalelopodcast.com/assets/images/og-cover.jpg" />
 
-  <!-- Preload -->
-  <link rel="preload" href="assets/css/global.css?v=1796606765361" as="style" />
-  <link rel="preload" href="assets/images/logo-neon.svg?v=1796606765361" as="image" type="image/svg+xml" />
-  <link rel="stylesheet" href="assets/css/fonts.css?v=1796606765361" />
-  <link rel="stylesheet" href="assets/css/global.css?v=1796606765361" />
-  <link rel="stylesheet" href="assets/css/background.css?v=1796606765361" />
-  <link rel="stylesheet" href="assets/css/header.css?v=1796606765361" />
-  <link rel="stylesheet" href="assets/css/footer.css?v=1796606765361" />
-  <link rel="stylesheet" href="assets/css/subpage.css?v=1796606765361" />
-  <link rel="stylesheet" href="assets/css/panda.css?v=1796606765361" />
-  <link rel="stylesheet" href="assets/css/app.css?v=1796606765361" />
+  <!--[carga] la escribe build-paginas.cjs desde piezas.cjs: no editar aquí -->
+  <link rel="preload" href="/assets/fonts/outfit.woff2?v=5decd354" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/assets/fonts/inter.woff2?v=119ebcb6" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/assets/dist/comun.css?v=2494e6b2" />
+  <link rel="stylesheet" href="/assets/dist/pagina.css?v=836d1c04" />
+  <script defer src="/assets/dist/base.js?v=7647ee4d"></script>
+  <script defer src="/assets/dist/invitados.js?v=60ec7b40"></script>
+  <script defer src="/assets/dist/panda.js?v=444a9598" fetchpriority="low"></script>
+  <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/api/*"}},{"not":{"href_matches":"/assets/*"}}]},"eagerness":"moderate"}]}</script>
+  <!--[/carga]-->
 
   <!-- Datos estructurados -->
   <script type="application/ld+json">
@@ -70,31 +69,36 @@
   </script>
 </head>
 <body>
-  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <!--[cabecera] la escribe build-paginas.cjs desde piezas.cjs: no editar aquí -->
+  <div class="bg-senal" aria-hidden="true"></div>
   <div class="scan-lines" aria-hidden="true"></div>
-  <div class="glitch-overlay" aria-hidden="true">
-    <div class="glitch-line"></div><div class="glitch-line"></div>
-    <div class="glitch-line"></div><div class="glitch-line"></div>
-    <div class="glitch-line"></div>
-    <div class="glitch-burst"></div><div class="glitch-burst"></div>
-  </div>
 
   <header id="site-header">
     <a href="/" class="neon-logo">
-      <img src="assets/images/logo-neon.svg?v=1796606765361" alt="En Paralelo Podcast" class="logo-img" />
+      <img src="/assets/images/logo-neon.svg?v=c4c8eb9b" alt="En Paralelo Podcast" class="logo-img" width="1247" height="338" decoding="sync" fetchpriority="high" />
     </a>
-    <button class="hamburger" aria-label="Menú" aria-expanded="false"><span></span><span></span><span></span></button>
-    <nav class="site-nav">
+    <a href="https://www.youtube.com/@enparalelopodcast" target="_blank" rel="noopener" class="live-badge"><span class="live-dot" aria-hidden="true"></span><span class="live-text">EN VIVO</span><span class="solo-lector"> en YouTube</span></a>
+    <nav class="site-nav" aria-label="Menú">
       <a href="/">Inicio</a>
       <a href="/nosotros">Nosotros</a>
       <a href="/episodios">Episodios</a>
       <a href="/comunidad">Comunidad</a>
-      <a href="/invitados" class="active">Invitados</a>
+      <a href="/invitados" class="active" aria-current="page">Invitados</a>
       <a href="/patrocinadores">Marcas</a>
     </nav>
   </header>
 
-  <div id="app">
+  <nav class="ep-tabbar" aria-label="Navegación principal">
+    <a href="/" class="ep-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg><span>Inicio</span></a>
+    <a href="/episodios" class="ep-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3.2"/><path d="M10.2 9.2v5.6l4.8-2.8z"/></svg><span>Episodios</span></a>
+    <a href="/nosotros" class="ep-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8.5" cy="8" r="3.2"/><circle cx="16" cy="9.5" r="2.6"/><path d="M3.5 19c.6-3.2 2.6-5 5-5s4.4 1.8 5 5"/><path d="M14.5 14.6c2.2.3 3.9 1.9 4.4 4.4"/></svg><span>Nosotros</span></a>
+    <a href="/comunidad" class="ep-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a7.5 7.5 0 0 1-7.5 7.5c-1.2 0-2.4-.3-3.4-.8L5 19.5l1.4-4A7.5 7.5 0 1 1 21 11.5z"/></svg><span>Comunidad</span></a>
+    <a href="/invitados" class="ep-tab active" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3.5"/><path d="M8.5 21.5h7"/></svg><span>Invitados</span></a>
+    <a href="/patrocinadores" class="ep-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 3.5 8v7.5L12 20.5l8.5-5V8z"/><path d="M3.5 8 12 12.5 20.5 8"/><path d="M12 12.5v8"/></svg><span>Marcas</span></a>
+  </nav>
+  <!--[/cabecera]-->
+
+  <main id="app">
     <section class="subpage-hero">
       <div class="section-wrapper">
         <div class="subpage-hero-inner reveal">
@@ -183,7 +187,7 @@
           <div class="guest-stage">
             <article class="gs-item is-active" data-yt="cRmk_IPwRi8">
               <div class="gs-media" role="button" tabindex="0" aria-label="Reproducir el episodio con Carlos Adams">
-                <img src="https://img.youtube.com/vi_webp/cRmk_IPwRi8/sddefault.webp" alt="Episodio de En Paralelo con Carlos Adams" loading="lazy" width="480" height="270" />
+                <picture><source type="image/avif" srcset="/assets/images/episodios/cRmk_IPwRi8-480.avif?v=b2ce56ec 480w, /assets/images/episodios/cRmk_IPwRi8-640.avif?v=196dbc4b 640w, /assets/images/episodios/cRmk_IPwRi8-960.avif?v=06dc9c10 960w, /assets/images/episodios/cRmk_IPwRi8-1280.avif?v=031a6a2f 1280w" sizes="(max-width: 900px) calc(100vw - 84px), 547px" /><img src="/assets/images/episodios/cRmk_IPwRi8-640.webp?v=e447b6e0" srcset="/assets/images/episodios/cRmk_IPwRi8-480.webp?v=3bb0ff37 480w, /assets/images/episodios/cRmk_IPwRi8-640.webp?v=e447b6e0 640w, /assets/images/episodios/cRmk_IPwRi8-960.webp?v=ba630356 960w, /assets/images/episodios/cRmk_IPwRi8-1280.webp?v=9ac2cc63 1280w" sizes="(max-width: 900px) calc(100vw - 84px), 547px" alt="Episodio de En Paralelo con Carlos Adams" width="640" height="360" loading="lazy" decoding="async" /></picture>
                 <span class="gs-play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6L19 12z"/></svg></span>
               </div>
               <div class="gs-body">
@@ -197,7 +201,7 @@
 
             <article class="gs-item" data-yt="7osfkgixbRQ" hidden>
               <div class="gs-media" role="button" tabindex="0" aria-label="Reproducir el episodio con Cristina">
-                <img src="https://img.youtube.com/vi_webp/7osfkgixbRQ/sddefault.webp" alt="Episodio de En Paralelo con Cristina" loading="lazy" width="480" height="270" />
+                <picture><source type="image/avif" srcset="/assets/images/episodios/7osfkgixbRQ-480.avif?v=bad941ae 480w, /assets/images/episodios/7osfkgixbRQ-640.avif?v=8bc68b37 640w, /assets/images/episodios/7osfkgixbRQ-960.avif?v=a22a54d0 960w, /assets/images/episodios/7osfkgixbRQ-1280.avif?v=d89dba71 1280w" sizes="(max-width: 900px) calc(100vw - 84px), 547px" /><img src="/assets/images/episodios/7osfkgixbRQ-640.webp?v=959b5d24" srcset="/assets/images/episodios/7osfkgixbRQ-480.webp?v=8cc022b7 480w, /assets/images/episodios/7osfkgixbRQ-640.webp?v=959b5d24 640w, /assets/images/episodios/7osfkgixbRQ-960.webp?v=faf7a3af 960w, /assets/images/episodios/7osfkgixbRQ-1280.webp?v=e1bd1d4c 1280w" sizes="(max-width: 900px) calc(100vw - 84px), 547px" alt="Episodio de En Paralelo con Cristina" width="640" height="360" loading="lazy" decoding="async" /></picture>
                 <span class="gs-play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6L19 12z"/></svg></span>
               </div>
               <div class="gs-body">
@@ -211,7 +215,7 @@
 
             <article class="gs-item" data-yt="1_GCLy25eOg" hidden>
               <div class="gs-media" role="button" tabindex="0" aria-label="Reproducir el episodio con Antonio Hidalgo">
-                <img src="https://img.youtube.com/vi_webp/1_GCLy25eOg/sddefault.webp" alt="Episodio de En Paralelo con Antonio Hidalgo" loading="lazy" width="480" height="270" />
+                <picture><source type="image/avif" srcset="/assets/images/episodios/1_GCLy25eOg-480.avif?v=2eece0ca 480w, /assets/images/episodios/1_GCLy25eOg-640.avif?v=996f5c37 640w, /assets/images/episodios/1_GCLy25eOg-960.avif?v=df91204d 960w, /assets/images/episodios/1_GCLy25eOg-1280.avif?v=af014e15 1280w" sizes="(max-width: 900px) calc(100vw - 84px), 547px" /><img src="/assets/images/episodios/1_GCLy25eOg-640.webp?v=413179b6" srcset="/assets/images/episodios/1_GCLy25eOg-480.webp?v=5c28ae74 480w, /assets/images/episodios/1_GCLy25eOg-640.webp?v=413179b6 640w, /assets/images/episodios/1_GCLy25eOg-960.webp?v=483a1719 960w, /assets/images/episodios/1_GCLy25eOg-1280.webp?v=00e96731 1280w" sizes="(max-width: 900px) calc(100vw - 84px), 547px" alt="Episodio de En Paralelo con Antonio Hidalgo" width="640" height="360" loading="lazy" decoding="async" /></picture>
                 <span class="gs-play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6L19 12z"/></svg></span>
               </div>
               <div class="gs-body">
@@ -225,7 +229,7 @@
 
             <article class="gs-item" data-yt="r37dF3vVWYk" hidden>
               <div class="gs-media" role="button" tabindex="0" aria-label="Reproducir el episodio con Ángel Llanos">
-                <img src="https://img.youtube.com/vi_webp/r37dF3vVWYk/sddefault.webp" alt="Episodio de En Paralelo con Ángel Llanos" loading="lazy" width="480" height="270" />
+                <picture><source type="image/avif" srcset="/assets/images/episodios/r37dF3vVWYk-480.avif?v=0d4834c5 480w, /assets/images/episodios/r37dF3vVWYk-640.avif?v=42e7adfe 640w, /assets/images/episodios/r37dF3vVWYk-960.avif?v=ecc5176b 960w, /assets/images/episodios/r37dF3vVWYk-1280.avif?v=c81ee51e 1280w" sizes="(max-width: 900px) calc(100vw - 84px), 547px" /><img src="/assets/images/episodios/r37dF3vVWYk-640.webp?v=6a54ccf4" srcset="/assets/images/episodios/r37dF3vVWYk-480.webp?v=89afbfa2 480w, /assets/images/episodios/r37dF3vVWYk-640.webp?v=6a54ccf4 640w, /assets/images/episodios/r37dF3vVWYk-960.webp?v=2ad1574c 960w, /assets/images/episodios/r37dF3vVWYk-1280.webp?v=f02c1834 1280w" sizes="(max-width: 900px) calc(100vw - 84px), 547px" alt="Episodio de En Paralelo con Ángel Llanos" width="640" height="360" loading="lazy" decoding="async" /></picture>
                 <span class="gs-play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6L19 12z"/></svg></span>
               </div>
               <div class="gs-body">
@@ -239,7 +243,7 @@
 
             <article class="gs-item" data-yt="P6MrN27mMo0" hidden>
               <div class="gs-media" role="button" tabindex="0" aria-label="Reproducir el episodio con Mateo Serrano">
-                <img src="https://img.youtube.com/vi_webp/P6MrN27mMo0/sddefault.webp" alt="Episodio de En Paralelo con Mateo Serrano" loading="lazy" width="480" height="270" />
+                <picture><source type="image/avif" srcset="/assets/images/episodios/P6MrN27mMo0-480.avif?v=b31e2b81 480w, /assets/images/episodios/P6MrN27mMo0-640.avif?v=0e967c18 640w, /assets/images/episodios/P6MrN27mMo0-960.avif?v=bf249b31 960w, /assets/images/episodios/P6MrN27mMo0-1280.avif?v=dfcc64ea 1280w" sizes="(max-width: 900px) calc(100vw - 84px), 547px" /><img src="/assets/images/episodios/P6MrN27mMo0-640.webp?v=e87af848" srcset="/assets/images/episodios/P6MrN27mMo0-480.webp?v=a35522a4 480w, /assets/images/episodios/P6MrN27mMo0-640.webp?v=e87af848 640w, /assets/images/episodios/P6MrN27mMo0-960.webp?v=41ec8e8c 960w, /assets/images/episodios/P6MrN27mMo0-1280.webp?v=5a390a47 1280w" sizes="(max-width: 900px) calc(100vw - 84px), 547px" alt="Episodio de En Paralelo con Mateo Serrano" width="640" height="360" loading="lazy" decoding="async" /></picture>
                 <span class="gs-play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6L19 12z"/></svg></span>
               </div>
               <div class="gs-body">
@@ -253,7 +257,7 @@
 
             <article class="gs-item" data-yt="Dle9EjaL46g" hidden>
               <div class="gs-media" role="button" tabindex="0" aria-label="Reproducir el episodio con Álvaro Ortín">
-                <img src="https://img.youtube.com/vi_webp/Dle9EjaL46g/sddefault.webp" alt="Episodio de En Paralelo con Álvaro Ortín" loading="lazy" width="480" height="270" />
+                <picture><source type="image/avif" srcset="/assets/images/episodios/Dle9EjaL46g-480.avif?v=06a49b62 480w, /assets/images/episodios/Dle9EjaL46g-640.avif?v=5d7e4ef4 640w, /assets/images/episodios/Dle9EjaL46g-960.avif?v=dd9c620e 960w, /assets/images/episodios/Dle9EjaL46g-1280.avif?v=1e9f1a0d 1280w" sizes="(max-width: 900px) calc(100vw - 84px), 547px" /><img src="/assets/images/episodios/Dle9EjaL46g-640.webp?v=21ae54f3" srcset="/assets/images/episodios/Dle9EjaL46g-480.webp?v=da5f6659 480w, /assets/images/episodios/Dle9EjaL46g-640.webp?v=21ae54f3 640w, /assets/images/episodios/Dle9EjaL46g-960.webp?v=964cfa83 960w, /assets/images/episodios/Dle9EjaL46g-1280.webp?v=ede911cf 1280w" sizes="(max-width: 900px) calc(100vw - 84px), 547px" alt="Episodio de En Paralelo con Álvaro Ortín" width="640" height="360" loading="lazy" decoding="async" /></picture>
                 <span class="gs-play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6L19 12z"/></svg></span>
               </div>
               <div class="gs-body">
@@ -466,15 +470,16 @@
       <span></span>
     </div>
 
-  </div>
+  </main>
 
+  <!--[pie] la escribe build-paginas.cjs desde piezas.cjs: no editar aquí -->
   <footer id="site-footer">
     <div class="footer-inner">
       <div class="footer-top">
 
         <div class="footer-brand">
-          <a href="/" class="neon-logo" aria-label="En Paralelo Podcast">
-            <img src="assets/images/logo-neon.svg?v=1796606765361" alt="En Paralelo Podcast" class="logo-img logo-img--footer" />
+          <a href="/" class="neon-logo">
+            <img src="/assets/images/logo-neon.svg?v=c4c8eb9b" alt="En Paralelo Podcast" class="logo-img logo-img--footer" width="1247" height="338" loading="lazy" />
           </a>
           <p>El podcast donde las conversaciones van más allá. Nuevo episodio cada martes a las 6AM.</p>
           <div class="footer-social">
@@ -491,8 +496,9 @@
         </div>
 
         <div class="footer-col">
-          <h4>Páginas</h4>
+          <h2>Páginas</h2>
           <ul>
+            <li><a href="/episodios">Episodios</a></li>
             <li><a href="/nosotros">Nosotros</a></li>
             <li><a href="/invitados">Ser un Invitado</a></li>
             <li><a href="/comunidad">¿Caminamos en Paralelo?</a></li>
@@ -501,7 +507,7 @@
         </div>
 
         <div class="footer-col">
-          <h4>Legal</h4>
+          <h2>Legal</h2>
           <ul>
             <li><a href="/privacidad">Política de Privacidad</a></li>
             <li><a href="/aviso-legal">Aviso Legal</a></li>
@@ -510,7 +516,7 @@
         </div>
 
         <div class="footer-col">
-          <h4>Contacto</h4>
+          <h2>Contacto</h2>
           <ul>
             <li>¿Tienes alguna duda?</li>
           </ul>
@@ -536,11 +542,7 @@
       </div>
     </div>
   </footer>
+  <!--[/pie]-->
 
-  <script src="assets/js/background.js?v=1796606765361"></script>
-  <script src="assets/js/utils.js?v=1796606765361"></script>
-  <script src="assets/js/app.js?v=1796606765361"></script>
-  <script src="assets/js/guests.js?v=1796606765361"></script>
-  <script src="assets/js/panda.js?v=1796606765361"></script>
 </body>
 </html>

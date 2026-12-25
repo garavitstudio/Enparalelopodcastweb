@@ -17,7 +17,6 @@
 
 .hero-main-panel {
   padding: 52px 48px;
-  animation: floatPanel 6s ease-in-out infinite;
 }
 
 .hero-panel-inner {}
@@ -34,7 +33,7 @@
 .hero-subtitle {
   font-size: 1.2rem;
   color: var(--text-muted);
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: var(--letra-rotulo);
   margin-bottom: 20px;
 }
 
@@ -53,17 +52,27 @@
   align-items: center;
 }
 
-/* FLOATING PANEL ANIMATION */
+/* FLOATING PANEL ANIMATION
+   Solo en ordenador: en el móvil son casi la pantalla entera subiendo y bajando sin
+   parar. Va encadenada a la entrada (entrada-arriba, en global.css) porque las dos
+   mueven transform: por separado, la segunda anulaba a la primera. */
 @keyframes floatPanel {
   0%, 100% { transform: translateY(0px); }
   50% { transform: translateY(-8px); }
 }
 
+@media (hover: hover) and (pointer: fine) and (min-width: 769px) and (prefers-reduced-motion: no-preference) {
+  .hero-main-panel.reveal {
+    animation: entrada-arriba 0.7s ease both, floatPanel 6s ease-in-out 0.7s infinite;
+  }
+  .hero-side-panel.reveal {
+    animation: entrada-arriba 0.7s ease both, floatPanel 7s ease-in-out 1.6s infinite;
+  }
+}
+
 /* SIDE PANEL */
 .hero-side-panel {
   padding: 32px 28px;
-  animation: floatPanel 7s ease-in-out infinite;
-  animation-delay: -2s;
 }
 
 .side-panel-inner {}
@@ -103,7 +112,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: 'Outfit', sans-serif;
+  font-family: var(--letra-titulo);
   font-weight: 700;
   font-size: 1.4rem;
   color: var(--neon-yellow);
@@ -112,7 +121,7 @@
 .host-avatar span {
   font-size: 0.75rem;
   color: var(--text-muted);
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: var(--letra-rotulo);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -258,7 +267,7 @@
   right: 0;
   padding: 24px 20px 16px;
   background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: var(--letra-rotulo);
   font-size: 0.75rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -291,16 +300,23 @@
   gap: 16px;
 }
 
+/* Lo desplaza el propio navegador: con el dedo va pegado a él y al soltar encaja en una
+   tarjeta entera (ver carousel.js) */
 .carousel-viewport {
-  overflow: hidden;
   flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
   border-radius: var(--radius-lg);
 }
+.carousel-viewport::-webkit-scrollbar { display: none; }
 
 .carousel-track {
   display: flex;
   gap: var(--carousel-gap);
-  transition: transform 0.45s cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
 
 /* El ancho descuenta los huecos para que entren N tarjetas exactas
@@ -310,6 +326,7 @@
   margin: 0;
   overflow: hidden;
   cursor: pointer;
+  scroll-snap-align: start;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
@@ -319,6 +336,11 @@
 
 .episode-thumb {
   position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
   aspect-ratio: 16/9;
   overflow: hidden;
   background: rgba(255,255,255,0.03);
@@ -347,7 +369,23 @@
   backdrop-filter: blur(4px);
 }
 
-.episode-card:hover .episode-play-btn { opacity: 1; }
+.episode-card:hover .episode-play-btn,
+.episode-thumb:focus-visible .episode-play-btn { opacity: 1; }
+
+/* Con el dedo no hay "pasar por encima": el botón se ve siempre, pequeño y en una
+   esquina, para que se sepa que la miniatura se toca sin taparla. */
+@media (hover: none) {
+  .episode-play-btn {
+    inset: auto auto 12px 12px;
+    width: 44px;
+    height: 44px;
+    padding-left: 3px;
+    border-radius: 50%;
+    font-size: 1.1rem;
+    background: rgba(0,0,0,0.72);
+    opacity: 1;
+  }
+}
 
 .episode-info {
   padding: 18px 20px 22px;
@@ -358,16 +396,20 @@
   letter-spacing: 0.15em;
   text-transform: uppercase;
   color: var(--neon-yellow);
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: var(--letra-rotulo);
 }
 
 .episode-title {
-  font-family: 'Outfit', sans-serif;
+  font-family: var(--letra-titulo);
   font-weight: 700;
   font-size: 0.95rem;
   margin: 6px 0 8px;
   line-height: 1.35;
+  letter-spacing: normal;
 }
+
+.episode-title a { transition: color 0.2s ease; }
+.episode-title a:hover { color: var(--neon-yellow); }
 
 .episode-meta {
   font-size: 0.78rem;
@@ -391,35 +433,54 @@
   justify-content: center;
 }
 
+.carousel-arrow[aria-disabled="true"] { opacity: 0.3; }
+
 .carousel-arrow:hover {
   background: rgba(255,237,74,0.12);
   border-color: rgba(255,237,74,0.3);
   color: var(--neon-yellow);
 }
 
-/* CAROUSEL DOTS */
+/* CAROUSEL DOTS
+   El botón mide 28 px para acertar con el dedo; lo que se ve es el punto de dentro. El
+   alto está reservado porque los puntos llegan después (los cuenta carousel.js). */
 .carousel-dots {
   display: flex;
   justify-content: center;
-  gap: 8px;
-  margin-top: 24px;
+  min-height: 28px;
+  margin-top: 14px;
 }
 
 .carousel-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: rgba(255,255,255,0.2);
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  background: none;
   border: none;
   cursor: pointer;
-  transition: all 0.3s ease;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.carousel-dot.active {
+.carousel-dot::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(255,255,255,0.3);
+  transition: width 0.3s ease, background 0.3s ease;
+}
+
+.carousel-dot.active::before {
+  width: 24px;
   background: var(--neon-yellow);
   box-shadow: 0 0 8px var(--neon-yellow);
-  width: 24px;
-  border-radius: 4px;
+}
+
+.episodes-more {
+  margin-top: 18px;
+  text-align: center;
 }
 
 /* YT MODAL */
@@ -433,39 +494,43 @@
   align-items: center;
   justify-content: center;
   opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.3s ease;
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0s 0.3s;
 }
 
 .yt-modal.open {
   opacity: 1;
-  pointer-events: all;
+  visibility: visible;
+  transition-delay: 0s;
 }
 
 .yt-modal-inner {
   position: relative;
-  width: 90vw;
-  max-width: 960px;
+  width: min(90vw, 960px, 130vh); /* 130vh: con el móvil tumbado cabe entero */
   aspect-ratio: 16/9;
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  box-shadow: 0 32px 80px rgba(0,0,0,0.8);
 }
 
 .yt-modal-inner iframe {
+  width: 100%;
+  height: 100%;
   border: 0;
+  border-radius: var(--radius-lg);
+  box-shadow: 0 32px 80px rgba(0,0,0,0.8);
 }
 
+/* Estaba en top: -40px dentro de una caja que recortaba lo que se salía: no se veía */
 .yt-modal-close {
   position: absolute;
-  top: -40px;
-  right: 0;
+  top: -52px;
+  right: -8px;
+  width: 44px;
+  height: 44px;
   background: none;
   border: none;
   color: #fff;
   font-size: 1.3rem;
   cursor: pointer;
-  opacity: 0.7;
+  opacity: 0.8;
   transition: opacity 0.2s;
 }
 
@@ -518,7 +583,7 @@
 }
 
 .ticker-item {
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: var(--letra-rotulo);
   font-size: 0.85rem;
   font-weight: 600;
   letter-spacing: 0.15em;
@@ -535,7 +600,7 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: var(--letra-rotulo);
   font-size: 0.85rem;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -729,7 +794,7 @@
 .join-subtitle {
   font-size: 1.1rem;
   color: var(--neon-yellow);
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: var(--letra-rotulo);
   font-weight: 600;
   margin-bottom: 20px;
 }

@@ -34,7 +34,6 @@
   filter:
     drop-shadow(0 0 6px rgba(255, 237, 74, 0.6))
     drop-shadow(0 0 16px rgba(255, 237, 74, 0.3));
-  animation: logoGlow 4s ease-in-out infinite;
   transition: filter 0.3s ease;
 }
 
@@ -48,15 +47,14 @@
     drop-shadow(0 0 28px rgba(255, 237, 74, 0.6));
 }
 
+/* Parpadeo de tubo de neón. Va en el enlace y no en la imagen para que el resplandor
+   se pinte una vez y la GPU solo cambie la opacidad (ver EL PULSO en background.css:
+   48 pasos; los apagones duran uno). */
+.crt .neon-logo { animation: logoGlow 4s step-end infinite; }
+
 @keyframes logoGlow {
-  0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% {
-    filter: drop-shadow(0 0 6px rgba(255, 237, 74, 0.6)) drop-shadow(0 0 16px rgba(255, 237, 74, 0.3));
-    opacity: 1;
-  }
-  20%, 24%, 55% {
-    filter: drop-shadow(0 0 2px rgba(255, 237, 74, 0.2));
-    opacity: 0.75;
-  }
+  0%, 22.9167%, 27.0833%, 56.25% { opacity: 1; }
+  20.8333%, 25%, 54.1667% { opacity: 0.62; }
 }
 
 /* ===== NEON LOGO ===== */
@@ -64,7 +62,7 @@
   display: flex;
   align-items: center;
   gap: 0;
-  font-family: 'Outfit', sans-serif;
+  font-family: var(--letra-titulo);
   font-weight: 900;
   font-size: 1.5rem;
   letter-spacing: 0.05em;
@@ -72,85 +70,6 @@
   cursor: pointer;
   text-decoration: none;
   line-height: 1;
-}
-
-.neon-logo .logo-en {
-  color: var(--neon-yellow);
-  text-shadow:
-    0 0 7px var(--neon-yellow),
-    0 0 14px var(--neon-yellow),
-    0 0 30px rgba(255, 237, 74, 0.7),
-    0 0 60px rgba(255, 237, 74, 0.3);
-  animation: neonFlicker 4s ease-in-out infinite;
-}
-
-.neon-logo .logo-separator {
-  display: inline-block;
-  width: 8px;
-}
-
-.neon-logo .logo-paralelo {
-  color: #fff;
-  text-shadow:
-    0 0 7px rgba(255,255,255,0.8),
-    0 0 20px rgba(255,255,255,0.4);
-  animation: neonFlickerSlow 6s ease-in-out infinite;
-}
-
-.neon-logo .logo-podcast {
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: 0.6rem;
-  font-weight: 500;
-  color: var(--neon-blue);
-  text-shadow:
-    0 0 7px var(--neon-blue),
-    0 0 20px rgba(0, 229, 255, 0.5);
-  display: block;
-  letter-spacing: 0.25em;
-  margin-top: 2px;
-  animation: neonBlueFlicker 5s ease-in-out infinite;
-}
-
-/* Neon flicker animations - irregular like real neon */
-@keyframes neonFlicker {
-  0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% {
-    text-shadow:
-      0 0 7px var(--neon-yellow),
-      0 0 14px var(--neon-yellow),
-      0 0 30px rgba(255, 237, 74, 0.7),
-      0 0 60px rgba(255, 237, 74, 0.3);
-    opacity: 1;
-  }
-  20%, 24%, 55% {
-    text-shadow: none;
-    opacity: 0.7;
-  }
-}
-
-@keyframes neonFlickerSlow {
-  0%, 40%, 42%, 100% {
-    text-shadow:
-      0 0 7px rgba(255,255,255,0.9),
-      0 0 20px rgba(255,255,255,0.5);
-    opacity: 1;
-  }
-  41% {
-    text-shadow: none;
-    opacity: 0.8;
-  }
-}
-
-@keyframes neonBlueFlicker {
-  0%, 30%, 32%, 60%, 62%, 100% {
-    text-shadow:
-      0 0 7px var(--neon-blue),
-      0 0 20px rgba(0, 229, 255, 0.5);
-    opacity: 1;
-  }
-  31%, 61% {
-    text-shadow: none;
-    opacity: 0.6;
-  }
 }
 
 /* ===== NAVIGATION ===== */
@@ -161,7 +80,7 @@
 }
 
 .site-nav a {
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: var(--letra-rotulo);
   font-size: 0.8rem;
   font-weight: 600;
   letter-spacing: 0.12em;
@@ -199,31 +118,8 @@
   color: var(--neon-yellow);
 }
 
-/* ===== HAMBURGER (mobile) ===== */
-.hamburger {
-  display: none;
-  flex-direction: column;
-  gap: 5px;
-  cursor: pointer;
-  padding: 8px;
-  background: none;
-  border: none;
-}
-
-.hamburger span {
-  display: block;
-  width: 24px;
-  height: 2px;
-  background: var(--text-muted);
-  border-radius: 2px;
-  transition: all 0.3s ease;
-}
-
-.hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
-.hamburger.open span:nth-child(2) { opacity: 0; }
-.hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
-
-/* ===== MOBILE NAV ===== */
+/* ===== MÓVIL =====
+   Aquí se navega con la barra de pestañas (app.css); el menú de texto no se usa. */
 @media (max-width: 768px) {
   #site-header {
     top: 16px;
@@ -237,43 +133,5 @@
     gap: 0;
   }
 
-  .hamburger { display: flex; }
-
-  .site-nav {
-    position: absolute;
-    top: 72px;
-    left: 0;
-    right: 0;
-    width: 100%;
-    
-    background: var(--glass-bg-hover);
-    backdrop-filter: var(--blur-glass);
-    -webkit-backdrop-filter: var(--blur-glass);
-    border: 1px solid var(--glass-border);
-    box-shadow: var(--glass-shadow);
-    border-radius: var(--radius-lg);
-    
-    flex-direction: column;
-    padding: 16px;
-    gap: 4px;
-    
-    transform: scaleY(0);
-    transform-origin: top;
-    opacity: 0;
-    pointer-events: none;
-    transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  }
-
-  .site-nav.open {
-    transform: scaleY(1);
-    opacity: 1;
-    pointer-events: auto;
-  }
-
-  .site-nav a {
-    padding: 14px 16px;
-    width: 100%;
-    font-size: 0.95rem;
-    text-align: center;
-  }
+  .site-nav { display: none; }
 }

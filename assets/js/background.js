@@ -1,193 +1,135 @@
 // ===== FONDO CRT ANALÓGICO: grano, barrido, cortes de señal y vídeos fantasma =====
 //
-// Rendimiento (2026-12-07). Antes todo se pintaba en un canvas a pantalla completa
-// 60 veces por segundo, con ctx.filter y una fusión 'color' en cada fotograma de
-// vídeo. En móvil daba tirones (también en un S24 Ultra) y obligaba a re-desenfocar
-// cada cristal con backdrop-filter en cada fotograma. Ahora el aspecto es el mismo
-// y el coste es casi nulo:
-//  - Grano: un lienzo que se pinta UNA vez y que mueve la GPU con transform (CSS).
-//  - Barrido: CSS puro (.scan-lines::after).
-//  - #bg-canvas solo pinta cuando hay algo que pintar: un vídeo fantasma (a 24 fps,
-//    la velocidad real del vídeo) o un corte de señal, que se borra al fotograma
-//    siguiente. El resto del tiempo está vacío y quieto.
-//  - Los vídeos vienen en gris y oscurecidos de fábrica (fantasma-N.mp4, ver
-//    assets/videos/glitch/README-VIDEOS.md): sin filtros por fotograma.
-//  - Nada arranca hasta que la página ha cargado: no compite con el primer pintado.
-//  - Movimiento reducido: grano quieto, sin cortes ni vídeos.
-//  - Ahorro de datos, red lenta o dispositivo muy modesto: sin vídeos.
-//  - El logo de fondo que se inyectaba aquí (logo.svg, 1 MB) quedaba tapado por el
-//    canvas opaco: no se veía nunca y se descargaba igual. Fuera.
+// Rendimiento (2026-12-07 y 2026-12-16). Antes todo se pintaba en un canvas a pantalla
+// completa 60 veces por segundo. En móvil daba tirones (también en un S24 Ultra) y
+// obligaba a re-desenfocar cada cristal con backdrop-filter en cada fotograma. Ahora el
+// aspecto es el mismo y aquí no se pinta nada: solo se decide CUÁNDO pasa cada cosa.
+//  - Grano y barrido: CSS puro (ver assets/css/background.css).
+//  - Todo lo decorativo late a la vez, 12 veces por segundo: es la clase .crt, que se
+//    pone aquí (ver EL PULSO en background.css).
+//  - Vídeos fantasma: un <video> normal. Vienen en gris y oscurecidos de fábrica
+//    (fantasma-N.mp4, ver assets/videos/glitch/README-VIDEOS.md), así que los mueve la
+//    GPU sin filtros ni JavaScript por fotograma.
+//  - Cortes de señal: tres franjas que se enseñan un instante.
+//  - Sin <canvas> a propósito: estrenar uno deja el hilo principal esperando a que la
+//    gráfica monte su contexto (hasta 600 ms con la CPU de un móvil lento).
+//  - Nada arranca hasta un segundo después de cargar: los primeros fotogramas de la
+//    página son los más caros para la gráfica y no se compite con ellos.
+//  - Modo ligero (.ligero en vez de .crt): mismo aspecto pero quieto y sin cristales
+//    desenfocados. Se activa en equipos muy modestos o si, medido en marcha, la página
+//    no llega a 40 fotogramas por segundo.
+//  - Movimiento reducido: todo quieto, sin cortes ni vídeos.
+//  - Ahorro de datos o red lenta: sin vídeos.
 
 (function () {
   'use strict';
 
-  const canvas = document.getElementById('bg-canvas');
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
+  const senal = document.querySelector('.bg-senal');
+  if (!senal) return;
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const pantallaPequena = window.matchMedia('(max-width: 768px)');
   const conn = navigator.connection || {};
   const redLenta = conn.saveData === true || /2g|3g/.test(conn.effectiveType || '');
   const muyModesto = (navigator.deviceMemory > 0 && navigator.deviceMemory <= 2) ||
                      (navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 2);
-  const conVideos = !reduceMotion && !redLenta && !muyModesto;
 
-  // ===== GRANO =====
-  // Tesela de ruido de 256 px, repetida sobre un lienzo más grande que la pantalla
-  // (MARGEN por lado) para que al moverse nunca enseñe el borde. El alto cubre
-  // también la pantalla sin la barra del navegador: así, cuando la barra se esconde
-  // al hacer scroll en el móvil, no hay que repintar nada.
-  const TESELA = 256;
-  const MARGEN = 128;
-  let grano = null;
-  let granoAncho = 0;
-  let granoAlto = 0;
-  let tesela = null;
+  // ===== MODO LIGERO =====
+  // Se recuerda mientras dure la visita para que la página siguiente ya nazca ligera.
+  const raiz = document.documentElement;
+  const CLAVE = 'ep:ligero';
+  let ligero = muyModesto;
+  try { ligero = ligero || sessionStorage.getItem(CLAVE) === '1'; } catch (e) { /* sin almacenamiento */ }
+  if (ligero) raiz.classList.add('ligero');
 
-  function crearTesela() {
-    const c = document.createElement('canvas');
-    c.width = c.height = TESELA;
-    const t = c.getContext('2d');
-    const img = t.createImageData(TESELA, TESELA);
-    const d = img.data;
-    for (let i = 0; i < d.length; i += 4) {
-      const v = Math.random() * 255 | 0;
-      d[i] = d[i + 1] = d[i + 2] = v;
-      d[i + 3] = 255;
+  function aligerar() {
+    ligero = true;
+    raiz.classList.remove('crt');
+    raiz.classList.add('ligero');
+    try { sessionStorage.setItem(CLAVE, '1'); } catch (e) { /* sin almacenamiento */ }
+  }
+
+  // Mide con todo en marcha: 90 fotogramas seguidos. Se usa la mediana para que un
+  // tirón suelto (una imagen que entra, otra pestaña) no cuente.
+  function comprobarFluidez() {
+    const huecos = [];
+    let antes = 0;
+    function mide(t) {
+      if (document.hidden) return; // con la pestaña oculta la medida no vale
+      if (antes) huecos.push(t - antes);
+      antes = t;
+      if (huecos.length < 90) { requestAnimationFrame(mide); return; }
+      huecos.sort((a, b) => a - b);
+      if (huecos[45] > 25) aligerar();
     }
-    t.putImageData(img, 0, 0);
-    return c;
+    requestAnimationFrame(mide);
   }
 
-  // Solo crece: girar el móvil o agrandar la ventana lo repinta una vez;
-  // encoger no hace nada (lo que sobra queda fuera de la pantalla).
-  function dimensionarGrano() {
-    const ancho = Math.ceil(window.innerWidth) + MARGEN * 2;
-    const alto = Math.ceil(Math.max(window.innerHeight, screen.height || 0)) + MARGEN * 2;
-    if (ancho <= granoAncho && alto <= granoAlto) return;
-    granoAncho = Math.max(ancho, granoAncho);
-    granoAlto = Math.max(alto, granoAlto);
-    grano.width = granoAncho;
-    grano.height = granoAlto;
-    grano.style.width = granoAncho + 'px';
-    grano.style.height = granoAlto + 'px';
-    const g = grano.getContext('2d');
-    g.fillStyle = g.createPattern(tesela, 'repeat');
-    g.fillRect(0, 0, granoAncho, granoAlto);
+  // ===== CORTES DE SEÑAL =====
+  // De una a tres franjas horizontales (o un pulso tenue a pantalla completa) que se
+  // ven un instante: un fotograma a 60 Hz, dos a 120 Hz.
+  const franjas = [];
+
+  function crearFranjas() {
+    for (let i = 0; i < 3; i++) {
+      const f = document.createElement('i');
+      f.className = 'bg-corte';
+      senal.appendChild(f);
+      franjas.push(f);
+    }
   }
 
-  function crearGrano() {
-    tesela = crearTesela();
-    grano = document.createElement('canvas');
-    grano.className = 'bg-grano';
-    grano.setAttribute('aria-hidden', 'true');
-    dimensionarGrano();
-    canvas.parentNode.insertBefore(grano, canvas);
-    let espera = 0;
-    window.addEventListener('resize', () => {
-      clearTimeout(espera);
-      espera = setTimeout(dimensionarGrano, 250);
+  function franja(f, color, arriba, alto) {
+    f.style.background = color;
+    f.style.transform = 'translate3d(0,' + arriba + 'px,0) scaleY(' + alto + ')';
+    f.style.visibility = 'visible';
+  }
+
+  function corte(pulso) {
+    requestAnimationFrame((t0) => {
+      const alto = window.innerHeight;
+      if (pulso) {
+        franja(franjas[0], 'rgba(255,255,255,0.04)', 0, alto);
+      } else {
+        const n = (Math.random() * 3 | 0) + 1;
+        for (let i = 0; i < n; i++) {
+          franja(franjas[i], Math.random() > 0.4 ? 'rgba(0,0,0,0.7)' : 'rgba(255,255,255,0.015)',
+            Math.random() * alto | 0, Math.random() * 80 + 5 | 0);
+        }
+      }
+      requestAnimationFrame(function quita(t) {
+        if (t - t0 < 15) { requestAnimationFrame(quita); return; }
+        franjas.forEach((f) => { f.style.visibility = ''; });
+      });
     });
   }
 
-  // ===== CANVAS DE VÍDEO Y CORTES DE SEÑAL =====
-  let w = 0;
-  let h = 0;
-  function dimensionarCanvas() {
-    const nw = window.innerWidth;
-    const nh = window.innerHeight;
-    if (nw !== w || nh !== h) {
-      w = canvas.width = nw;
-      h = canvas.height = nh;
-    }
-  }
-
-  const PASO_VIDEO = 1000 / 24; // los vídeos van a 24 fps: pintar más rápido no aporta nada
-  let rafId = 0;
-  let ultimo = 0;
-  let sucio = false;      // el canvas tiene algo pintado que hay que borrar
-  let pendiente = null;   // 'cortes' | 'pulso'
-  let fantasma = null;    // <video> oculto que sirve de textura
-  let videoVisible = false;
-  let videoOpacidad = 0;
-
-  function pedir() {
-    if (!rafId) rafId = requestAnimationFrame(fotograma);
-  }
-
-  function fotograma(t) {
-    rafId = 0;
-    const conVideo = videoVisible && fantasma && !fantasma.paused && !fantasma.ended &&
-                     fantasma.readyState >= 2;
-    if (conVideo && !pendiente && t - ultimo < PASO_VIDEO - 3) { pedir(); return; }
-    ultimo = t;
-
-    if (sucio) { ctx.clearRect(0, 0, w, h); sucio = false; }
-    if (conVideo || pendiente) dimensionarCanvas();
-    if (conVideo) { pintarVideo(); sucio = true; }
-    if (pendiente) { pintarEvento(pendiente); pendiente = null; sucio = true; }
-
-    // Con vídeo, seguimos; si solo quedó un corte pintado, el próximo fotograma lo borra.
-    if (conVideo || sucio) pedir();
-  }
-
-  function pintarVideo() {
-    // object-fit: cover
-    const vw = fantasma.videoWidth || w;
-    const vh = fantasma.videoHeight || h;
-    const escala = Math.max(w / vw, h / vh);
-    const sw = w / escala;
-    const sh = h / escala;
-    ctx.globalAlpha = videoOpacidad;
-    ctx.drawImage(fantasma, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, w, h);
-    ctx.globalAlpha = 1;
-  }
-
-  function pintarEvento(tipo) {
-    if (tipo === 'pulso') {
-      // Pulso eléctrico a pantalla completa, muy tenue
-      ctx.fillStyle = 'rgba(255,255,255,0.04)';
-      ctx.fillRect(0, 0, w, h);
-      return;
-    }
-    // Cortes de señal: franjas horizontales que duran un fotograma
-    const n = (Math.random() * 3 | 0) + 1;
-    for (let i = 0; i < n; i++) {
-      ctx.fillStyle = Math.random() > 0.4 ? 'rgba(0,0,0,0.7)' : 'rgba(255,255,255,0.015)';
-      ctx.fillRect(0, Math.random() * h, w, Math.random() * 80 + 5);
-    }
-  }
-
-  // Misma frecuencia que antes (0,04 y 0,005 por fotograma a 60 fps), comprobada
-  // 10 veces por segundo en lugar de 60.
+  // Unos 2,4 cortes y 0,3 pulsos por segundo
   function latido() {
-    if (document.hidden || pendiente) return;
+    if (document.hidden || ligero) return;
     const r = Math.random();
-    if (r < 0.24) pendiente = 'cortes';
-    else if (r < 0.27) pendiente = 'pulso';
-    else return;
-    pedir();
+    if (r < 0.24) corte(false);
+    else if (r < 0.27) corte(true);
   }
 
   // ===== VÍDEOS FANTASMA =====
-  const VIDEOS = ['fantasma-1.mp4', 'fantasma-2.mp4'];
+  const VIDEOS = ['/assets/videos/glitch/fantasma-1.mp4', '/assets/videos/glitch/fantasma-2.mp4'];
+  let fantasma = null;
 
   function crearVideo() {
     fantasma = document.createElement('video');
+    fantasma.className = 'bg-fantasma';
     fantasma.muted = true;
     fantasma.defaultMuted = true;
     fantasma.playsInline = true;
     fantasma.setAttribute('playsinline', '');
+    fantasma.disableRemotePlayback = true;
     fantasma.loop = false;
     fantasma.preload = 'metadata';
-    fantasma.setAttribute('aria-hidden', 'true');
-    fantasma.style.display = 'none';
-    document.body.appendChild(fantasma); // tiene que estar en el DOM para que play() funcione
+    senal.insertBefore(fantasma, senal.firstChild); // por debajo de los cortes
   }
 
   function siguiente() {
-    setTimeout(senal, Math.random() * 9000 + 1000); // 1-10 s entre apariciones
+    setTimeout(aparecer, Math.random() * 9000 + 1000); // 1-10 s entre apariciones
   }
 
   function cuandoVisible(fn) {
@@ -199,24 +141,22 @@
     document.addEventListener('visibilitychange', alVolver);
   }
 
-  function senal() {
+  function aparecer() {
+    if (ligero) return;
     // Pestaña oculta: no descargamos ni reproducimos nada hasta que vuelva.
-    if (document.hidden) { cuandoVisible(senal); return; }
+    if (document.hidden) { cuandoVisible(aparecer); return; }
 
-    const ruta = '/assets/videos/glitch/' + VIDEOS[Math.random() * VIDEOS.length | 0];
+    const ruta = VIDEOS[Math.random() * VIDEOS.length | 0];
 
     const arrancar = () => {
       if (fantasma.duration > 4) {
         fantasma.currentTime = Math.random() * (fantasma.duration - 4);
       }
       fantasma.play().then(() => {
-        videoVisible = true;
-        videoOpacidad = pantallaPequena.matches ? 0.78 : 0.6; // corte seco, sin fundido
-        pedir();
+        fantasma.classList.add('se-ve'); // corte seco, sin fundido
         setTimeout(() => {
-          videoVisible = false;
+          fantasma.classList.remove('se-ve');
           fantasma.pause();
-          pedir(); // borra el último fotograma
           siguiente();
         }, Math.random() * 2000 + 4500); // 4,5-6,5 s visible
       }).catch(siguiente);
@@ -235,18 +175,22 @@
 
   // ===== ARRANQUE =====
   function iniciar() {
-    crearGrano();
-    if (reduceMotion) return; // grano quieto (lo para el CSS), sin cortes ni vídeos
+    if (reduceMotion || ligero) return;
+    raiz.classList.add('crt'); // todos los adornos arrancan en este mismo instante
+    crearFranjas();
     setInterval(latido, 100);
-    if (conVideos) {
+    setTimeout(comprobarFluidez, 1500);
+    if (!redLenta) {
       crearVideo();
-      setTimeout(senal, Math.random() * 3000 + 3000); // primera aparición a los 3-6 s
+      setTimeout(aparecer, Math.random() * 3000 + 3000); // primera aparición a los 3-6 s
     }
   }
 
   function trasCargar() {
-    if ('requestIdleCallback' in window) requestIdleCallback(iniciar, { timeout: 1500 });
-    else setTimeout(iniciar, 200);
+    setTimeout(() => {
+      if ('requestIdleCallback' in window) requestIdleCallback(iniciar, { timeout: 1000 });
+      else iniciar();
+    }, 1000);
   }
 
   if (document.readyState === 'complete') trasCargar();

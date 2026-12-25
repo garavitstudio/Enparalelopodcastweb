@@ -4,6 +4,21 @@
 // newsletter) y, al llegar a la sección de audio, se posa y pide subir el volumen.
 
 (function () {
+  // Nada decorativo compite con el primer pintado: lelo sale un segundo después de
+  // cargar la página o, si alguna imagen se atasca, a los 6 segundos.
+  var arrancado = false;
+  function arrancar() {
+    if (arrancado) return;
+    arrancado = true;
+    lelo();
+  }
+  if (document.readyState === 'complete') arrancar();
+  else {
+    window.addEventListener('load', function () { setTimeout(arrancar, 900); }, { once: true });
+    setTimeout(arrancar, 6000);
+  }
+
+function lelo() {
   if (document.getElementById('lelo-panda')) return;
 
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -261,6 +276,10 @@
   var pw = el.offsetWidth || 92;
   var ph = el.offsetHeight || 118;
 
+  // La física está pensada a 60 pasos por segundo. Antes daba un paso por fotograma:
+  // en un móvil de 120 Hz lelo iba al doble de velocidad (gastando el doble) y en uno
+  // lento, a cámara lenta. Ahora el paso dura siempre lo mismo (2026-12-16).
+  var PASO = 1000 / 60;
   var GRAVITY = 0.14;
   var MAX_FALL = 11;
 
@@ -284,6 +303,16 @@
   var caducidadTimer = null; // vigila cuándo se le pasa el enfado
   var morrosDichos = 0;      // refunfuños soltados, para repetir el enlace
   var panelAbierto = false;  // formulario a pantalla completa a la vista
+
+  var arco = null;          // salto en marcha que mueve la GPU (solo móvil, ver SALTOS)
+  var rafId = 0;            // bucle: 0 = dormido
+  var despiertoHasta = 0;
+  var antes = 0;            // marca del último fotograma, para el paso fijo
+  var acumulado = 0;
+  var xPrevia = x;
+  var yPrevia = y;
+  var puesto = '';          // último transform escrito
+  var escondido = false;
 
   var panelEls = [];
   var panelRects = []; // [{r, el}]
@@ -340,8 +369,15 @@
 
   refreshPanels();
   refreshGround();
+  y = yPrevia = groundTop - ph; // de pie en el suelo: en móvil, sobre la barra
 
   // ---------- BOCADILLO ----------
+  var bubbleW = 0;
+  var bubbleH = 0;
+  // Con la propiedad `translate` se mueve sin recalcular la página y sin pisar el
+  // transform de su animación de entrada. Los navegadores viejos van con left/top.
+  var conTranslate = 'translate' in bubble.style;
+
   function showBubble(html, autoHideMs) {
     clearTimeout(bubbleTimer);
     bubble.innerHTML = html;
@@ -349,7 +385,11 @@
     // a través de él en vez de tener que esperar a que se vaya.
     bubble.classList.toggle('has-link', html.indexOf('<a ') !== -1);
     bubble.classList.add('show');
+    bubbleW = bubble.offsetWidth; // se miden una vez: no cambian mientras está a la vista
+    bubbleH = bubble.offsetHeight;
+    if (arco) leerArco();
     placeBubble();
+    despertar(); // si va botando, el bocadillo tiene que seguirlo
     if (autoHideMs) bubbleTimer = setTimeout(hideBubble, autoHideMs);
   }
 
@@ -367,8 +407,8 @@
     // el panda no se mueve.
     if (mode === 'bounce' && (x < 4 || x + pw > W - 4)) { hideBubble(); return; }
 
-    var bw = bubble.offsetWidth;
-    var bh = bubble.offsetHeight;
+    var bw = bubbleW;
+    var bh = bubbleH;
     var bx = Math.min(Math.max(x + pw * 0.55, 8), W - bw - 8);
     var by = y - bh - 18;
     if (by < 8) {
@@ -377,8 +417,12 @@
     } else {
       bubble.classList.remove('below');
     }
-    bubble.style.left = bx + 'px';
-    bubble.style.top = by + 'px';
+    if (conTranslate) {
+      bubble.style.translate = bx + 'px ' + by + 'px';
+    } else {
+      bubble.style.left = bx + 'px';
+      bubble.style.top = by + 'px';
+    }
   }
 
   // ---------- CASTIGO ----------
@@ -399,7 +443,7 @@
     var r = boxRect();
     x = r.left + (r.width - pw) / 2;
     y = r.top - ph * 0.52;
-    el.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)';
+    pintar();
   }
 
   // ---------- MORROS: plantado junto a la caja ----------
@@ -420,6 +464,7 @@
 
   function punish() {
     clearTimeout(resumeTimer);
+    pararArco();
     mode = 'punished';
     vx = 0; vy = 0;
     tunneling = false;
@@ -430,6 +475,7 @@
     el.classList.remove('airborne', 'face-left', 'sulking');
     boxShow(true);
     seatInBox();
+    despertar(800); // la caja aparece con una transición: hay que seguirla
 
     // Pataleta breve al caer dentro
     el.classList.add('tantrum');
@@ -494,6 +540,8 @@
       return;
     }
 
+    pararArco();
+
     fly = {
       x0: x, y0: y,
       t0: performance.now(),
@@ -504,10 +552,12 @@
     };
     mode = 'flyTo';
     el.classList.add('airborne');
+    despertar();
   }
 
   function entrarEnMorros(conMensaje) {
     mode = 'sulk';
+    despertar(800);
     el.classList.remove('airborne');
     // 'sulking' cambia solo la mirada: boca de enfado, pero ceja levantada
     el.classList.add('punished', 'sulking');
@@ -546,6 +596,7 @@
     mode = 'bounce';
     vy = -9;
     vx = (x > W / 2 ? -1 : 1) * 2.6;
+    despertar();
   }
 
   // Puente para el resto de la web: al enviar un formulario con correo se
@@ -626,10 +677,8 @@
     construirPanel();
     hideBubble();
     // El panda de carne y hueso se aparta: dentro del panel ya hay otro
-    el.style.visibility = 'hidden';
-    boxBack.style.visibility = 'hidden';
-    boxFront.style.visibility = 'hidden';
     panelAbierto = true;
+    apartar();
 
     panel.classList.add('open');
     document.body.style.overflow = 'hidden';
@@ -648,9 +697,7 @@
     panel.classList.remove('open');
     document.body.style.overflow = '';
     panelAbierto = false;
-    el.style.visibility = '';
-    boxBack.style.visibility = '';
-    boxFront.style.visibility = '';
+    apartar();
   }
 
   function enviarPanel(e) {
@@ -712,11 +759,14 @@
   function catchPanda(desdeCaja) {
     clearTimeout(resumeTimer);
     clearTimeout(grumbleTimer);
+    pararArco(); // deja en x, y el punto exacto del salto en el que lo has cogido
     if (mode === 'flyTo') fly = null;
     // Si lo atrapan mientras se cuela por abajo, se cancela el efecto
     // (si no, al soltarlo seguiría cayendo fuera de la pantalla).
+    if (tunneling || tunnelArmed) scheduleTunnel(); // si no, no volvería a colarse nunca
     if (tunneling) { tunneling = false; y = Math.min(y, groundTop - ph); }
     tunnelArmed = false;
+    despertar(200);
     mode = 'caught';
     vx = 0; vy = 0;
     setCaughtPose(true);
@@ -755,17 +805,20 @@
       vx = (Math.random() < 0.5 ? -1 : 1) * (2 + Math.random() * 1.5);
       hideBubble();
     }
+    despertar();
   }
 
   el.addEventListener('pointerdown', function (e) {
     e.preventDefault();
     try { el.setPointerCapture(e.pointerId); } catch (err) {}
-    var desdeCaja = mode === 'punished';
+    var desde = mode;
+    var desdeCaja = desde === 'punished';
     if (desdeCaja) { guardarEnfado(); freeFromBox(); } // sacarlo de la caja
     catchPanda(desdeCaja || sigueEnfadado());
     boxShow(true); // al arrastrar se descubre dónde soltarlo
     drag = {
       id: e.pointerId,
+      desde: desde,
       offX: e.clientX - x,
       offY: e.clientY - y,
       startX: e.clientX,
@@ -787,6 +840,7 @@
       drag.moved = true;
     }
     boxHot(overBox()); // resalta si va a caer dentro
+    despertar(200);
     // Velocidad de la mano (suavizada) para poder lanzarlo
     var t = performance.now();
     var dt = Math.max(t - drag.lastT, 1);
@@ -802,7 +856,9 @@
     var wasDrag = drag.moved;
     var tvx = drag.vx;
     var tvy = drag.vy;
-    var onBox = overBox();
+    // Al castigo se va arrastrándolo. Un simple toque cuando pasa por esa esquina no
+    // cuenta: lo castigaba sin querer y te quedabas sin leer lo que decía.
+    var onBox = overBox() && (wasDrag || drag.desde === 'punished');
     drag = null;
     clearTimeout(resumeTimer);
 
@@ -837,15 +893,6 @@
       else { catchPanda(); resumeTimer = setTimeout(releasePanda, 5000); }
     }
   });
-
-  // Vuelve a botar tras salir de la caja
-  function releaseFromPunish() {
-    hideBubble();
-    if (reduceMotion) { park(); return; }
-    mode = 'bounce';
-    vy = -8;
-    vx = (Math.random() < 0.5 ? -1 : 1) * 2.6;
-  }
 
   // Responder a lelo abre el formulario aquí mismo. El href apunta de todas
   // formas al formulario de la comunidad: si el JS fallara, el enlace sigue
@@ -926,10 +973,12 @@
   }
 
   function startFlyToPerch() {
+    pararArco();
     perchDone = true;
     fly = { x0: x, y0: y, t0: performance.now(), dur: 850, arc: 130 };
     mode = 'flyTo';
     el.classList.add('airborne');
+    despertar();
   }
 
   function hopOff() {
@@ -938,9 +987,12 @@
     mode = 'bounce';
     vy = -8;
     vx = (x > W / 2 ? -1 : 1) * 2.6;
+    despertar();
   }
 
   // ---------- FÍSICA ----------
+  // Un paso de 1/60 s. En móvil solo se usa si el navegador no sabe animar por su
+  // cuenta: lo normal es que vaya por SALTOS, más abajo.
   function bouncePhysics() {
     vy = Math.min(vy + GRAVITY, MAX_FALL);
     x += vx;
@@ -969,8 +1021,8 @@
         scheduleTunnel();
       }
     } else {
-      // Techo
-      if (y <= 0) { y = 0; vy = Math.abs(vy) * 0.6; }
+      // Techo (solo subiendo: al volver por arriba tiene que entrar cayendo)
+      if (y <= 0 && vy < 0) { y = 0; vy = Math.abs(vy) * 0.6; }
 
       // Suelo (en móvil, la barra de pestañas): aterriza y vuelve a saltar
       if (y + ph >= groundTop) {
@@ -992,7 +1044,7 @@
     // dispositivo (con túnel lateral) y la barra de pestañas como suelo.
     var now = performance.now();
     if (now - lastRectRefresh > 400) {
-      refreshRects();
+      if (!mobileMq.matches) refreshRects();
       refreshGround();
       lastRectRefresh = now;
     }
@@ -1040,7 +1092,11 @@
       }
     }
 
-    // Orientación según la dirección
+    orientar();
+  }
+
+  // Orientación según la dirección
+  function orientar() {
     if (vx < -0.2 && !facingLeft) { facingLeft = true; el.classList.add('face-left'); }
     else if (vx > 0.2 && facingLeft) { facingLeft = false; el.classList.remove('face-left'); }
   }
@@ -1048,11 +1104,132 @@
   function landAndJump() {
     pulse('squash');
     el.classList.remove('airborne');
+    impulso();
+  }
+
+  function impulso() {
     vy = -(6.5 + Math.random() * 3);            // impulso del salto
     if (Math.random() < 0.35) {                  // a veces cambia de rumbo
       vx = (Math.random() < 0.5 ? -1 : 1) * (1.8 + Math.random() * 1.8);
     }
     noteLanding(performance.now());
+  }
+
+  // ---------- SALTOS EN MÓVIL ----------
+  // En móvil lelo no choca con los paneles: solo hay suelo y túnel lateral, así que al
+  // despegar ya se sabe el salto entero. Se calcula de una vez, con la misma física, y
+  // se le entrega al navegador como animación: la mueve la GPU y JavaScript no vuelve a
+  // trabajar hasta que aterriza. Va fluido aunque el procesador esté ocupado.
+  function porSaltos() {
+    return mobileMq.matches && typeof el.animate === 'function';
+  }
+
+  function inclinacion() { return Math.max(-8, Math.min(8, vx * 2)); }
+
+  // Aplastamiento de los primeros 330 ms tras tocar suelo, muestreado cada 4 pasos
+  // (es la misma curva que .squash, pero dentro de la propia animación)
+  var APLASTE = [0, 0.58, 0.95, 0.7, 0.22];
+
+  function despegar(trasAterrizar) {
+    refreshGround();
+    orientar();
+    el.classList.add('airborne');
+
+    var giro = ') rotate(' + inclinacion() + 'deg) scale(';
+    var xs = [x], ys = [y], vys = [vy], puntos = [];
+    var cx = x, cy = y, cvy = vy, colado = tunneling, finTunel = 0, i = 0, fin = false;
+
+    function punto(paso, px, py) {
+      var k = trasAterrizar && paso % 4 === 0 ? (APLASTE[paso / 4] || 0) : 0;
+      // El aplaste va desde los pies: se baja lo que encoge por arriba
+      puntos.push({
+        paso: paso,
+        transform: 'translate3d(' + px.toFixed(2) + 'px,' + (py + ph * 0.08 * k).toFixed(2) + 'px,0' +
+          giro + (1 + 0.12 * k).toFixed(3) + ',' + (1 - 0.16 * k).toFixed(3) + ')'
+      });
+    }
+    punto(0, cx, cy);
+
+    while (!fin && i < 1200) { // 20 s de tope, por si acaso
+      i++;
+      cvy = Math.min(cvy + GRAVITY, MAX_FALL);
+      var ax = cx + vx, ay = cy + cvy;
+      cx = ax; cy = ay;
+
+      // Túnel lateral: sale por un lado y entra por el otro
+      if (cx >= W) cx = -pw + 2;
+      else if (cx + pw <= 0) cx = W - 2;
+
+      if (colado) {
+        // Sigue cayendo hasta desaparecer y entra de nuevo por arriba
+        if (cy > H + 10) { cy = -ph; cvy = Math.max(cvy, 3); colado = false; finTunel = i; }
+      } else {
+        if (cy <= 0 && cvy < 0) { cy = 0; cvy = Math.abs(cvy) * 0.6; }
+        if (cy + ph >= groundTop) { cy = groundTop - ph; fin = true; }
+      }
+
+      xs.push(cx); ys.push(cy); vys.push(cvy);
+      // Dos puntos en el mismo instante = salto seco de un lado de la pantalla al otro
+      if (Math.abs(cx - ax) > 60 || Math.abs(cy - ay) > 60) { punto(i, ax, ay); punto(i, cx, cy); }
+      else if (fin || i % 4 === 0) punto(i, cx, cy);
+    }
+    if (!fin) punto(i, cx, cy);
+
+    var anim = el.animate(puntos.map(function (p) {
+      return { transform: p.transform, offset: p.paso / i };
+    }), { duration: i * PASO, easing: 'linear' });
+
+    arco = { anim: anim, xs: xs, ys: ys, vys: vys, n: i, finTunel: colado ? Infinity : finTunel };
+    // Al acabar, o si se cancela, se queda donde dice el estilo: en el aterrizaje
+    puesto = 'translate3d(' + cx + 'px,' + cy + 'px,0) rotate(' + inclinacion() + 'deg)';
+    el.style.transform = puesto;
+    anim.onfinish = aterrizar;
+    if (escondido) anim.pause();
+  }
+
+  // Dónde está ahora mismo, sin tocar la animación
+  function leerArco() {
+    var i = Math.round((Number(arco.anim.currentTime) || 0) / PASO);
+    i = clamp(i, 0, arco.n);
+    x = arco.xs[i];
+    y = arco.ys[i];
+    vy = arco.vys[i];
+    tunneling = i < arco.finTunel;
+  }
+
+  function pararArco() {
+    if (!arco) return;
+    var habiaTunel = arco.finTunel > 0;
+    leerArco();
+    arco.anim.onfinish = null;
+    arco.anim.cancel();
+    arco = null;
+    pintar();
+    if (habiaTunel && !tunneling) scheduleTunnel(); // ya había terminado de colarse
+  }
+
+  function aterrizar() {
+    if (!arco) return;
+    x = arco.xs[arco.n];
+    y = arco.ys[arco.n];
+    vy = arco.vys[arco.n];
+    if (arco.finTunel > 0) scheduleTunnel();
+    tunneling = false;
+    arco = null;
+    if (mode !== 'bounce') return;
+    if (!porSaltos()) { despertar(); return; } // ha pasado a pantalla grande
+
+    if (tunnelArmed) {
+      // En vez de rebotar, rompe el límite de abajo
+      tunnelArmed = false;
+      tunneling = true;
+      vy = Math.max(vy, 6);
+      hideBubble();
+      despegar(false);
+      return;
+    }
+    impulso();
+    despegar(true);
   }
 
   // Red de seguridad: si encadena aterrizajes en muy poco tiempo es que se
@@ -1097,45 +1274,91 @@
   }
 
   // ---------- BUCLE ----------
+  // Solo corre cuando hace falta. Dormido no gasta nada: lo despierta quien cambie algo.
+  function despertar(ms) {
+    despiertoHasta = Math.max(despiertoHasta, performance.now() + (ms || 0));
+    if (!rafId) rafId = requestAnimationFrame(frame);
+  }
+
+  function hayQueSeguir(now) {
+    if (escondido) return false;
+    if (now < despiertoHasta || drag) return true;
+    if (mode === 'bounce') return !arco || bubble.classList.contains('show');
+    return mode === 'flyTo' || mode === 'perched';
+  }
+
+  // Con el modal de vídeo o el panel del correo abiertos, lelo se aparta
+  function apartar() {
+    var ahora = panelAbierto || !!(modal && modal.classList.contains('open'));
+    if (ahora === escondido) return;
+    escondido = ahora;
+    [el, bubble, boxBack, boxFront].forEach(function (n) {
+      n.style.visibility = ahora ? 'hidden' : '';
+    });
+    if (arco) { if (ahora) arco.anim.pause(); else arco.anim.play(); }
+    if (!ahora) despertar();
+  }
+  if (modal && 'MutationObserver' in window) {
+    new MutationObserver(apartar).observe(modal, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  function pintar(px, py) {
+    if (arco) return; // lo está moviendo la GPU
+    var tilt = mode === 'bounce' ? inclinacion() : 0;
+    var t = 'translate3d(' + (px === undefined ? x : px) + 'px,' + (py === undefined ? y : py) +
+      'px,0) rotate(' + tilt + 'deg)';
+    if (t !== puesto) { puesto = t; el.style.transform = t; }
+  }
+
+  // Ordenador: tantos pasos de 1/60 s como tiempo haya pasado. Entre paso y paso se
+  // interpola, para que en un monitor de 120 o 144 Hz también vaya suave.
+  function botar(now) {
+    acumulado += antes ? Math.min(now - antes, 100) : PASO;
+    antes = now;
+    while (acumulado >= PASO && mode === 'bounce') {
+      xPrevia = x;
+      yPrevia = y;
+      bouncePhysics();
+      acumulado -= PASO;
+    }
+    var f = acumulado / PASO;
+    var corte = Math.abs(x - xPrevia) > 60 || Math.abs(y - yPrevia) > 60;
+    if (corte) pintar();
+    else pintar(xPrevia + (x - xPrevia) * f, yPrevia + (y - yPrevia) * f);
+  }
+
   function frame(now) {
-    // Con el modal de vídeo o el panel del correo abiertos, lelo se aparta
-    if (panelAbierto || (modal && modal.classList.contains('open'))) {
-      el.style.visibility = 'hidden';
-      bubble.style.visibility = 'hidden';
-      boxBack.style.visibility = 'hidden';
-      boxFront.style.visibility = 'hidden';
-      requestAnimationFrame(frame);
-      return;
-    }
-    el.style.visibility = '';
-    bubble.style.visibility = '';
-    boxBack.style.visibility = '';
-    boxFront.style.visibility = '';
+    rafId = 0;
+    if (escondido) { antes = 0; return; }
 
-    if (mode === 'bounce') bouncePhysics();
-    else if (mode === 'flyTo' && fly) flyPhysics(now);
-    else if (mode === 'perched') perchedPhysics(now);
-    else if (mode === 'punished') {
-      // Se mantiene metido en la caja pase lo que pase (scroll, giro…)
-      var br = boxRect();
-      x = br.left + (br.width - pw) / 2;
-      y = br.top - ph * 0.52;
+    if (mode === 'bounce') {
+      if (porSaltos()) { if (arco) leerArco(); else despegar(false); }
+      else { pararArco(); botar(now); }
+    } else {
+      antes = 0;
+      if (mode === 'flyTo' && fly) flyPhysics(now);
+      else if (mode === 'perched') perchedPhysics(now);
+      else if (mode === 'punished') {
+        // Se mantiene metido en la caja pase lo que pase (scroll, giro…)
+        var br = boxRect();
+        x = br.left + (br.width - pw) / 2;
+        y = br.top - ph * 0.52;
+      } else if (mode === 'sulk') {
+        // Plantado junto a la caja, siguiéndola si la pantalla cambia
+        var mt = morrosTarget();
+        x = mt.x;
+        y = mt.y;
+      }
+      pintar();
     }
-    else if (mode === 'sulk') {
-      // Plantado junto a la caja, siguiéndola si la pantalla cambia
-      var mt = morrosTarget();
-      x = mt.x;
-      y = mt.y;
-    }
-
-    var tilt = mode === 'bounce' ? Math.max(-8, Math.min(8, vx * 2)) : 0;
-    el.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0) rotate(' + tilt + 'deg)';
     placeBubble();
 
-    requestAnimationFrame(frame);
+    if (hayQueSeguir(now)) { if (!rafId) rafId = requestAnimationFrame(frame); }
+    else antes = 0;
   }
 
   function onResize() {
+    pararArco(); // el suelo o el ancho han cambiado: el salto se replantea desde aquí
     W = window.innerWidth;
     H = window.innerHeight;
     pw = el.offsetWidth || pw;
@@ -1145,6 +1368,7 @@
     y = Math.min(y, groundTop - ph);
     lastRectRefresh = 0;
     if (mode === 'parked') park();
+    despertar(400);
   }
   window.addEventListener('resize', onResize);
   window.addEventListener('scroll', function () { lastRectRefresh = 0; }, { passive: true });
@@ -1155,7 +1379,7 @@
     refreshGround();
     x = W - pw - 14;
     y = groundTop - ph - 10;
-    el.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)';
+    pintar();
   }
 
   // ---------- ARRANQUE ----------
@@ -1168,7 +1392,8 @@
     mode = 'sulk';
     var t = morrosTarget();
     x = t.x; y = t.y;
-    el.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)';
+    pintar();
+    despertar(800);
     // Un respiro antes de soltar la pulla, para que dé tiempo a verlo ahí
     setTimeout(function () {
       if (mode !== 'sulk') return;
@@ -1185,6 +1410,7 @@
     else park();
   } else {
     if (sigueEnfadado()) arrancarEnfadado();
-    requestAnimationFrame(frame);
+    despertar();
   }
+}
 })();

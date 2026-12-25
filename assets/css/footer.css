@@ -65,8 +65,8 @@
 }
 
 /* ===== FOOTER COLUMNS ===== */
-.footer-col h4 {
-  font-family: 'Space Grotesk', sans-serif;
+.footer-col h2 {
+  font-family: var(--letra-rotulo);
   font-size: 0.7rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -85,7 +85,7 @@
   font-size: 0.88rem;
   color: var(--text-muted);
   transition: color 0.25s ease;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--letra-texto);
 }
 
 .footer-col ul li a:hover {

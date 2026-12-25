@@ -3,6 +3,9 @@
    Outfit · Inter · Space Grotesk — SIL Open Font License
    Servidas desde el propio dominio: sin peticiones a Google
    (rendimiento + privacidad RGPD).
+   Recortadas el 2026-12-16 a los caracteres de las lenguas de alrededor
+   (español, catalán, gallego, portugués, francés, italiano, alemán, inglés) y a los
+   grosores que se usan: de 103 a 64 KB. Para otro alfabeto hay que volver al original.
    ============================================ */
 
 @font-face {
@@ -28,3 +31,18 @@
   font-display: swap;
   src: url('../fonts/space-grotesk.woff2') format('woff2');
 }
+
+/* Mientras llegan, se lee con la letra del sistema estirada a las mismas medidas: así el
+   texto no da un salto al cambiar de una a otra. Arial es la de ordenadores y iPhone;
+   Roboto, la de Android. Las medidas están calculadas con la frecuencia de las letras en
+   español. Se usan a través de las variables --letra-* de global.css. */
+@font-face { font-family: 'Outfit PC'; font-weight: 300 900; src: local('Arial Bold'), local('Arial-BoldMT'); size-adjust: 94.91%; ascent-override: 105.36%; descent-override: 27.39%; line-gap-override: 0%; }
+@font-face { font-family: 'Outfit Android'; font-weight: 300 900; src: local('Roboto Bold'), local('Roboto-Bold'), local('Roboto'); size-adjust: 101.03%; ascent-override: 98.98%; descent-override: 25.73%; line-gap-override: 0%; }
+
+@font-face { font-family: 'Inter PC'; font-weight: 300 500; src: local('Arial'), local('ArialMT'); size-adjust: 106.47%; ascent-override: 90.99%; descent-override: 22.66%; line-gap-override: 0%; }
+@font-face { font-family: 'Inter PC'; font-weight: 600 700; src: local('Arial Bold'), local('Arial-BoldMT'); size-adjust: 100.97%; ascent-override: 95.94%; descent-override: 23.89%; line-gap-override: 0%; }
+@font-face { font-family: 'Inter Android'; font-weight: 300 500; src: local('Roboto'), local('Roboto-Regular'); size-adjust: 106.85%; ascent-override: 90.66%; descent-override: 22.57%; line-gap-override: 0%; }
+
+@font-face { font-family: 'Grotesk PC'; font-weight: 400 500; src: local('Arial'), local('ArialMT'); size-adjust: 108.69%; ascent-override: 90.53%; descent-override: 26.87%; line-gap-override: 0%; }
+@font-face { font-family: 'Grotesk PC'; font-weight: 600 700; src: local('Arial Bold'), local('Arial-BoldMT'); size-adjust: 101.36%; ascent-override: 97.08%; descent-override: 28.81%; line-gap-override: 0%; }
+@font-face { font-family: 'Grotesk Android'; font-weight: 400 700; src: local('Roboto'), local('Roboto-Regular'); size-adjust: 109.08%; ascent-override: 90.21%; descent-override: 26.77%; line-gap-override: 0%; }

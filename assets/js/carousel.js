@@ -1,161 +1,149 @@
-// ===== EPISODE CAROUSEL =====
+// ===== CARRUSEL DE EPISODIOS + REPRODUCTOR =====
+// Se desplaza con el scroll del propio navegador (scroll-snap, en index.css): con el dedo
+// va pegado a él y no hay JavaScript por medio. Antes solo reaccionaba al soltar, y un
+// gesto hacia abajo un poco torcido cambiaba de episodio. Aquí quedan las flechas, los
+// puntos, el arrastre con ratón y la ventana del vídeo.
 
 (function () {
-  const track = document.querySelector('.carousel-track');
-  const prevBtn = document.getElementById('carousel-prev');
-  const nextBtn = document.getElementById('carousel-next');
-  const dotsContainer = document.getElementById('carousel-dots');
+  'use strict';
 
+  const seccion = document.getElementById('episodios');
+  const vista = seccion && seccion.querySelector('.carousel-viewport');
+  const track = vista && vista.querySelector('.carousel-track');
   if (!track) return;
 
+  const prevBtn = document.getElementById('carousel-prev');
+  const nextBtn = document.getElementById('carousel-next');
+  const puntos = document.getElementById('carousel-dots');
   const cards = Array.from(track.children);
-  const total = cards.length;
-  let current = 0;
-  let startX = 0;
-  let isDragging = false;
-  let dragDelta = 0;
+  const modo = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
 
-  // Estos cortes deben coincidir con los media queries de index.css
-  function getVisibleCount() {
-    const w = window.innerWidth;
-    if (w >= 1024) return 3;
-    if (w >= 640) return 2;
-    return 1;
+  let paso = 0;    // ancho de una tarjeta más el hueco
+  let paradas = 1; // posiciones alcanzables: con 5 tarjetas y 3 a la vista solo hay 3
+  let actual = -1;
+
+  function ir(i) {
+    vista.scrollTo({ left: Math.max(0, Math.min(i, paradas - 1)) * paso, behavior: modo });
   }
 
-  function getMaxIndex() {
-    return Math.max(0, total - getVisibleCount());
-  }
-
-  // Un punto por cada posición alcanzable (no por tarjeta): con 5 tarjetas
-  // y 3 visibles solo hay 3 paradas posibles.
-  function buildDots() {
-    if (!dotsContainer) return;
-    dotsContainer.innerHTML = '';
-    const stops = getMaxIndex() + 1;
-    if (stops < 2) return; // una sola parada: no hace falta paginación
-    for (let i = 0; i < stops; i++) {
-      const dot = document.createElement('button');
-      dot.className = 'carousel-dot';
-      dot.setAttribute('aria-label', `Ir al grupo ${i + 1} de ${stops}`);
-      dot.addEventListener('click', () => goTo(i));
-      dotsContainer.appendChild(dot);
-    }
-  }
-
-  // Ancho real de una tarjeta más el hueco: desplazar en píxeles medidos
-  // evita el desfase que producía calcular el avance en porcentajes.
-  function getStep() {
-    if (!cards.length) return 0;
-    const styles = getComputedStyle(track);
-    const gap = parseFloat(styles.columnGap || styles.gap) || 0;
-    return cards[0].getBoundingClientRect().width + gap;
-  }
-
-  function updateDots() {
-    const dots = dotsContainer ? dotsContainer.querySelectorAll('.carousel-dot') : [];
-    dots.forEach((dot, i) => {
-      dot.classList.toggle('active', i === current);
+  function pintarEstado() {
+    const i = paso ? Math.max(0, Math.min(paradas - 1, Math.round(vista.scrollLeft / paso))) : 0;
+    if (i === actual) return;
+    actual = i;
+    Array.from(puntos.children).forEach((p, n) => {
+      p.classList.toggle('active', n === i);
+      if (n === i) p.setAttribute('aria-current', 'true');
+      else p.removeAttribute('aria-current');
     });
+    prevBtn.setAttribute('aria-disabled', String(i === 0));
+    nextBtn.setAttribute('aria-disabled', String(i === paradas - 1));
   }
 
-  function updateButtons() {
-    if (prevBtn) prevBtn.style.opacity = current === 0 ? '0.3' : '1';
-    if (nextBtn) nextBtn.style.opacity = current >= getMaxIndex() ? '0.3' : '1';
-  }
-
-  function goTo(index) {
-    current = Math.max(0, Math.min(index, getMaxIndex()));
-    track.style.transform = `translateX(-${current * getStep()}px)`;
-    updateDots();
-    updateButtons();
-  }
-
-  function next() { goTo(current + 1); }
-  function prev() { goTo(current - 1); }
-
-  if (nextBtn) nextBtn.addEventListener('click', next);
-  if (prevBtn) prevBtn.addEventListener('click', prev);
-
-  // Touch / drag support
-  track.addEventListener('mousedown', e => {
-    startX = e.clientX;
-    isDragging = true;
-    track.style.cursor = 'grabbing';
-  });
-  document.addEventListener('mousemove', e => {
-    if (!isDragging) return;
-    dragDelta = e.clientX - startX;
-  });
-  document.addEventListener('mouseup', () => {
-    if (!isDragging) return;
-    isDragging = false;
-    track.style.cursor = 'grab';
-    if (dragDelta < -50) next();
-    else if (dragDelta > 50) prev();
-    dragDelta = 0;
-  });
-
-  track.addEventListener('touchstart', e => { startX = e.touches[0].clientX; }, { passive: true });
-  track.addEventListener('touchend', e => {
-    const delta = e.changedTouches[0].clientX - startX;
-    if (delta < -50) next();
-    else if (delta > 50) prev();
-  });
-
-  // YouTube modal
-  const modal = document.getElementById('yt-modal');
-  const modalIframe = document.getElementById('yt-modal-iframe');
-  const modalClose = document.getElementById('yt-modal-close');
-
-  document.querySelectorAll('.episode-card').forEach(card => {
-    card.addEventListener('click', function (e) {
-      if (e.target.closest('.episode-play-btn') || e.currentTarget === this) {
-        const ytId = this.dataset.ytid;
-        if (modal && modalIframe && ytId) {
-          modalIframe.src = `https://www.youtube-nocookie.com/embed/${ytId}?autoplay=1&rel=0`;
-          modal.classList.add('open');
-          document.body.style.overflow = 'hidden';
-        }
+  function montar() {
+    paso = cards.length > 1 ? cards[1].offsetLeft - cards[0].offsetLeft : 0;
+    const n = paso ? Math.round((vista.scrollWidth - vista.clientWidth) / paso) + 1 : 1;
+    if (n !== paradas || !puntos.children.length) {
+      paradas = n;
+      puntos.textContent = '';
+      for (let i = 0; n > 1 && i < n; i++) {
+        const p = document.createElement('button');
+        p.type = 'button';
+        p.className = 'carousel-dot';
+        p.setAttribute('aria-label', `Ir al grupo ${i + 1} de ${n}`);
+        p.addEventListener('click', () => ir(i));
+        puntos.appendChild(p);
       }
-    });
-  });
-
-  function closeModal() {
-    if (modal) {
-      modal.classList.remove('open');
-      if (modalIframe) modalIframe.src = '';
-      document.body.style.overflow = '';
     }
+    actual = -1;
+    pintarEstado();
   }
 
-  if (modalClose) modalClose.addEventListener('click', closeModal);
-  if (modal) modal.addEventListener('click', e => {
-    if (e.target === modal) closeModal();
-  });
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') closeModal();
+  // Medir obliga a calcular la página: se deja para cuando la sección está cerca
+  const cerca = new IntersectionObserver((entradas) => {
+    if (!entradas.some((e) => e.isIntersecting)) return;
+    cerca.disconnect();
+    montar();
+    let ancho = window.innerWidth;
+    let espera = null;
+    window.addEventListener('resize', () => {
+      if (window.innerWidth === ancho) return; // en el móvil salta con la barra del navegador
+      ancho = window.innerWidth;
+      clearTimeout(espera);
+      espera = setTimeout(montar, 120);
+    });
+  }, { rootMargin: '100% 0px' });
+  cerca.observe(seccion);
+
+  vista.addEventListener('scroll', pintarEstado, { passive: true });
+  prevBtn.addEventListener('click', () => ir(actual - 1));
+  nextBtn.addEventListener('click', () => ir(actual + 1));
+  seccion.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    ir(actual + (e.key === 'ArrowLeft' ? -1 : 1));
   });
 
-  // Keyboard nav (ignorando campos de formulario para no interferir al escribir)
-  document.addEventListener('keydown', e => {
-    if (e.target.matches('input, textarea, select')) return;
-    if (e.key === 'ArrowLeft') prev();
-    if (e.key === 'ArrowRight') next();
+  // Arrastre con ratón (con el dedo lo hace el navegador)
+  let desdeX = null;
+  let arrastrado = false;
+  vista.addEventListener('dragstart', (e) => e.preventDefault());
+  vista.addEventListener('mousedown', (e) => { desdeX = e.button ? null : e.clientX; arrastrado = false; });
+  window.addEventListener('mouseup', (e) => {
+    if (desdeX === null) return;
+    const dx = e.clientX - desdeX;
+    desdeX = null;
+    arrastrado = Math.abs(dx) > 8; // para que el clic que viene detrás no abra el vídeo
+    if (Math.abs(dx) > 50) ir(actual + (dx < 0 ? 1 : -1));
   });
 
-  // Al cambiar el ancho cambian las tarjetas visibles: hay que rehacer los
-  // puntos y recolocar el track con la nueva medida.
-  let resizeTimer = null;
-  window.addEventListener('resize', () => {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => {
-      buildDots();
-      goTo(Math.min(current, getMaxIndex()));
-    }, 120);
-  });
+  // ===== VENTANA DEL VÍDEO =====
+  const modal = document.getElementById('yt-modal');
+  const marco = modal.querySelector('.yt-modal-inner');
+  const cerrarBtn = document.getElementById('yt-modal-close');
+  let quienAbrio = null;
 
-  // Init
-  buildDots();
-  goTo(0);
+  const abierta = () => modal.classList.contains('open');
+
+  function abrir(id, titulo, boton) {
+    quienAbrio = boton;
+    const f = document.createElement('iframe');
+    f.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
+    f.title = titulo;
+    f.allow = 'autoplay; fullscreen; encrypted-media; picture-in-picture';
+    f.allowFullscreen = true;
+    marco.appendChild(f);
+    modal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    cerrarBtn.focus();
+    // El botón "atrás" del móvil cierra el vídeo en vez de sacar de la web
+    history.pushState({ video: id }, '');
+  }
+
+  function quitar() {
+    // Se quita el iframe entero: vaciarle el src dejaba pasos de más en el historial
+    const f = marco.querySelector('iframe');
+    if (f) f.remove();
+    modal.classList.remove('open');
+    document.body.style.overflow = '';
+    if (quienAbrio) quienAbrio.focus({ preventScroll: true });
+  }
+
+  function cerrar() {
+    if (!abierta()) return;
+    quitar();
+    if (history.state && history.state.video) history.back();
+  }
+
+  window.addEventListener('popstate', () => { if (abierta()) quitar(); });
+  cerrarBtn.addEventListener('click', cerrar);
+  modal.addEventListener('click', (e) => { if (e.target === modal) cerrar(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') cerrar(); });
+
+  // Toda la tarjeta abre el vídeo menos el título, que lleva a la ficha del episodio
+  track.addEventListener('click', (e) => {
+    const card = e.target.closest('.episode-card');
+    if (arrastrado) { arrastrado = false; e.preventDefault(); return; }
+    if (!card || e.target.closest('a')) return;
+    abrir(card.dataset.ytid, card.querySelector('.episode-title').textContent.trim(), card.querySelector('.episode-thumb'));
+  });
 })();
