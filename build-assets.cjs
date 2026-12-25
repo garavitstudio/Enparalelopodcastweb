@@ -44,8 +44,8 @@ for (const [salida, fuentes] of Object.entries(GRUPOS)) {
     minify: true,
     charset: 'utf8',
     legalComments: 'none',
-    // Móviles de hace años incluidos
-    target: ['chrome80', 'safari13.1', 'firefox78'],
+    // Hasta los iPhone que se quedaron en iOS 12 y los Android 4.4 con el último Chrome que admiten
+    target: ['chrome61', 'safari11.1', 'firefox60'],
   });
   for (const w of warnings) console.warn(`aviso en ${salida}: ${w.text}${w.location ? ' · ' + w.location.lineText.trim() : ''}`);
 
