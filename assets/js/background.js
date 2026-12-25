@@ -25,19 +25,22 @@
 (function () {
   'use strict';
 
-  const senal = document.querySelector('.bg-senal');
-  if (!senal) return;
-  const enCalma = window.enCalma || ((fn) => fn()); // está en utils.js
-
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const conn = navigator.connection || {};
-  // Safari y Firefox no dicen qué red hay: si la página ha tardado en llegar, no sobra
-  // para bajar un vídeo de adorno que pesa diez veces más que ella.
-  function redLenta() {
+  // Safari y Firefox no dicen qué red hay: si la página ha tardado en llegar, no sobra para bajar
+  // un vídeo de adorno que pesa diez veces más que ella, ni fotos por adelantado (las de
+  // utils.js). Se pregunta con la página ya cargada.
+  const redLenta = window.epRedLenta = () => {
     if (conn.effectiveType) return conn.saveData === true || /2g|3g/.test(conn.effectiveType);
     const t = performance.timing;
     return !!t && t.loadEventStart - t.navigationStart > 2500;
-  }
+  };
+
+  const senal = document.querySelector('.bg-senal');
+  if (!senal) return;
+  // Está en utils.js, que en base.js va detrás de este fichero: se busca al usarla, no aquí
+  const enCalma = (fn) => (window.enCalma ? window.enCalma(fn) : fn());
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const muyModesto = (navigator.deviceMemory > 0 && navigator.deviceMemory <= 2) ||
                      (navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 2);
 

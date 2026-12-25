@@ -60,11 +60,14 @@
     canvas.height = canvas.offsetHeight;
   }
   window.addEventListener('resize', () => {
-    if (ctx && canvas.width !== canvas.offsetWidth) ajustar(); // solo si cambia el ancho
+    if (!ctx || canvas.width === canvas.offsetWidth) return; // solo si cambia el ancho
+    ajustar(); // y esto la borra: si no se está animando, hay que volver a dibujarla
+    if (!animFrame) drawIdleWave();
   });
 
   // Siri-style wave (without audio)
   function drawIdleWave(t = performance.now()) {
+    if (!ctx) return; // el botón se puede pulsar sin haber llegado aquí (con un lector de pantalla)
     animFrame = enPantalla ? requestAnimationFrame(drawIdleWave) : 0;
     if (!toca(t) && enPantalla) return;
 
@@ -98,7 +101,7 @@
 
   // Active wave (with audio analyser)
   function drawActiveWave(t = performance.now()) {
-    if (!analyser) return;
+    if (!analyser || !ctx) return;
     animFrame = enPantalla ? requestAnimationFrame(drawActiveWave) : 0;
     if (!toca(t) && enPantalla) return;
 
@@ -147,6 +150,10 @@
     audio.crossOrigin = 'anonymous';
     audio.src = audioSrc;
     audio.addEventListener('ended', enReposo);
+    // Se ha parado sin tocar el botón: una llamada, los auriculares que se quitan, o la cobertura
+    ['pause', 'error'].forEach((que) => audio.addEventListener(que, () => {
+      if (isPlaying && (audio.paused || audio.error)) { peticion++; audio.pause(); enReposo(); }
+    }));
 
     // Sin Web Audio (el modo de aislamiento del iPhone lo quita) suena igual, con la onda en reposo
     const Contexto = window.AudioContext || window.webkitAudioContext;
@@ -203,7 +210,14 @@
   let arranque = 0;
   function mandaLaPersona() { triggered = true; clearTimeout(arranque); }
   if (btn) btn.addEventListener('click', () => { mandaLaPersona(); togglePlay(true); });
-  document.addEventListener('ep:video', () => { mandaLaPersona(); if (isPlaying) togglePlay(); });
+  // Manda el vídeo, también si el clip estaba pedido y aún no había empezado a sonar
+  document.addEventListener('ep:video', () => {
+    mandaLaPersona();
+    if (!audio) return;
+    peticion++;
+    audio.pause();
+    if (isPlaying) enReposo();
+  });
 
   // Solo se anima mientras la sección está en pantalla (2026-12-07). Antes la onda
   // corría desde la carga aunque no se viera, y al aparecer arrancaba una segunda

@@ -21,9 +21,10 @@ Lo que falta está al final.
 | **Lelo salta en la gráfica** (2026-12-25): cada salto se calcula entero al despegar y se entrega al navegador con `el.animate`, en móvil y en ordenador. Dos ejes en elementos anidados (`.lelo-carril` y `#lelo-panda`) y el dibujo en piezas pequeñas, cada una en su capa | Hasta que vuelve a pisar no corre JavaScript ni se pinta nada: si el móvil se ahoga, lelo sigue su salto en vez de quedarse congelado en el aire. Y va igual de rápido a 60 que a 120 Hz |
 | **Lelo respira en reposo** (2026-12-25): cuando está posado o descansando, el dibujo sube y baja un poco, también en la gráfica (`respiracion()` en `panda.js`) | Descansaba quieto como una foto: hasta 13 s posado sobre el audio, y más de un tercio del tiempo en los móviles flojos. Se veía como un cuelgue, no como un descanso |
 | **Ningún bloque nace escondido.** `utils.js` pone la clase `espera` solo a lo que queda por debajo de la pantalla | Con `.reveal` oculto en el CSS, sin JavaScript o con uno que falla la página se quedaba en negro |
-| **Quien baja deprisa no espera a nada** (2026-12-25): `utils.js` mide a cuánto se baja y, por encima de 1,2 px/ms, los bloques salen de golpe y una pantalla antes de llegar; las fotos se piden con 4.000 px de ventaja. Leyendo despacio, todo aparece como siempre | Con Ctrl+F5 y la rueda seguida se cruzaban varias pantallas vacías: un tercio de la pantalla de media. Y las tarjetas de cristal apareciendo todas a la vez eran los tirones |
-| **Lo que pesa espera a que la página esté quieta** (2026-12-25): `enCalma()`, en `utils.js`, para montar a lelo, encender el fondo y poner sus vídeos | Arrancaban por reloj, en mitad de la primera bajada |
-| **Deslizar encima de lelo mueve la página** (2026-12-25): `touch-action: pan-y`, y con el dedo solo se le coge si se toca, se mantiene 200 ms o se tira de lado | Anda por donde pasa el pulgar, y si el dedo caía en él la página no se movía ni un píxel: parecía colgada |
+| **Quien baja deprisa no espera a nada** (2026-12-25): `utils.js` mide a cuánto se baja y, por encima de 1,2 px/ms, los bloques salen de golpe y una pantalla antes de llegar; las fotos se piden con 4.000 px de ventaja, con la página ya cargada y nunca con una red lenta. Leyendo despacio, todo aparece como siempre | Con Ctrl+F5 y la rueda seguida se cruzaban varias pantallas vacías: un tercio de la pantalla de media. Y las tarjetas de cristal apareciendo todas a la vez eran los tirones |
+| **Lo que pesa espera a que la página esté quieta** (2026-12-25): `enCalma()`, en `utils.js`, para montar a lelo, encender el fondo y poner sus vídeos. En `base.js` el fondo va delante de `utils.js`: la busca al usarla, no al arrancar | Arrancaban por reloj, en mitad de la primera bajada |
+| **Deslizar encima de lelo mueve la página** (2026-12-25): `touch-action: pan-y`, y con el dedo solo se le coge si se toca, se mantiene 200 ms o se tira de lado. Con dos dedos se amplía la página | Anda por donde pasa el pulgar, y si el dedo caía en él la página no se movía ni un píxel: parecía colgada |
+| **Con «reducir movimiento», nada aparece ni se desliza** (2026-12-25): los bloques están desde el principio y los enlaces internos saltan sin recorrido | Solo se quitaba la entrada de la cabecera |
 | **Sin `content-visibility`** | En las tarjetas del índice, medido: aísla cada una en su capa y la gráfica pasa de 389 % a 570 %. En las secciones de la portada ganaba dos décimas en un móvil lento, a cambio de que la página cambie de alto mientras se baja |
 | **Nada mide al arrancar** (2026-12-25): la cinta de plataformas se monta después del primer pintado y con sus letras ya puestas | Preguntar un tamaño (`getBoundingClientRect`, y también `innerWidth`) desde un script `defer` obliga a maquetar la página entera antes de enseñar nada. En un móvil lento la portada pinta medio segundo antes |
 | **El `preload` de Inter se queda** (2026-12-25) | Con y sin él, el primer pintado sale igual dentro del ruido; sin él hay más bloqueo después (363-439 ms contra 190-205 en una ficha) |
@@ -142,14 +143,18 @@ Fluidez con CPU ÷6 y gráfica por software, una pasada y con el ordenador compa
 Primer pintado de la portada (`primer-pintado.mjs`: CPU ÷4 y 4G lenta, cinco pasadas alternas), sin medir la
 cinta al arrancar: de 3,17-4,07 s (mediana 3,58) a 2,81-3,09 (mediana 3,07).
 
-**Ctrl+F5 y bajar rápido nada más verse algo** (`frio.mjs`, medianas de 3 pasadas alternadas, gráfica de verdad):
+**Ctrl+F5 y bajar rápido nada más verse algo** (`frio.mjs`, medianas de 3 a 5 pasadas alternadas; los fotogramas y los
+parones se cuentan solo mientras la página se mueve):
 
 | Portada | Fotogramas por segundo | Peor parón | Pantalla vacía mientras baja (de media · en el peor momento) |
 |---|---|---|---|
-| PC 1920×950, producción → ahora | 54 → 59 | 50 → 34 ms | 33 % · 57 % → 1 % · 17 % |
-| Pantalla 4K, producción → ahora | 54 → 57 | 67 → 33 ms | 43 % · 64 % → 1 % · 21 % |
-| Primera visita en PC, producción → ahora | 52 → 57 | 67 → 48 ms | 34 % · 56 % → 0 % · 8 % |
-| Móvil, CPU ÷4 y gráfica por software, ahora | 56 | 50 ms | 0 % · 14 % |
+| PC 1920×950, producción → ahora | 55 → 60 | 67 → 33 ms | 33 % · 57 % → 1 % · 17 % |
+| Pantalla 4K, producción → ahora | 54 → 60 | 67 → 34 ms | 43 % · 64 % → 1 % · 19 % |
+| Primera visita en PC, producción → ahora | 54 → 57 | 66 → 59 ms | 33 % · 57 % → 0 % · 3 % |
+| Móvil, CPU ÷4 y gráfica por software, producción → ahora | 16 → 54-56 | 135 → 67-200 ms | 15 % · 80 % → 0 % · 17 % |
+
+En ese móvil, con los mismos gestos, la publicada solo baja 450 px y la de ahora, 7.900. Sus parones bailan mucho
+entre pasadas (de 35 a 299 ms) y no son del hilo principal, que no pasa de 52 ms seguidos: son de la gráfica simulada.
 
 En la primera visita, lo que queda es la gráfica preparando los resplandores de neón (`drop-shadow`): sin ellos el peor
 parón sale 10 ms más corto en un PC y nada en un móvil flojo. No compensa cambiar el aspecto.

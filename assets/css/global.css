@@ -616,6 +616,9 @@ p { text-wrap: pretty; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal.espera { opacity: 1; transform: none; }
+  .reveal.visible { transition: none; }
   .hero-main-panel.reveal,
   .hero-side-panel.reveal,
   .subpage-hero-inner.reveal { animation: none; }

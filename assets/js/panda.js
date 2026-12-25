@@ -1565,6 +1565,8 @@ function lelo() {
     window.epAviso(form, '');
 
     window.epEnviar(form).then(function () { // las dos están en formularios.js
+      apuntarCorreo(); // ya: quien cambia de página antes de que se cierre el panel también está perdonado
+      borrarEnfado();
       btn.textContent = '✓ ¡Hecho! Ya somos amigos';
       form.reset();
       setTimeout(function () {
@@ -1696,14 +1698,21 @@ function lelo() {
     if (dedo) clearTimeout(dedo.t);
     dedo = null;
   }
-  function esConmigo() { // el dedo se ha quedado quieto, tira de lado o ha sido un toque
+  function esConmigo(tirando) { // el dedo se ha quedado quieto, tira de lado o ha sido un toque
     var d = dedo;
     olvidarDedo();
-    if (d && !drag) agarrar(d.id, d.x, d.y, d.asa);
+    if (!d || drag || dormido) return;
+    agarrar(d.id, d.x, d.y, d.asa);
+    drag.tirado = tirando === true; // esos primeros píxeles ya son arrastrarlo, no un toque
   }
 
+  // Otro dedo en la pantalla mientras no se sabía a qué venía el primero: es para ampliar la página
+  window.addEventListener('pointerdown', function (e) {
+    if (dedo && e.pointerId !== dedo.id) olvidarDedo();
+  }, true);
+
   el.addEventListener('pointerdown', function (e) {
-    if ((drag || dedo) && !e.isPrimary) return; // un segundo dedo no le quita el sitio al primero
+    if (!e.isPrimary && (drag || e.pointerType === 'touch')) return; // un segundo dedo ni lo coge ni se lo quita al primero
     if (e.button > 0) return;         // el botón derecho abre su menú: no lo coge
     if (e.pointerType === 'touch') {
       // En el móvil anda justo por donde pasa el pulgar: si se le cogiera nada más tocarlo, quien
@@ -1733,7 +1742,7 @@ function lelo() {
       dedo.x = e.clientX;
       dedo.y = e.clientY;
       var ladeado = Math.abs(dedo.x - dedo.x0), recto = Math.abs(dedo.y - dedo.y0);
-      if (ladeado > 8 && ladeado > recto) esConmigo();
+      if (ladeado > 8 && ladeado > recto) esConmigo(true);
       else if (recto > 8) olvidarDedo(); // va a por la página
     }
     if (!drag || e.pointerId !== drag.id) return;
@@ -1766,7 +1775,7 @@ function lelo() {
     if (dedo && e.pointerId === dedo.id) esConmigo(); // un toque: se coge y se suelta en el sitio
     if (!drag || e.pointerId !== drag.id) return;
     ultimoToque = ahora();
-    var wasDrag = drag.moved;
+    var wasDrag = drag.moved || drag.tirado;
     var tvx = drag.vx;
     var tvy = drag.vy;
     var desde = drag.desde;
@@ -1793,7 +1802,8 @@ function lelo() {
   // El sistema ha cortado el gesto a medias (una llamada, la pestaña que se esconde…). Nadie lo ha
   // soltado: ni cuenta como castigo, ni como lanzamiento, ni se enfada
   function cortarGesto(e) {
-    if (dedo && e && e.pointerId === dedo.id && e.type === 'pointercancel') olvidarDedo(); // era para bajar la página
+    // Sin evento, es que lelo se duerme. Con él, el dedo era para bajar la página
+    if (dedo && (!e || (e.pointerId === dedo.id && e.type === 'pointercancel'))) olvidarDedo();
     if (!drag || (e && e.pointerId !== drag.id)) return;
     var desde = drag.desde;
     drag = null;

@@ -3,9 +3,14 @@
 
 // Se cumple si ha llegado. Si no, falla con un texto que se le puede enseñar a la persona.
 window.epEnviar = function (form) {
-  // Mientras sale no se escribe: al llegar se vacía y se perdería lo tecleado entre medias
-  const campos = Array.from(form.querySelectorAll('input, textarea'));
-  const cerrar = (si) => campos.forEach((c) => { c.readOnly = si; });
+  const datos = new FormData(form); // antes de cerrar nada: lo desactivado no viaja
+
+  // Mientras sale no se toca: al llegar se vacía y se perdería lo cambiado entre medias. Las listas
+  // y las casillas no tienen "solo lectura": se desactivan
+  const campos = Array.from(form.querySelectorAll('input, textarea, select')).filter((c) => !c.disabled);
+  const cerrar = (si) => campos.forEach((c) => {
+    c[/^(checkbox|radio|select-one)$/.test(c.type) ? 'disabled' : 'readOnly'] = si;
+  });
   cerrar(true);
 
   // Con mala cobertura, que no se quede en «Enviando…». El reloj va aparte porque hay navegadores
@@ -22,7 +27,7 @@ window.epEnviar = function (form) {
   });
   return Promise.race([plazo, fetch('https://formspree.io/f/xpqkqnrg', {
     method: 'POST',
-    body: new FormData(form),
+    body: datos,
     headers: { 'Accept': 'application/json' },
     signal: corte ? corte.signal : undefined
   })]).then((res) => {

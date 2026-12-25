@@ -164,25 +164,30 @@
 // ===== FOTOS POR ADELANTADO =====
 // El navegador pide las fotos "lazy" cuando les faltan unos 1.250 px: bajando deprisa se llega
 // antes que ellas. Se piden con más ventaja, con poca prioridad y solo si la conexión no es mala
-// (las de la portada, todas juntas, no llegan a 200 kB).
+// (las de la portada, todas juntas, no llegan a 200 kB). Con la página ya cargada: antes le
+// quitarían sitio a las letras y a la primera pantalla, y aún no se sabe qué tal va la red.
 
 (function () {
-  const red = navigator.connection || {};
-  if (!('IntersectionObserver' in window) || red.saveData || /2g|3g/.test(red.effectiveType || '')) return;
-  const grupos = new Map(); // las de una cinta van juntas: las de los lados no "asoman" nunca
-  document.querySelectorAll('img[loading="lazy"]').forEach((img) => {
-    const quien = img.closest('.carousel-wrapper') || img;
-    if (!grupos.has(quien)) grupos.set(quien, []);
-    grupos.get(quien).push(img);
-  });
-  const ojo = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
-      ojo.unobserve(entry.target);
-      grupos.get(entry.target).forEach((img) => { img.fetchPriority = 'low'; img.loading = 'eager'; });
+  if (!('IntersectionObserver' in window)) return;
+  const empezar = () => {
+    if (window.epRedLenta && window.epRedLenta()) return; // está en background.js
+    const grupos = new Map(); // las de una cinta van juntas: las de los lados no "asoman" nunca
+    document.querySelectorAll('img[loading="lazy"]').forEach((img) => {
+      const quien = img.closest('.carousel-wrapper') || img;
+      if (!grupos.has(quien)) grupos.set(quien, []);
+      grupos.get(quien).push(img);
     });
-  }, { rootMargin: '4000px 0px' });
-  grupos.forEach((_, quien) => ojo.observe(quien));
+    const ojo = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        ojo.unobserve(entry.target);
+        grupos.get(entry.target).forEach((img) => { img.fetchPriority = 'low'; img.loading = 'eager'; });
+      });
+    }, { rootMargin: '4000px 0px' });
+    grupos.forEach((_, quien) => ojo.observe(quien));
+  };
+  if (document.readyState === 'complete') empezar();
+  else window.addEventListener('load', () => setTimeout(empezar, 0), { once: true });
 })();
 
 
