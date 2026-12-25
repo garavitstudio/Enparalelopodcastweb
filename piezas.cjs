@@ -57,6 +57,8 @@ const ADELANTAR = '{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"
 
 function carga({ css, js = [], panda = false, suelta = false }) {
   const L = [];
+  // Sin esto Google enseña la imagen de la página en pequeño (y en Discover, no la enseña)
+  if (!suelta) L.push('<meta name="robots" content="max-image-preview:large" />');
   // Las dos fuentes que se ven nada más entrar. La tercera es de textos pequeños.
   for (const f of ['outfit', 'inter']) L.push(`<link rel="preload" href="/assets/fonts/${f}.woff2" as="font" type="font/woff2" crossorigin />`);
   L.push('<link rel="stylesheet" href="/assets/dist/comun.css" />');
@@ -98,11 +100,14 @@ const pie = () => fs.readFileSync(path.join(__dirname, 'contenido', '_pie.html')
 // ---------- IMÁGENES ----------
 // Las versiones las genera build-imagenes.cjs. `sizes` dice a qué ancho se ve la
 // imagen en cada pantalla: con eso el navegador descarga solo la que necesita.
+// El JPG es para los iPhone con iOS 12 y 13, que no leen ni AVIF ni WebP.
 function miniatura(id, { alt, sizes, urgente = false }) {
+  if (!id) return `<img src="/assets/images/og-cover.jpg" alt="${alt}" width="1200" height="630" loading="lazy" decoding="async" />`;
   const juego = ext => [480, 640, 960, 1280].map(a => `/assets/images/episodios/${id}-${a}.${ext} ${a}w`).join(', ');
   return `<picture>
       <source type="image/avif" srcset="${juego('avif')}" sizes="${sizes}" />
-      <img src="/assets/images/episodios/${id}-640.webp" srcset="${juego('webp')}" sizes="${sizes}" alt="${alt}" width="640" height="360" ${urgente ? 'fetchpriority="high"' : 'loading="lazy" decoding="async"'} />
+      <source type="image/webp" srcset="${juego('webp')}" sizes="${sizes}" />
+      <img src="/assets/images/episodios/${id}-640.jpg" alt="${alt}" width="640" height="360" ${urgente ? 'fetchpriority="high"' : 'loading="lazy" decoding="async"'} />
     </picture>`.replace(/\n\s*/g, '');
 }
 

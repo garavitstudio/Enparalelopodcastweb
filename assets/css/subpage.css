@@ -902,6 +902,39 @@
   background: rgba(255, 237, 74, 0.07);
 }
 
+/* Índice con minutos: cada línea pone el vídeo en ese punto */
+.ep-indice { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 32px; }
+.ep-indice li {
+  break-inside: avoid;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 0.94rem;
+  line-height: 1.45;
+  color: var(--text-primary);
+}
+.ep-indice button {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  padding: 9px 6px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ep-indice span {
+  flex: none;
+  min-width: 4.4em;
+  margin-right: 10px;
+  font-family: var(--letra-rotulo);
+  font-size: 0.8rem;
+  color: var(--neon-yellow);
+}
+.ep-indice button:hover,
+.ep-indice [aria-current] { background: rgba(255, 237, 74, 0.07); color: var(--neon-yellow); }
+
 /* Navegación entre episodios: enlaces internos que reparten autoridad */
 .ep-nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 
@@ -963,7 +996,11 @@
 @media (max-width: 900px) {
   .ep-grid { grid-template-columns: 1fr; }
   .ep-nav { grid-template-columns: 1fr; }
+  .ep-indice { columns: 1; }
 }
+
+/* Son más de cincuenta tarjetas: las que no están cerca de la pantalla ni se calculan */
+.ep-card { content-visibility: auto; contain-intrinsic-size: auto 560px; }
 
 /* ===== TRANSCRIPCIÓN DEL EPISODIO =====
    Es el mayor multiplicador del SEO de un podcast: convierte un episodio de

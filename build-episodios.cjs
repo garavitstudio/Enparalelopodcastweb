@@ -1,67 +1,65 @@
-// Genera una página propia para cada episodio y el índice.
+// Genera una página propia para cada episodio, el índice y la lista de llms.txt.
 //
-// Publicar un episodio nuevo son dos pasos:
-//   1. Añadir su ficha a contenido/episodios.json (basta con el id de YouTube
-//      y los textos: la fecha y la duración se buscan solas).
-//   2. npm run publicar
+// Publicar un episodio nuevo:
+//   1. npm run episodios   lo trae del RSS como borrador (fecha, índice, audio, enlaces)
+//   2. Rellenar su ficha en contenido/episodios.json y quitarle "borrador"
+//   3. npm run publicar
 //
 // Sin página propia, todo el tráfico de búsqueda por el nombre del invitado
 // o por el tema del episodio se lo queda YouTube en vez del dominio.
 const fs = require('fs');
 const path = require('path');
-const { execSync } = require('child_process');
 
 const DIR = __dirname;
 const DOM = 'https://enparalelopodcast.com';
 const { carga, cabecera: menu, pie, miniatura } = require('./piezas.cjs');
 
 const DATOS = path.join(DIR, 'contenido', 'episodios.json');
-const episodios = JSON.parse(fs.readFileSync(DATOS, 'utf8'));
-const PLATAFORMAS = [
-  ['YouTube', null], // se completa con el id del episodio
-  ['Spotify', 'https://open.spotify.com/show/2THwTIRw39gN3p7ME2pCTD'],
+const episodios = JSON.parse(fs.readFileSync(DATOS, 'utf8'))
+  .filter(e => !e.borrador)
+  .sort((a, b) => b.fecha.localeCompare(a.fecha));
+for (const ep of episodios) {
+  if (!ep.slug || !ep.resumen || !ep.fecha || !ep.duracionSeg) throw new Error(`Faltan datos en la ficha de «${ep.titulo}». La fecha y la duración las pone npm run episodios.`);
+}
+
+const PLATAFORMAS = ep => [
+  ep.id && ['YouTube', 'https://www.youtube.com/watch?v=' + ep.id],
+  ['Spotify', ep.spotify || 'https://open.spotify.com/show/2THwTIRw39gN3p7ME2pCTD'],
   ['Apple Podcasts', 'https://podcasts.apple.com/es/podcast/en-paralelo/id1843074269'],
   ['Amazon Music', 'https://music.amazon.es/podcasts/e204a4dd-5340-4ffb-8874-b998074ac091/en-paralelo'],
-];
+].filter(Boolean);
 
 const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-// ---------- METADATOS QUE FALTEN ----------
-// Si una ficha nueva no trae fecha o duración, se buscan en YouTube una vez
-// y se guardan, para no depender de la red en cada compilación.
-let hayQueGuardar = false;
-for (const ep of episodios) {
-  if (ep.fecha && ep.duracionSeg) continue;
-  process.stdout.write(`  buscando metadatos de ${ep.id}… `);
-  try {
-    const html = execSync(
-      `curl -sL -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0 Safari/537.36" "https://www.youtube.com/watch?v=${ep.id}"`,
-      { maxBuffer: 40 * 1024 * 1024, encoding: 'utf8' }
-    );
-    const dur = html.match(/"lengthSeconds":"(\d+)"/);
-    const fec = html.match(/"uploadDate":"([^"]+)"/) || html.match(/"publishDate":"([^"]+)"/);
-    if (dur) ep.duracionSeg = parseInt(dur[1], 10);
-    if (fec) ep.fecha = fec[1].slice(0, 10);
-    hayQueGuardar = true;
-    console.log(`${ep.fecha} · ${Math.round(ep.duracionSeg / 60)} min`);
-  } catch (e) {
-    console.log('no se pudo, rellénalos a mano en el JSON');
-  }
-}
-if (hayQueGuardar) fs.writeFileSync(DATOS, JSON.stringify(episodios, null, 2) + '\n');
-
 // ---------- AYUDAS ----------
-function duracionISO(s) { return 'PT' + Math.floor(s / 3600) + 'H' + Math.floor((s % 3600) / 60) + 'M'; }
-function duracionTexto(s) { return Math.floor(s / 3600) + 'h ' + Math.floor((s % 3600) / 60) + 'min'; }
+function duracionISO(s) { return `PT${Math.floor(s / 3600)}H${Math.floor((s % 3600) / 60)}M${Math.round(s % 60)}S`; }
+function duracionTexto(s) { return (s >= 3600 ? Math.floor(s / 3600) + 'h ' : '') + Math.floor((s % 3600) / 60) + 'min'; }
+function minuto(s) {
+  const dos = n => String(n).padStart(2, '0');
+  return (s >= 3600 ? Math.floor(s / 3600) + ':' + dos(Math.floor((s % 3600) / 60)) : Math.floor(s / 60)) + ':' + dos(s % 60);
+}
 
 function fechaLarga(iso) {
   const meses = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio',
     'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-  const d = new Date(iso);
-  return `${d.getUTCDate()} de ${meses[d.getUTCMonth()]} de ${d.getUTCFullYear()}`;
+  const [a, m, d] = iso.slice(0, 10).split('-').map(Number);
+  return `${d} de ${meses[m - 1]} de ${a}`;
 }
 
-function cabecera({ titulo, desc, url, imagen, jsonld, js }) {
+// Por frases si se puede y, si no, por palabras: nunca a media palabra
+function recorta(texto, max) {
+  if (texto.length <= max) return texto;
+  const trozo = texto.slice(0, max - 1);
+  const frase = trozo.lastIndexOf('. ');
+  if (frase > max * 0.6) return trozo.slice(0, frase + 1);
+  return trozo.slice(0, trozo.lastIndexOf(' ')).replace(/[\s,;:.(«–—-]+$/, '') + '…';
+}
+
+const corto = ep => ep.invitado || ep.tituloSeo;
+const imagenDe = ep => ep.id ? `https://img.youtube.com/vi/${ep.id}/maxresdefault.jpg` : DOM + '/assets/images/og-cover.jpg';
+const altDe = ep => ep.invitado ? 'Episodio de En Paralelo con ' + esc(ep.invitado) : 'Tertulia de En Paralelo: ' + esc(ep.tituloSeo);
+
+function cabecera({ titulo, desc, url, imagen, jsonld, js, tipo = 'article' }) {
   return `<!DOCTYPE html>
 <html lang="es">
 <head>
@@ -79,7 +77,7 @@ function cabecera({ titulo, desc, url, imagen, jsonld, js }) {
   <link rel="icon" href="/assets/images/favicon-192.png" sizes="192x192" type="image/png" />
   <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png" />
 
-  <meta property="og:type" content="article" />
+  <meta property="og:type" content="${tipo}" />
   <meta property="og:url" content="${url}" />
   <meta property="og:title" content="${esc(titulo)}" />
   <meta property="og:description" content="${esc(desc)}" />
@@ -109,6 +107,30 @@ ${pie()}
 </html>
 `;
 
+const enBloque = datos => JSON.stringify(datos, null, 2).split('\n').map(l => '  ' + l).join('\n').replace(/</g, '\\u003c');
+
+// ---------- ÍNDICE CON MINUTOS ----------
+// Lo escriben ellos al publicar cada episodio. Es la mejor descripción que hay de lo que
+// se habla, y Google lo usa para enseñar los momentos clave. Cada línea pone el vídeo en
+// ese punto (assets/js/episodio.js); sin vídeo, es solo una lista.
+function bloqueIndice(ep) {
+  if (!ep.capitulos || ep.capitulos.length < 3) return '';
+  const lineas = ep.capitulos.map(([t, titulo]) => {
+    const dentro = `<span>${minuto(t)}</span>${esc(titulo)}`;
+    return `            <li>${ep.id ? `<button type="button" data-t="${t}">${dentro}</button>` : dentro}</li>`;
+  }).join('\n');
+  return `
+        <div class="glass-panel content-panel" style="margin-top:24px;">
+          <span class="neon-label">Índice del episodio</span>
+          <h2 style="margin:12px 0 12px;">De qué hablamos,<br />minuto a minuto.</h2>
+          ${ep.id ? '<p class="tr-nota">Pulsa en cualquier punto y el vídeo empieza ahí.</p>' : ''}
+          <ol class="ep-indice">
+${lineas}
+          </ol>
+        </div>
+`;
+}
+
 // ---------- TRANSCRIPCIÓN ----------
 // Es el mayor multiplicador del SEO de un podcast: convierte un episodio en
 // miles de palabras indexables. Se admite texto plano con párrafos separados
@@ -129,7 +151,7 @@ function bloqueTranscripcion(ep) {
   }
 
   return `
-        <div class="glass-panel content-panel reveal" data-delay="180" style="margin-top:24px;">
+        <div class="glass-panel content-panel" id="transcripcion" style="margin-top:24px;">
           <span class="neon-label">Transcripción</span>
           <h2 style="margin:12px 0 20px;">La conversación,<br />palabra por palabra.</h2>
           <p class="tr-nota">Transcripción del episodio completo. Puedes buscar dentro con Ctrl+F.</p>
@@ -140,70 +162,114 @@ ${parrafos}
 `;
 }
 
-// ---------- PÁGINA DE EPISODIO ----------
-function paginaEpisodio(ep, i) {
-  const url = `${DOM}/episodios/${ep.slug}`;
-  const imagen = `https://img.youtube.com/vi/${ep.id}/maxresdefault.jpg`;
-  const anterior = episodios[i - 1];
-  const siguiente = episodios[i + 1];
+// ---------- DATOS PARA BUSCADORES ----------
+function datosEpisodio(ep, url) {
+  const invitados = ep.invitado ? ep.invitado.split(' y ').map((name, i, todos) => ({
+    '@type': 'Person', name, ...(todos.length === 1 && ep.rolInvitado ? { description: ep.rolInvitado } : {}),
+  })) : [];
+  const caps = ep.capitulos || [];
 
-  const episodioLd = {
+  const episodio = {
     '@type': 'PodcastEpisode',
     '@id': url + '#episodio',
     url,
     name: ep.titulo,
     description: ep.resumen,
     datePublished: ep.fecha,
-    timeRequired: duracionISO(ep.duracionSeg),
+    duration: duracionISO(ep.duracionSeg),
     inLanguage: 'es',
+    image: imagenDe(ep),
     partOfSeries: { '@type': 'PodcastSeries', '@id': DOM + '/#podcast', name: 'EN PARALELO', url: DOM + '/' },
-    associatedMedia: {
-      '@type': 'MediaObject',
-      contentUrl: `https://www.youtube.com/watch?v=${ep.id}`,
-      embedUrl: `https://www.youtube-nocookie.com/embed/${ep.id}`,
-    },
-    thumbnailUrl: imagen,
-    actor: { '@type': 'Person', name: ep.invitado, description: ep.rolInvitado },
     author: [
       { '@type': 'Person', name: 'Enara Jiménez' },
       { '@type': 'Person', name: 'José Luis Garavito', alternateName: 'Selu' },
     ],
     publisher: { '@type': 'Organization', name: 'En Paralelo Podcast', url: DOM + '/' },
-    keywords: ep.keywords.join(', '),
+    sameAs: PLATAFORMAS(ep).slice(0, ep.id ? 2 : 1).map(p => p[1]),
   };
-  // Solo se declara si existe de verdad: anunciar algo que no está es peor
-  // que no anunciarlo.
-  if (ep.transcripcion) episodioLd.transcript = url + '#transcripcion';
+  if (invitados.length) episodio.actor = invitados.length > 1 ? invitados : invitados[0];
+  if (ep.keywords || ep.tema) episodio.keywords = (ep.keywords || [ep.tema]).join(', ');
+  if (ep.audio) episodio.associatedMedia = { '@type': 'AudioObject', contentUrl: ep.audio, encodingFormat: 'audio/mpeg' };
 
-  const jsonld = JSON.stringify({
-    '@context': 'https://schema.org',
-    '@graph': [
-      episodioLd,
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Inicio', item: DOM + '/' },
-          { '@type': 'ListItem', position: 2, name: 'Episodios', item: DOM + '/episodios' },
-          { '@type': 'ListItem', position: 3, name: ep.invitado, item: url },
-        ],
-      },
+  const grafo = [episodio];
+  if (ep.id) {
+    episodio.video = { '@id': url + '#video' };
+    grafo.push({
+      '@type': 'VideoObject',
+      '@id': url + '#video',
+      name: ep.titulo,
+      description: ep.resumen,
+      thumbnailUrl: imagenDe(ep),
+      uploadDate: ep.fecha,
+      duration: duracionISO(ep.duracionSeg),
+      inLanguage: 'es',
+      url,
+      embedUrl: `https://www.youtube-nocookie.com/embed/${ep.id}`,
+      // Solo si existe de verdad: anunciar algo que no está es peor que no anunciarlo
+      ...(ep.transcripcion ? { transcript: url + '#transcripcion' } : {}),
+      hasPart: caps.length < 3 ? undefined : caps.map(([t, name], i) => ({
+        '@type': 'Clip', name, startOffset: t,
+        endOffset: caps[i + 1] ? caps[i + 1][0] : ep.duracionSeg,
+        url: `${url}?t=${t}`,
+      })),
+    });
+  }
+  grafo.push({
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Inicio', item: DOM + '/' },
+      { '@type': 'ListItem', position: 2, name: 'Episodios', item: DOM + '/episodios' },
+      { '@type': 'ListItem', position: 3, name: corto(ep), item: url },
     ],
-  }, null, 2).split('\n').map(l => '  ' + l).join('\n');
+  });
+  return enBloque({ '@context': 'https://schema.org', '@graph': grafo });
+}
 
-  const temas = ep.temas.map(t => `
+// Los tres del mismo tema más cercanos en fecha, sin repetir el anterior ni el siguiente
+function parecidos(ep, i) {
+  return episodios
+    .map((e, j) => ({ e, lejos: Math.abs(i - j) }))
+    .filter(x => x.lejos > 1 && ((ep.tema && x.e.tema === ep.tema) || (ep.invitado && x.e.invitado === ep.invitado)))
+    .sort((a, b) => (b.e.invitado === ep.invitado) - (a.e.invitado === ep.invitado) || a.lejos - b.lejos)
+    .slice(0, 3).map(x => x.e);
+}
+
+// ---------- PÁGINA DE EPISODIO ----------
+function paginaEpisodio(ep, i) {
+  const url = `${DOM}/episodios/${ep.slug}`;
+  const nuevo = episodios[i - 1];
+  const viejo = episodios[i + 1];
+  const enlace = (e, rotulo) => e ? `<a href="/episodios/${e.slug}" class="ep-nav-item"><span>${rotulo}</span><strong>${esc(corto(e))}</strong></a>` : '';
+  const varios = / y /.test(ep.invitado || '');
+
+  const temas = !ep.temas ? '' : `
+        <div class="glass-panel content-panel reveal" data-delay="100" style="margin-top:24px;">
+          <span class="neon-label">De qué hablamos</span>
+          <h2 style="margin:12px 0 24px;">Lo que te vas a<br />encontrar dentro.</h2>
+          <div class="three-cols three-cols--four">${ep.temas.map(t => `
             <div class="col-card glass-panel">
               <h3>${esc(t.t)}</h3>
               <p>${esc(t.d)}</p>
-            </div>`).join('');
+            </div>`).join('')}
+          </div>
+        </div>
+`;
 
-  const plataformas = PLATAFORMAS.map(([n, u]) =>
-    `<a href="${u || 'https://www.youtube.com/watch?v=' + ep.id}" target="_blank" rel="noopener" class="ep-plat">${n}</a>`
-  ).join('\n              ');
+  const quien = !ep.invitado ? '' : `
+        <div class="glass-panel content-panel reveal" data-delay="150" style="margin-top:24px;">
+          <span class="neon-label">${varios ? 'Quiénes son' : 'Quién es'}</span>
+          <h2 style="margin:12px 0 20px;">${esc(ep.invitado)}</h2>
+          <div class="lead-copy">
+            <p>${esc(ep.rolInvitado)}.</p>
+            <p>Este episodio forma parte de En Paralelo, el podcast de <a href="/nosotros">Enara Jiménez y Selu</a> donde las conversaciones van sin guion. Nuevo episodio cada martes a las 6:00.</p>
+          </div>
+        </div>
+`;
 
   return cabecera({
-    titulo: ep.tituloSeo + ' — En Paralelo Podcast',
-    desc: ep.resumen.slice(0, 158),
-    url, imagen, jsonld, js: ['episodio'],
+    titulo: ep.tituloSeo + ' | En Paralelo',
+    desc: recorta(ep.resumen, 158),
+    url, imagen: imagenDe(ep), jsonld: datosEpisodio(ep, url), js: ep.id ? ['episodio'] : [],
   }) + `
   <main id="app">
     <section class="subpage-hero">
@@ -211,15 +277,15 @@ function paginaEpisodio(ep, i) {
         <nav class="ep-breadcrumb" aria-label="Ruta">
           <a href="/">Inicio</a> <span aria-hidden="true">›</span>
           <a href="/episodios">Episodios</a> <span aria-hidden="true">›</span>
-          <span>${esc(ep.invitado)}</span>
+          <span>${esc(corto(ep))}</span>
         </nav>
         <div class="subpage-hero-inner reveal">
-          <span class="neon-label">Episodio con ${esc(ep.invitado)}</span>
+          <span class="neon-label">${ep.invitado ? 'Episodio con ' + esc(ep.invitado) : 'Tertulia'}</span>
           <h1>${esc(ep.titulo)}</h1>
           <p class="ep-datos">
             <time datetime="${ep.fecha}">${fechaLarga(ep.fecha)}</time>
-            <span aria-hidden="true">·</span> ${duracionTexto(ep.duracionSeg)}
-            <span aria-hidden="true">·</span> ${esc(ep.rolInvitado)}
+            <span aria-hidden="true">·</span> ${duracionTexto(ep.duracionSeg)}${ep.rolInvitado ? `
+            <span aria-hidden="true">·</span> ${esc(ep.rolInvitado)}` : ''}
           </p>
         </div>
       </div>
@@ -228,44 +294,27 @@ function paginaEpisodio(ep, i) {
     <section class="subpage-content">
       <div class="section-wrapper">
 
-        <div class="glass-panel content-panel reveal">
-          <div class="ep-media" role="button" tabindex="0" data-yt="${ep.id}" aria-label="Reproducir el episodio con ${esc(ep.invitado)}">
-            ${miniatura(ep.id, { alt: 'Episodio de En Paralelo con ' + esc(ep.invitado), sizes: '(max-width: 1200px) calc(100vw - 84px), 1052px', urgente: true })}
+        <div class="glass-panel content-panel reveal">${!ep.id ? '' : `
+          <div class="ep-media" role="button" tabindex="0" data-yt="${ep.id}" aria-label="Reproducir el episodio${ep.invitado ? ' con ' + esc(ep.invitado) : ''}">
+            ${miniatura(ep.id, { alt: altDe(ep), sizes: '(max-width: 1200px) calc(100vw - 84px), 1052px', urgente: true })}
             <span class="ep-play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.2v13.6L19 12z"/></svg></span>
           </div>
-
+`}
           <p class="ep-resumen">${esc(ep.resumen)}</p>
 
           <div class="ep-plataformas">
             <span class="ep-plat-label">Escúchalo en</span>
             <div class="ep-plat-row">
-              ${plataformas}
+              ${PLATAFORMAS(ep).map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener" class="ep-plat">${n}</a>`).join('\n              ')}
             </div>
           </div>
         </div>
-
-        <div class="glass-panel content-panel reveal" data-delay="100" style="margin-top:24px;">
-          <span class="neon-label">De qué hablamos</span>
-          <h2 style="margin:12px 0 24px;">Lo que te vas a<br />encontrar dentro.</h2>
-          <div class="three-cols three-cols--four">${temas}
-          </div>
-        </div>
-
-        <div class="glass-panel content-panel reveal" data-delay="150" style="margin-top:24px;">
-          <span class="neon-label">Quién es ${esc(ep.invitado)}</span>
-          <h2 style="margin:12px 0 20px;">${esc(ep.invitado)}</h2>
-          <div class="lead-copy">
-            <p>${esc(ep.rolInvitado)}.</p>
-            <p>Este episodio forma parte de En Paralelo, el podcast de Enara Jiménez y Selu donde las conversaciones van sin guion. Nuevo episodio cada martes a las 6:00.</p>
-          </div>
-        </div>
-${bloqueTranscripcion(ep)}
+${temas}${bloqueIndice(ep)}${quien}${bloqueTranscripcion(ep)}
         <div class="glass-panel content-panel reveal" data-delay="200" style="margin-top:24px;">
           <span class="neon-label">Sigue escuchando</span>
           <h2 style="margin:12px 0 20px;">Otros episodios</h2>
           <div class="ep-nav">
-            ${anterior ? `<a href="/episodios/${anterior.slug}" class="ep-nav-item"><span>Anterior</span><strong>${esc(anterior.invitado)}</strong></a>` : ''}
-            ${siguiente ? `<a href="/episodios/${siguiente.slug}" class="ep-nav-item"><span>Siguiente</span><strong>${esc(siguiente.invitado)}</strong></a>` : ''}
+            ${[enlace(viejo, 'Anterior'), enlace(nuevo, 'Siguiente'), ...parecidos(ep, i).map(e => enlace(e, esc(ep.invitado && e.invitado === ep.invitado ? 'También con' : e.tema)))].filter(Boolean).join('\n            ')}
             <a href="/episodios" class="ep-nav-item ep-nav-item--todos"><span>Ver</span><strong>Todos los episodios</strong></a>
           </div>
         </div>
@@ -286,19 +335,15 @@ ${final()}`;
 // ---------- ÍNDICE ----------
 function paginaIndice() {
   const url = DOM + '/episodios';
-  const jsonld = JSON.stringify({
+  const desc = 'Todos los episodios del podcast En Paralelo con su vídeo, su resumen y su índice por minutos: psicología, emprendimiento, pareja, espiritualidad y salud, sin guion.';
+  const jsonld = enBloque({
     '@context': 'https://schema.org',
     '@graph': [
-      {
-        '@type': 'CollectionPage',
-        '@id': url, url,
-        name: 'Episodios de En Paralelo Podcast',
-        inLanguage: 'es',
-        description: 'Todos los episodios de En Paralelo: conversaciones sin guion sobre propósito, autoconocimiento, espiritualidad y el camino de cada invitado.',
-      },
+      { '@type': 'CollectionPage', '@id': url, url, name: 'Episodios de En Paralelo Podcast', inLanguage: 'es', description: desc, about: { '@id': DOM + '/#podcast' } },
       {
         '@type': 'ItemList',
         name: 'Episodios de En Paralelo',
+        numberOfItems: episodios.length,
         itemListElement: episodios.map((ep, i) => ({
           '@type': 'ListItem', position: i + 1,
           url: `${DOM}/episodios/${ep.slug}`, name: ep.titulo,
@@ -312,27 +357,26 @@ function paginaIndice() {
         ],
       },
     ],
-  }, null, 2).split('\n').map(l => '  ' + l).join('\n');
+  });
 
   const tarjetas = episodios.map((ep, i) => `
           <article class="glass-panel ep-card">
             <a href="/episodios/${ep.slug}" class="ep-card-link">
               <div class="ep-card-thumb">
-                ${miniatura(ep.id, { alt: 'Episodio con ' + esc(ep.invitado), sizes: '(max-width: 900px) calc(100vw - 34px), 564px', urgente: i === 0 })}
+                ${miniatura(ep.id, { alt: altDe(ep), sizes: '(max-width: 900px) calc(100vw - 34px), 564px', urgente: i === 0 })}
               </div>
               <div class="ep-card-body">
-                <span class="ep-card-meta"><time datetime="${ep.fecha}">${fechaLarga(ep.fecha)}</time> · ${duracionTexto(ep.duracionSeg)}</span>
+                <span class="ep-card-meta"><time datetime="${ep.fecha}">${fechaLarga(ep.fecha)}</time> · ${duracionTexto(ep.duracionSeg)}${ep.tema ? ' · ' + esc(ep.tema) : ''}</span>
                 <h2 class="ep-card-title">${esc(ep.titulo)}</h2>
-                <p class="ep-card-desc">${esc(ep.resumen.slice(0, 175))}…</p>
+                <p class="ep-card-desc">${esc(recorta(ep.resumen, 175))}</p>
                 <span class="ep-card-cta">Ver el episodio →</span>
               </div>
             </a>
           </article>`).join('');
 
   return cabecera({
-    titulo: 'Episodios — En Paralelo Podcast',
-    desc: 'Todos los episodios de En Paralelo: conversaciones sin guion sobre propósito, autoconocimiento y espiritualidad con empresarios, sanitarias, mentores y gente con algo vivido.',
-    url, imagen: DOM + '/assets/images/og-cover.jpg', jsonld,
+    titulo: 'Todos los episodios del podcast | En Paralelo',
+    desc, url, imagen: DOM + '/assets/images/og-cover.jpg', jsonld, tipo: 'website',
   }) + `
   <main id="app">
     <section class="subpage-hero">
@@ -362,19 +406,23 @@ function paginaIndice() {
 ${final()}`;
 }
 
+// ---------- LLMS.TXT ----------
+// El texto se escribe en contenido/_llms.txt; la lista de episodios sale sola.
+function llms() {
+  const lista = episodios.map(ep =>
+    `- [${ep.titulo}](${DOM}/episodios/${ep.slug}): ${ep.invitado ? `con ${ep.invitado} (${ep.rolInvitado})` : 'tertulia'}, ${fechaLarga(ep.fecha)}. ${recorta(ep.resumen, 220)}`
+  ).join('\n');
+  return fs.readFileSync(path.join(DIR, 'contenido', '_llms.txt'), 'utf8').replace('{{EPISODIOS}}', () => lista);
+}
+
 // ---------- ESCRITURA ----------
 const dir = path.join(DIR, 'episodios');
 if (!fs.existsSync(dir)) fs.mkdirSync(dir);
 
-let conTranscripcion = 0;
-episodios.forEach((ep, i) => {
-  fs.writeFileSync(path.join(dir, ep.slug + '.html'), paginaEpisodio(ep, i));
-  if (ep.transcripcion) conTranscripcion++;
-});
-
+episodios.forEach((ep, i) => fs.writeFileSync(path.join(dir, ep.slug + '.html'), paginaEpisodio(ep, i)));
 fs.writeFileSync(path.join(DIR, 'episodios.html'), paginaIndice());
+fs.writeFileSync(path.join(DIR, 'llms.txt'), llms());
 
-console.log(`${episodios.length} episodios · ${conTranscripcion} con transcripción`);
-if (conTranscripcion < episodios.length) {
-  console.log(`Pendientes de transcribir: ${episodios.filter(e => !e.transcripcion).map(e => e.invitado).join(', ')}`);
-}
+const sobran = fs.readdirSync(dir).filter(f => f.endsWith('.html') && !episodios.some(e => e.slug + '.html' === f));
+if (sobran.length) console.log('  ojo, páginas sin ficha en episodios/:', sobran.join(', '));
+console.log(`${episodios.length} episodios · ${episodios.filter(e => (e.capitulos || []).length > 2).length} con índice · ${episodios.filter(e => e.transcripcion).length} con transcripción`);

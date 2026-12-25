@@ -58,7 +58,7 @@ async function versiones(sharp, entrada, salida, anchos, marco, calidad) {
 
 // Todos los episodios que aparecen en algún sitio: los del JSON y los escritos a mano
 function episodiosUsados() {
-  const ids = new Set(JSON.parse(fs.readFileSync(path.join(DIR, 'contenido', 'episodios.json'), 'utf8')).map(e => e.id));
+  const ids = new Set(JSON.parse(fs.readFileSync(path.join(DIR, 'contenido', 'episodios.json'), 'utf8')).map(e => e.id).filter(Boolean));
   for (const f of fs.readdirSync(DIR).filter(f => f.endsWith('.html'))) {
     const html = fs.readFileSync(path.join(DIR, f), 'utf8');
     for (const m of html.matchAll(/data-yt(?:id)?="([\w-]{11})"/g)) ids.add(m[1]);
@@ -69,6 +69,7 @@ function episodiosUsados() {
 async function run() {
   const rehacer = process.argv.includes('--miniaturas');
   const pendientes = episodiosUsados().filter(id => rehacer ||
+    !fs.existsSync(path.join(MINIATURAS, `${id}-640.jpg`)) ||
     ANCHOS_MINIATURA.some(a => !fs.existsSync(path.join(MINIATURAS, `${id}-${a}.avif`)) || !fs.existsSync(path.join(MINIATURAS, `${id}-${a}.webp`))));
   const fotos = FOTOS.filter(f => f.anchos.some(a => !existe(`assets/images/${f.base}-${a}.avif`) || !existe(`assets/images/${f.base}-${a}.webp`)));
   if (!pendientes.length && !fotos.length) return console.log('imagenes: todo al día');
@@ -88,6 +89,8 @@ async function run() {
     if (!jpg) throw new Error(`No se pudo bajar la miniatura de ${id}. ¿Hay conexión? ¿Es correcto el id?`);
     if (rehacer) for (const a of ANCHOS_MINIATURA) for (const e of ['avif', 'webp']) fs.rmSync(path.join(MINIATURAS, `${id}-${a}.${e}`), { force: true });
     const n = await versiones(sharp, jpg, path.join(MINIATURAS, id), ANCHOS_MINIATURA, 16 / 9, { avif: 50, webp: 74 });
+    // Para los iPhone con iOS 12 y 13, que no leen AVIF ni WebP
+    await sharp(jpg).resize({ width: 640, height: 360, fit: 'cover' }).jpeg({ quality: 70, mozjpeg: true }).toFile(path.join(MINIATURAS, `${id}-640.jpg`));
     console.log(`imagenes: miniatura ${id} (${n} archivos)`);
   }
 
