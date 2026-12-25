@@ -4,8 +4,10 @@ Replicar en enparalelopodcast.com lo que ya funciona en Divéniz: medición prop
 mapa de calor y panel privado. Sin Google Analytics, sin terceros, sin vender nada
 a nadie.
 
-**Estado (2026-12-25):** fase 1 en producción desde el 2026-09-14; de la 2 en adelante, sin empezar. El
-panel (fases 5 a 7) ya no se hace en esta web: va en el admin del podcast, que entra con Google.
+**Estado (2026-12-25):** la fase 1 se publicó el 2026-09-14 y está **apagada** (`ENCENDIDO` en
+`api/registrar.mjs`) hasta que la web mida. Las fases 2 y 4 están hechas en la rama `metricas-fase-2`, sin
+publicar: publicarla la enciende. El panel (fases 5 a 7) ya no se hace en esta web: va en el admin del
+podcast, que entra con Google.
 Plan escrito el 2026-09-14: donde hable de «17 páginas» o de «sin build», hoy son 67 y se compila con
 `npm run publicar`; lo común a todas se pone una vez en `piezas.cjs`.
 
