@@ -162,7 +162,189 @@
     "duracionSeg": 5949,
     "spotify": "https://open.spotify.com/episode/5wHnSpP28v6B4kQV34j20G",
     "audio": "https://anchor.fm/s/10643c02c/podcast/play/129552196/https%3A%2F%2Fd3ctxlq1ktw2nl.cloudfront.net%2Fstaging%2F2026-10-16%2F436877514-44100-2-cf9738a42954b8.mp3",
-    "capitulos": [],
+    "capitulos": [
+      [
+        0,
+        "Intro"
+      ],
+      [
+        85,
+        "Presentación de Sergio Saiz"
+      ],
+      [
+        181,
+        "Sin dinero para estudiar en León"
+      ],
+      [
+        220,
+        "Perderlo todo en bolsa en 2007"
+      ],
+      [
+        285,
+        "El código del dinero, de Raimon Samsó"
+      ],
+      [
+        327,
+        "Libertad financiera en 8 años: su plan"
+      ],
+      [
+        369,
+        "\"Yo no pago en el Mercadona con likes\""
+      ],
+      [
+        483,
+        "¿Cómo ganar dinero con tu talento?"
+      ],
+      [
+        597,
+        "¿Cómo mantener el foco durante años?"
+      ],
+      [
+        749,
+        "De fiesta con el pijama de la consulta"
+      ],
+      [
+        929,
+        "Romper con las creencias de tu familia"
+      ],
+      [
+        1123,
+        "¿Qué son los patrones familiares?"
+      ],
+      [
+        1247,
+        "¿Dinero desde el ego o desde el amor?"
+      ],
+      [
+        1285,
+        "\"Vender es el mayor acto de amor\""
+      ],
+      [
+        1334,
+        "Superar un cáncer: la lección que le dejó"
+      ],
+      [
+        1688,
+        "El hombre en busca de sentido"
+      ],
+      [
+        1799,
+        "¿Qué es el ego?"
+      ],
+      [
+        1831,
+        "El éxito que acabó siendo una cárcel"
+      ],
+      [
+        1912,
+        "Negocio o autoempleo: la diferencia"
+      ],
+      [
+        1951,
+        "La pandemia y el salto al online"
+      ],
+      [
+        2147,
+        "¿Cómo salir de una crisis?"
+      ],
+      [
+        2214,
+        "Más de 300.000 € invertidos en formarse"
+      ],
+      [
+        2330,
+        "Tu ordenador dice cómo está tu vida"
+      ],
+      [
+        2395,
+        "Qué hacer cuando has tocado fondo"
+      ],
+      [
+        2672,
+        "¿Dejar el trabajo para avanzar más?"
+      ],
+      [
+        2745,
+        "¿Es real la felicidad de la fiesta?"
+      ],
+      [
+        2887,
+        "\"Negocio es negar el ocio\""
+      ],
+      [
+        2978,
+        "¿Qué es el amor?"
+      ],
+      [
+        3254,
+        "¿Meter a la familia en tu negocio?"
+      ],
+      [
+        3315,
+        "Lo más bonito de tener pareja"
+      ],
+      [
+        3386,
+        "Tu entorno: ¿con leones o con hormigas?"
+      ],
+      [
+        3500,
+        "¿Qué es la muerte para ti?"
+      ],
+      [
+        4001,
+        "Sus libros y los de Wayne Dyer"
+      ],
+      [
+        4149,
+        "La vida es un juego, como el GTA"
+      ],
+      [
+        4265,
+        "Lo que se da gratis no se valora"
+      ],
+      [
+        4337,
+        "¿Crees en Dios?"
+      ],
+      [
+        4588,
+        "\"¿Tienes 1 millón? Eres pobre\""
+      ],
+      [
+        4896,
+        "Ganar la lotería y volver a ser pobre"
+      ],
+      [
+        4954,
+        "¿Crees en el propósito?"
+      ],
+      [
+        5003,
+        "3 preguntas para encontrar tu propósito"
+      ],
+      [
+        5162,
+        "Consejo a quien se siente perdido"
+      ],
+      [
+        5375,
+        "El mayor regalo de ayudar"
+      ],
+      [
+        5506,
+        "¿Qué es la felicidad?"
+      ],
+      [
+        5656,
+        "Mensaje final: atrévete a jugar"
+      ],
+      [
+        5850,
+        "Despedida"
+      ]
+    ],
+    "indicePropio": true,
     "transcripcion": null,
     "tema": "Dinero"
   },
@@ -437,7 +619,7 @@
   {
     "id": "7XsR3gaOqFk",
     "slug": "marian-nutricionista-de-perros-y-gatos",
-    "invitado": "Marian",
+    "invitado": "Marian Martínez",
     "rolInvitado": "Nutricionista de perros y gatos",
     "titulo": "Nutricionista canina: Encontraron 21 pesticidas distintos en un solo saco de pienso",
     "tituloSeo": "Nutricionista canina: 21 pesticidas en un pienso",
@@ -538,7 +720,7 @@
       ],
       [
         3423,
-        "Solo hay 2 horas de nutrición en toda la carrera"
+        "Una sola asignatura de nutrición en toda la carrera"
       ],
       [
         3642,
@@ -593,6 +775,7 @@
         "Despedida"
       ]
     ],
+    "indicePropio": true,
     "transcripcion": null,
     "tema": "Animales"
   },
@@ -604,7 +787,7 @@
     "tertulia": true,
     "titulo": "Mi padre era el enemigo: por eso tenía mil ideas y no ejecutaba ninguna",
     "tituloSeo": "Mil ideas y ninguna ejecutada: la herida del padre",
-    "resumen": "Ximena, compañera de trabajo de Selu, se une a Enara y a él en una tertulia de casi dos horas totalmente improvisada. Hablan de lo más difícil de trascender en tu propio proceso, de la energía masculina y femenina, de la pareja como espejo de tu sombra y de por qué hoy sentimos más soledad estando más conectados que nunca.",
+    "resumen": "Ximena, compañera de trabajo de Selu, se une a Enara y a él en una tertulia de más de hora y media totalmente improvisada. Hablan de lo más difícil de trascender en tu propio proceso, de la energía masculina y femenina, de la pareja como espejo de tu sombra y de por qué hoy sentimos más soledad estando más conectados que nunca.",
     "guid": "73401ed3-6646-48c3-8077-acacf6b23d60",
     "fecha": "2026-09-01T13:36:57+02:00",
     "duracionSeg": 6009,
@@ -914,7 +1097,7 @@
       ],
       [
         2477,
-        "La manzanilla y los cambios de conducta"
+        "Manzanilla, la perra que se tiró un día ladrando"
       ],
       [
         2557,
@@ -1001,6 +1184,7 @@
         "Despedida"
       ]
     ],
+    "indicePropio": true,
     "transcripcion": null,
     "tema": "Animales"
   },
@@ -1011,7 +1195,7 @@
     "rolInvitado": "Experto en marketing y en escalar negocios",
     "titulo": "De camarero a facturar 80.000 € al mes con 26 años: La claridad viene de la acción",
     "tituloSeo": "Alfonso Sanchis: de camarero a 80.000 € al mes",
-    "resumen": "Alfonso Sanchis tiene 26 años y trabajaba en hostelería mientras probaba trading, e-commerce y todo lo que le salía mal. En menos de un año ha pasado a facturar decenas de miles de euros al mes. Explica por qué la claridad llega cuando te mueves y no antes, por qué la gente compra para escapar de un dolor y qué pasó cuando rechazó a un cliente que le pagaba bien pero le trataba mal.",
+    "resumen": "Alfonso Sanchis tiene 26 años y trabajaba en hostelería mientras probaba trading, e-commerce y todo lo que le salía mal. En marketing estuvo nueve meses trabajando gratis y, cuando grabamos, su empresa acababa de facturar 80.000 euros en un mes. Explica por qué la claridad llega cuando te mueves y no antes, por qué la gente compra para escapar de un dolor y qué pasó cuando rechazó a un cliente que le trataba mal aunque era lo único que ingresaba.",
     "guid": "6a388b64-cb5b-477b-9e11-36b5074b5375",
     "fecha": "2026-08-10T06:00:00+02:00",
     "duracionSeg": 6067,
@@ -1171,6 +1355,10 @@
         "Consejo a quien se siente perdido"
       ],
       [
+        5810,
+        "El cliente que le trataba mal"
+      ],
+      [
         5863,
         "¿Qué es la felicidad?"
       ],
@@ -1179,6 +1367,7 @@
         "Despedida"
       ]
     ],
+    "indicePropio": true,
     "transcripcion": null,
     "tema": "Emprendimiento"
   },
@@ -1189,7 +1378,7 @@
     "rolInvitado": null,
     "titulo": "10 años juntos desde los 13: Lo que te molesta del otro es cosa tuya",
     "tituloSeo": "La clave para durar en pareja: 10 años juntos",
-    "resumen": "Enara y Selu están juntos desde los 13 años y en esta tertulia responden preguntas sobre su relación. Hablan del acuerdo no escrito que más les ha sostenido, de por qué lo que te molesta del otro casi siempre es cosa tuya, de cómo no perder la admiración con los años y de si se puede amar a alguien y aun así dejarlo ir.",
+    "resumen": "Enara y Selu están juntos desde los 13 y los 14 años y en esta tertulia responden preguntas sobre su relación. Hablan del acuerdo no escrito que más les ha sostenido, de por qué lo que te molesta del otro casi siempre es cosa tuya, de cómo no perder la admiración con los años y de si se puede amar a alguien y aun así dejarlo ir.",
     "guid": "b0eebe85-8b3c-47c0-9a17-557c6c3704f1",
     "fecha": "2026-08-04T22:15:21+02:00",
     "duracionSeg": 3901,
@@ -1238,7 +1427,7 @@
       ],
       [
         1011,
-        "Las puñitas de odio del día a día"
+        "Las pullitas de odio del día a día"
       ],
       [
         1192,
@@ -1333,6 +1522,7 @@
         "Despedida"
       ]
     ],
+    "indicePropio": true,
     "transcripcion": null,
     "tema": "Pareja y relaciones"
   },
@@ -1344,7 +1534,7 @@
     "bio": "Enfermera en España, con experiencia en Noruega y a punto de irse a Estados Unidos. Divulga para que la sanidad de este país cambie de una vez y ayuda a otras enfermeras a buscarse la vida fuera, donde sí encuentran el futuro que aquí no se les ofrece.",
     "titulo": "Cristina, enfermera: «En España te sueltan sola con 15 pacientes. Eso no debería ser legal»",
     "tituloSeo": "Enfermera en España: ratios reales, Noruega y salir fuera",
-    "resumen": "Cristina es enfermera en España, ha trabajado en Noruega y está a punto de irse a Estados Unidos. En este episodio pone números a lo que se vive en una planta española, cuenta cómo se muere con dignidad en Noruega y explica por qué ayuda a otras enfermeras a buscarse la vida fuera.",
+    "resumen": "Cristina es enfermera en España, ha trabajado en Noruega y, cuando grabamos, en julio de 2026, estaba a punto de irse a Estados Unidos. En este episodio pone números a lo que se vive en una planta española, cuenta cómo se muere con dignidad en Noruega y explica por qué ayuda a otras enfermeras a buscarse la vida fuera.",
     "keywords": [
       "enfermera España podcast",
       "ratios enfermería España",
@@ -1568,11 +1758,7 @@
       ],
       [
         3095,
-        "La muerte de su padre: la frialdad del aviso"
-      ],
-      [
-        3140,
-        "¿Qué es la muerte para ella ahora?"
+        "La muerte del padre de Selu: la frialdad del aviso"
       ],
       [
         3192,
@@ -1585,6 +1771,10 @@
       [
         3480,
         "Sin apoyo psicológico: tienes que volver y punto"
+      ],
+      [
+        3515,
+        "¿Qué es la muerte para ella ahora?"
       ],
       [
         3568,
@@ -1627,6 +1817,7 @@
         "Despedida"
       ]
     ],
+    "indicePropio": true,
     "transcripcion": null,
     "tema": "Salud"
   },
@@ -1649,7 +1840,7 @@
     ],
     "titulo": "Experta en copywriting: Era un caso extremo de mentalidad de pobre y decidí cambiarlo",
     "tituloSeo": "Laura Yago: copywriting y mentalidad de pobre",
-    "resumen": "Laura Yago pensaba que vender era «el último escalón social» y ha acabado dedicándose a escribir para vender. La autora de «Brutalmente honesta» habla de copywriting, de la manipulación en publicidad, de la vez que una clienta le puso un cuchillo en el cuello vendiendo puerta a puerta y de cómo encontrar un propósito que llevas años con él enterrado.",
+    "resumen": "Laura Yago pensaba que vender era «el último escalafón social» y ha acabado dedicándose a escribir para vender. La autora de «Brutalmente honesta» habla de copywriting, de la manipulación en publicidad, de la vez que una mujer le puso un cuchillo en el cuello vendiendo puerta a puerta y de cómo encontrar un propósito que llevas años con él enterrado.",
     "guid": "859f5d70-f1af-45c7-8301-d038554bf44d",
     "fecha": "2026-07-22T10:46:02+02:00",
     "duracionSeg": 4002,
@@ -2401,7 +2592,7 @@
       ],
       [
         4634,
-        "Si no tienes dinero es porque no quieres"
+        "¿No tienes dinero porque no quieres?"
       ],
       [
         4745,
@@ -2476,6 +2667,7 @@
         "Despedida"
       ]
     ],
+    "indicePropio": true,
     "transcripcion": null,
     "tema": "Espiritualidad y propósito"
   },
@@ -2509,210 +2701,191 @@
         "Presentación de Saúl"
       ],
       [
-        163,
-        "Cómo entró al mundo de la IA grabando un podcast"
+        162,
+        "Cómo entró en la IA grabando un podcast"
       ],
       [
-        240,
+        222,
         "Del chatbot a la era agéntica"
       ],
       [
-        293,
-        "Cómo usar la IA en el día a día como un copiloto"
+        282,
+        "Cómo usar la IA en el día a día"
       ],
       [
-        420,
-        "El peligro: la IA quiere convencerte, no acertar"
+        437,
+        "La IA quiere convencerte, no acertar"
       ],
       [
-        530,
-        "El pensamiento crítico como el gran diferenciador"
+        528,
+        "¿Dejará la IA de darte la razón?"
       ],
       [
-        600,
+        735,
+        "El peligro de contarle tus problemas a la IA"
+      ],
+      [
+        986,
+        "¿Prohibir la IA en los colegios?"
+      ],
+      [
+        1097,
+        "Los oficios serán lo más demandado"
+      ],
+      [
+        1207,
         "¿La IA podrá replicar tu personalidad?"
       ],
       [
-        720,
-        "Avatares vs personas reales: el dilema de las marcas"
+        1292,
+        "Avatares vs personas: el dilema de las marcas"
       ],
       [
-        780,
-        "Mil millones de usuarios al mes en ChatGPT"
-      ],
-      [
-        840,
+        1442,
         "El miedo a depender demasiado de la IA"
       ],
       [
-        900,
-        "¿Refleja la educación la realidad laboral?"
+        1571,
+        "El caso del traductor: ¿aprender idiomas?"
       ],
       [
-        960,
-        "El caso del traductor y el inglés con Elon Musk"
-      ],
-      [
-        1080,
+        1691,
         "Elon Musk: hay que escucharle aunque no te guste"
       ],
       [
-        1200,
+        1795,
         "¿Dónde queda el humano en este futuro?"
       ],
       [
-        1273,
-        "Live Coding: el ingeniero será de los últimos en caer"
+        1865,
+        "El programador será de los últimos en caer"
       ],
       [
-        1329,
-        "Los profesores estamos jodidos"
+        1924,
+        "\"Los profesores estamos jodidos\""
       ],
       [
-        1440,
-        "La frase: te quitará el trabajo quien transforme su realidad con IA"
+        2059,
+        "¿La IA te va a quitar el trabajo?"
       ],
       [
-        1546,
-        "El ego de creer que llevas 20 años haciéndolo bien"
-      ],
-      [
-        1636,
-        "La era de los luditas se repite"
-      ],
-      [
-        1715,
+        2313,
         "Las PYMES van a prosperar gracias a la IA"
       ],
       [
-        1840,
+        2433,
         "¿Puede la IA crear arte?"
       ],
       [
-        2030,
+        2623,
         "Diferencias entre persona e IA: las imperfecciones"
       ],
       [
-        2130,
+        2724,
         "¿Más conexión con una IA que con humanos?"
       ],
       [
-        2220,
-        "El miedo: la IA como extensión nuestra"
+        2988,
+        "Educar a los hijos: constancia y disciplina"
       ],
       [
-        2340,
-        "¿Cómo educar a los hijos en este contexto?"
-      ],
-      [
-        2430,
-        "Constancia y disciplina: las habilidades que nunca pasan"
-      ],
-      [
-        2550,
-        "El deporte nacional: la queja"
-      ],
-      [
-        2580,
+        3237,
         "El que ha conseguido tu meta nunca te critica"
       ],
       [
-        2700,
+        3302,
         "¿Qué es el éxito? Estar en paz"
       ],
       [
-        2850,
+        3514,
         "Las redes sociales son un veneno"
       ],
       [
-        2970,
+        3574,
         "Cómo distinguir vídeos reales de IA"
       ],
       [
-        3030,
+        3652,
         "La estafa de Brad Pitt y los más vulnerables"
       ],
       [
-        3160,
+        3764,
         "Netflix te creará películas a la carta"
       ],
       [
-        3210,
+        3812,
         "El lado oscuro: IA y pornografía"
       ],
       [
-        3355,
+        3960,
         "¿Puede una IA volverse mala? Mythos y Anthropic"
       ],
       [
-        3480,
-        "Hacia 1984 y el Gran Hermano"
-      ],
-      [
-        3570,
+        4189,
         "La IA está sesgada ideológicamente"
       ],
       [
-        3660,
+        4264,
         "El caso de China y DeepSeek"
       ],
       [
-        3780,
+        4373,
         "¿IA o juez? La paradoja de la ética"
       ],
       [
-        3950,
+        4545,
         "¿Es la IA tan dañina para el medio ambiente?"
       ],
       [
-        4170,
+        4846,
         "El humano es el protagonista, no la IA"
       ],
       [
-        4310,
-        "Si te quejas con IA disponible, es porque quieres"
+        4904,
+        "Con la IA, si te quejas es porque quieres"
       ],
       [
-        4440,
-        "Qué IAs recomienda usar (Claude, ChatGPT, Suno...)"
+        5046,
+        "Qué IAs recomienda: Claude, ChatGPT, Suno..."
       ],
       [
-        4590,
-        "Comerciales vs open source"
+        5183,
+        "IA comercial vs open source"
       ],
       [
-        4700,
+        5299,
         "Claude Code vs Antigravity: cuál prefiere"
       ],
       [
-        4800,
-        "El uso correcto: aprender mientras avanza"
+        5499,
+        "¿Crees en Dios?"
       ],
       [
-        4895,
-        "¿Crees en Dios o en algo superior?"
-      ],
-      [
-        4940,
+        5538,
         "¿Qué opinaría Dios sobre la IA?"
       ],
       [
-        5010,
+        5617,
         "¿Crees en el propósito?"
       ],
       [
-        5085,
-        "La lectura como mentor y guía"
+        5672,
+        "Consejo a quien se siente perdido"
       ],
       [
-        5250,
-        "¿Qué es la felicidad? El tiempo"
+        5846,
+        "¿Qué es la felicidad?"
       ],
       [
-        5350,
+        5950,
         "Mensaje final: no somos tan importantes"
+      ],
+      [
+        6043,
+        "Despedida"
       ]
     ],
+    "indicePropio": true,
     "transcripcion": null,
     "tema": "Emprendimiento"
   },
@@ -2771,7 +2944,7 @@
         "¿Hay un plan o construimos el camino?"
       ],
       [
-        1320,
+        1256,
         "El peligro de creer demasiado en el destino"
       ],
       [
@@ -2807,7 +2980,7 @@
         "Diferencia entre casualidad y oportunidad"
       ],
       [
-        2030,
+        2166,
         "La parábola del náufrago y los barcos que Dios envía"
       ],
       [
@@ -2843,8 +3016,8 @@
         "¿La intuición es espiritual o experiencia?"
       ],
       [
-        2910,
-        "La anécdota del coche y el gitano de Vallecas"
+        2928,
+        "La anécdota del coche de Vallecas"
       ],
       [
         3120,
@@ -2879,6 +3052,7 @@
         "Despedida y propuesta de comunidad"
       ]
     ],
+    "indicePropio": true,
     "transcripcion": null,
     "tema": "Espiritualidad y propósito"
   },
@@ -2895,7 +3069,7 @@
     ],
     "titulo": "Fiscalista fundador de Putos Impuestos: España va a ir a peor y soy optimista",
     "tituloSeo": "Beni Sánchez, de Putos Impuestos: cuánto pagas",
-    "resumen": "Beni Sánchez es abogado fiscalista y fundador de Putos Impuestos. Viajó hasta Salamanca para explicar cuánto pagas de verdad en impuestos sin saberlo, por qué conviene montar una estructura fiscal antes de ser rico y no después, y por qué dice que España va a ir a peor y aun así es optimista.",
+    "resumen": "Beni Sánchez es abogado fiscalista y fundador de Putos Impuestos. Viajó hasta Salamanca para explicar cuánto pagas de verdad en impuestos sin saberlo, por qué conviene montar una estructura fiscal antes de ser rico y no después, y por qué dice que España va a ir a peor, y eso que él es optimista con todo.",
     "guid": "02d80636-7158-4dbd-84b2-9905192e38ab",
     "fecha": "2026-06-09T06:00:00+02:00",
     "duracionSeg": 5580,
@@ -2947,11 +3121,11 @@
         "Cómo crear una SL paso a paso"
       ],
       [
-        1020,
+        1097,
         "La trampa de la SLU (unipersonal)"
       ],
       [
-        1200,
+        1280,
         "El gran secreto: estructura holding desde el inicio"
       ],
       [
@@ -2979,7 +3153,7 @@
         "¿España va a mejor o a peor?"
       ],
       [
-        2140,
+        2106,
         "¿Puedo autocontratarme en mi SL?"
       ],
       [
@@ -3003,7 +3177,7 @@
         "Juan Roig no tiene Mercadona"
       ],
       [
-        2550,
+        2504,
         "La estructura: ¿huevo o gallina?"
       ],
       [
@@ -3043,7 +3217,7 @@
         "¿Por qué pagar hospitales que no uso?"
       ],
       [
-        3710,
+        3815,
         "Los empresarios no son avariciosos"
       ],
       [
@@ -3067,7 +3241,7 @@
         "Estados privados y Liberland"
       ],
       [
-        4350,
+        4384,
         "¿Crees en Dios?"
       ],
       [
@@ -3075,7 +3249,7 @@
         "¿Qué haría Dios con los impuestos?"
       ],
       [
-        4680,
+        4714,
         "Las dos formas de dar"
       ],
       [
@@ -3092,7 +3266,7 @@
       ],
       [
         5000,
-        "Truco: residencia fiscal fuera, vivir en España"
+        "Residencia fiscal en otro país: la regla de los 183 días"
       ],
       [
         5040,
@@ -3119,6 +3293,7 @@
         "Despedida y promesa de podcast en Lanzarote"
       ]
     ],
+    "indicePropio": true,
     "transcripcion": null,
     "tema": "Dinero"
   },
@@ -3130,7 +3305,7 @@
     "bio": "Cofundador del grupo Globalia junto a su hermano y uno de los compradores de Air Europa cuando estaba en quiebra. El grupo reúne una cantidad enorme de empresas —Air Europa, Be Live Hotels, Groundforce— y factura más de 3.500 millones de euros al año. También fundaron Halcón Viajes, que acabaron vendiendo. Y todo empezó en el campo.",
     "titulo": "Antonio Hidalgo: «Del campo, a comprar Air Europa» (a los 78 años sigue al pie del cañón)",
     "tituloSeo": "Antonio Hidalgo, cofundador de Globalia",
-    "resumen": "Antonio Hidalgo salió del campo salmantino y acabó comprando Air Europa cuando estaba en quiebra. Junto a su hermano levantó el grupo Globalia, que hoy factura más de 3.500 millones de euros al año. En este episodio cuenta cómo se toma una decisión así y qué queda de aquel chaval después de todo.",
+    "resumen": "Antonio Hidalgo salió de un pueblo de Salamanca y acabó comprando Air Europa cuando estaba en quiebra. Junto a su hermano levantó el grupo Globalia, que hoy tiene más de 12.000 trabajadores. En este episodio cuenta cómo se toma una decisión así y qué queda de aquel chaval después de todo.",
     "keywords": [
       "Antonio Hidalgo Globalia",
       "entrevista Antonio Hidalgo",
@@ -3242,7 +3417,7 @@
       ],
       [
         2400,
-        "Tirando maletas con el presidente"
+        "El primero en tirar maletas en Matacán"
       ],
       [
         2580,
@@ -3281,7 +3456,7 @@
         "Cómo atraer buenos trabajadores"
       ],
       [
-        3710,
+        3813,
         "La compra de Viajes Ecuador"
       ],
       [
@@ -3377,6 +3552,7 @@
         "Despedida"
       ]
     ],
+    "indicePropio": true,
     "transcripcion": null,
     "tema": "Emprendimiento"
   },
@@ -3395,7 +3571,7 @@
     ],
     "titulo": "Carlos Adams: «Multipliqué mi dinero por 20 para dejarle a mis hijos un legado de libertad»",
     "tituloSeo": "Carlos Adams: dinero, legado y libertad",
-    "resumen": "Carlos Adams empezó desde cero en un entorno donde nadie hablaba de dinero y hoy está al frente de RACKS. En este episodio cuenta por qué multiplicar su patrimonio nunca fue el objetivo, sino el medio para dejarle a sus hijos algo que no se hereda: la libertad de elegir.",
+    "resumen": "Carlos Adams empezó desde cero en un entorno donde el consejo era gastarse el dinero, porque no sabes cuándo no lo vas a tener, y hoy está al frente de RACKS. En este episodio cuenta que se hizo emprendedor porque de pequeño le gustaban mucho los coches, y que al ser padre le cambió la perspectiva: el valor que quiere que defienda su familia es la libertad.",
     "keywords": [
       "Carlos Adams podcast",
       "entrevista Carlos Adams",
@@ -3435,7 +3611,7 @@
       ],
       [
         860,
-        "El Mustang que lo movió todo"
+        "Emprendedor porque le gustaban los coches"
       ],
       [
         930,
@@ -3622,6 +3798,7 @@
         "Despedida"
       ]
     ],
+    "indicePropio": true,
     "transcripcion": null,
     "tema": "Dinero"
   },
@@ -3670,12 +3847,12 @@
         "Primer cliente en Milanuncios y el síndrome del impostor"
       ],
       [
-        330,
-        "Tirarse a la piscina: enseñar lo que aún no sabes"
+        248,
+        "Estudiar enseñando: cómo María preparó la selectividad"
       ],
       [
-        390,
-        "Estudiar enseñando: cómo María preparó la selectividad"
+        330,
+        "Tirarse a la piscina: enseñar lo que aún no sabes"
       ],
       [
         450,
@@ -3691,7 +3868,7 @@
       ],
       [
         920,
-        "Cómo llamar a tus clientes y facturar desde cero"
+        "Llamar a tus clientes para venderles el modelo nuevo"
       ],
       [
         1320,
@@ -3706,7 +3883,7 @@
         "Qué necesitas para montar tu negocio desde cero (sin complicarlo)"
       ],
       [
-        1655,
+        1566,
         "Por qué filtra clientes y el modelo de comunidad"
       ],
       [
@@ -3794,7 +3971,7 @@
         "Mentalidad, manifestación y la visión matemática del \"dar para recibir\""
       ],
       [
-        4380,
+        4273,
         "Por probabilidad, ¿siempre se logra si persistes? Los matices"
       ],
       [
@@ -3810,6 +3987,7 @@
         "Mensaje final: sal del sistema y ayuda a los demás con lo que sabes"
       ]
     ],
+    "indicePropio": true,
     "transcripcion": null,
     "tema": "Emprendimiento"
   },
@@ -3879,7 +4057,7 @@
       ],
       [
         1130,
-        "Proyecto CryptoGB: 4 años de estudio en finanzas descentralizadas (DeFi)"
+        "Su «cripto EGB»: un curso propio de finanzas descentralizadas (DeFi)"
       ],
       [
         1257,
@@ -3975,7 +4153,7 @@
       ],
       [
         4059,
-        "Callar a la cabeza: La experiencia en el Norway Streaman"
+        "Callar a la cabeza: el triatlón al que iba sin ganas"
       ],
       [
         4317,
@@ -3994,6 +4172,7 @@
         "Recomendación final: Daniel Baeza y la newsletter de Montse"
       ]
     ],
+    "indicePropio": true,
     "transcripcion": null,
     "tema": "Dinero"
   },
@@ -4044,7 +4223,7 @@
       ],
       [
         510,
-        "El clic del emprendedor: Libertad vs. la nómina como \"droga\""
+        "El clic del emprendedor: algo propio y sin jefe"
       ],
       [
         676,
@@ -4139,6 +4318,7 @@
         "Propósito y autorrealización: La pirámide de Maslow en la práctica"
       ]
     ],
+    "indicePropio": true,
     "transcripcion": null,
     "tema": "Dinero"
   },
@@ -4156,6 +4336,10 @@
     "spotify": "https://open.spotify.com/episode/2fiJhFXrQb9isSTfrNdt0R",
     "audio": "https://anchor.fm/s/10643c02c/podcast/play/118800880/https%3A%2F%2Fd3ctxlq1ktw2nl.cloudfront.net%2Fstaging%2F2026-3-21%2F422529490-44100-2-c1d5d76d3b56a.mp3",
     "capitulos": [
+      [
+        0,
+        "Intro"
+      ],
       [
         120,
         "La importancia de la evolución del pensamiento y el cambio de opinión"
@@ -4341,6 +4525,7 @@
         "Despedida y agradecimientos finales a la comunidad"
       ]
     ],
+    "indicePropio": true,
     "transcripcion": null,
     "tema": "Historias de vida"
   },
@@ -4427,7 +4612,7 @@
       ],
       [
         1796,
-        "\"Contrata talento y despide rápido\": Una necesidad real"
+        "\"Contrata lento y despide rápido\": Una necesidad real"
       ],
       [
         1932,
@@ -4518,6 +4703,7 @@
         "Cierre del episodio y agradecimientos"
       ]
     ],
+    "indicePropio": true,
     "transcripcion": null,
     "tema": "Emprendimiento"
   },
@@ -4525,10 +4711,10 @@
     "id": "GAly3KAUJtI",
     "slug": "alfonso-testamentaria-inmospain-herencias",
     "invitado": "Alfonso",
-    "rolInvitado": "Fundador de Testamentaría e InmoSpain",
+    "rolInvitado": "Cofundador de Testamentaría y parte de InmoSpain, la inmobiliaria familiar",
     "titulo": "Expansión de negocios y herencias: El local donde abres tu negocio vale más que el negocio mismo",
     "tituloSeo": "Herencias y locales comerciales: errores comunes",
-    "resumen": "Alfonso es el fundador de Testamentaría e InmoSpain y empezó en la inmobiliaria de su familia. Explica por qué la ubicación de un local puede valer más que el propio negocio, cómo analizar una zona antes de abrir, y qué son el usufructo y la nuda propiedad, con los errores que cometen muchas familias por no haber organizado bien la herencia.",
+    "resumen": "Alfonso montó Testamentaría con otros dos socios y trabaja en InmoSpain, la inmobiliaria de su familia, donde empezó. Explica por qué, del 1 al 10, le pone un 10 a la ubicación de un local, cómo analizar una zona antes de abrir, y qué son el usufructo y la nuda propiedad, con los errores que cometen muchas familias por no haber organizado bien la herencia.",
     "guid": "81b3b269-a6f9-4aaf-8092-5dbb003615da",
     "fecha": "2026-04-07T17:55:02+02:00",
     "duracionSeg": 6444,
@@ -4629,7 +4815,7 @@
       ],
       [
         3194,
-        "Inversión inmobiliaria: Hipotecas inversas y compra a personas mayores"
+        "Inversión inmobiliaria: comprar la nuda propiedad a personas mayores"
       ],
       [
         3584,
@@ -4681,7 +4867,7 @@
       ],
       [
         6041,
-        "Lecciones tras una década: Humanidad, errores y satisfacción real"
+        "Lecciones tras ocho años: Humanidad, errores y satisfacción real"
       ],
       [
         6215,
@@ -4692,6 +4878,7 @@
         "Cierre del episodio y agradecimientos finales"
       ]
     ],
+    "indicePropio": true,
     "transcripcion": null,
     "tema": "Dinero"
   },
@@ -5090,10 +5277,10 @@
       ],
       [
         1986,
-        "Resultados actuales: Crecimiento del 160% y metas futuras"
+        "Resultados actuales: Crecimiento del 60% y metas futuras"
       ],
       [
-        2091,
+        2028,
         "La responsabilidad del líder con su equipo y sus familias"
       ],
       [
@@ -5113,7 +5300,7 @@
         "El dinero como una consecuencia de ayudar a los demás"
       ],
       [
-        2704,
+        2643,
         "Definición de libertad: Control sobre el tiempo y el lugar"
       ],
       [
@@ -5149,11 +5336,11 @@
         "Top 3 de inversiones: Crecimiento propio, entorno y negocio"
       ],
       [
-        4103,
+        4149,
         "Email Marketing: Estrategias reales para cerrar ventas"
       ],
       [
-        4211,
+        4262,
         "Ranking de efectividad comercial: Eventos, prospección y marca personal"
       ],
       [
@@ -5165,6 +5352,7 @@
         "Qué es la felicidad"
       ]
     ],
+    "indicePropio": true,
     "transcripcion": null,
     "tema": "Emprendimiento"
   },
@@ -5278,7 +5466,7 @@
       ],
       [
         2385,
-        "Crítica al coaching y la trampa de la positividad tóxica"
+        "Coaching y psicología: la trampa de los mensajes positivos"
       ],
       [
         2572,
@@ -5325,6 +5513,7 @@
         "Cierre del episodio"
       ]
     ],
+    "indicePropio": true,
     "transcripcion": null,
     "tema": "Psicología"
   },
@@ -5352,129 +5541,126 @@
     "capitulos": [
       [
         0,
-        "Introducción dinámica"
+        "Intro"
       ],
       [
-        77,
-        "Inicio del episodio: Tertulia sobre amor y San Valentín"
+        102,
+        "Bienvenida y el origen oscuro de San Valentín"
       ],
       [
-        181,
-        "El origen oscuro de la historia de San Valentín"
+        228,
+        "San Valentín: ¿capitalismo o romanticismo?"
       ],
       [
-        300,
-        "San Valentín: ¿Capitalismo o romanticismo legítimo?"
+        325,
+        "El amor como una planta: cuidado diario"
       ],
       [
-        400,
-        "El amor como una planta: La clave del cuidado diario"
+        414,
+        "Soledad y amor propio: más allá de la pareja"
       ],
       [
-        480,
-        "Soledad y amor propio: El amor más allá de la pareja"
+        467,
+        "Redes sociales: el riesgo de compararse"
       ],
       [
-        555,
-        "Redes sociales: El riesgo de las comparaciones constantes"
+        628,
+        "El peligro de dar por hecho las cosas"
       ],
       [
-        660,
-        "Comunicación asertiva y creación de espacios seguros"
+        815,
+        "La infancia y el apego: ansioso o evitativo"
       ],
       [
-        750,
-        "El peligro de dar por hecho las cosas en la relación"
+        964,
+        "¿Se puede cambiar el estilo de apego?"
       ],
       [
-        855,
-        "Cómo gestionar el miedo a la pérdida y el cambio"
-      ],
-      [
-        930,
-        "La infancia y su influencia en los estilos de apego"
-      ],
-      [
-        990,
-        "Tipos de apego: Ansioso, evitativo y la necesidad de control"
-      ],
-      [
-        1120,
-        "¿Se puede transformar el estilo de apego siendo adultos?"
-      ],
-      [
-        1210,
+        1042,
         "Herramientas y beneficios de un apego seguro"
       ],
       [
-        1280,
-        "¿Qué es el amor realmente? Vulnerabilidad y presencia"
+        1159,
+        "¿Qué es el amor realmente?"
       ],
       [
-        1385,
-        "Amor sano vs. Intensidad: La trampa de la dopamina"
+        1261,
+        "Amor sano vs. intensidad: la trampa de la dopamina"
       ],
       [
-        1510,
-        "Los 3 pilares del amor: Calma, claridad y seguridad"
+        1392,
+        "Los 3 pilares del amor: calma, claridad y seguridad"
       ],
       [
-        1580,
-        "Dinámicas semanales para fortalecer el vínculo de pareja"
+        1452,
+        "Un ejercicio para fortalecer la pareja"
       ],
       [
-        1660,
-        "Los 5 lenguajes del amor: Cómo dar y recibir afecto"
+        1547,
+        "Los 5 lenguajes del amor"
       ],
       [
-        1805,
-        "Finanzas y conversaciones clave antes de la convivencia"
+        1662,
+        "Finanzas en pareja: ¿juntas o separadas?"
       ],
       [
-        1995,
+        1749,
+        "Qué hablar antes de irse a vivir juntos"
+      ],
+      [
+        1839,
         "Los 4 jinetes del apocalipsis en las relaciones"
       ],
       [
-        2135,
-        "¿El amor duele? Desmontando mitos y reparando daños"
+        2007,
+        "¿El amor duele?"
       ],
       [
-        2235,
-        "Antídotos: Validación, respeto y reparación de conflictos"
+        2090,
+        "Antídotos: validación, respeto y reparación"
       ],
       [
-        2360,
-        "Idealización y cine: El impacto de las comedias románticas"
+        2215,
+        "Comedias románticas: el amor idealizado"
       ],
       [
-        2435,
-        "Amor vs. Costumbre: Cómo distinguir ambos sentimientos"
+        2296,
+        "¿Amor o costumbre? Cómo distinguirlos"
       ],
       [
-        2610,
-        "La decisión consciente de amar y elegir cada día"
+        2468,
+        "¿Amar es una decisión?"
       ],
       [
-        2780,
+        2614,
         "Cómo evitar el sesgo negativo en la pareja"
       ],
       [
-        2915,
+        2761,
         "Actividades en equipo para fomentar la intimidad"
       ],
       [
-        3010,
+        2837,
+        "El amor sano existe, pero no es perfecto"
+      ],
+      [
+        2882,
         "¿Por qué las relaciones duraban más tiempo antes?"
       ],
       [
-        3150,
-        "El triángulo del amor: Pasión, intimidad y compromiso"
+        3021,
+        "Triángulo del amor: pasión, intimidad y compromiso"
       ],
       [
-        3360,
-        "Autoestima y su impacto en la sostenibilidad del amor"
+        3216,
+        "Autoestima: ¿puedes amar si no te quieres?"
+      ],
+      [
+        3330,
+        "Despedida"
       ]
     ],
+    "indicePropio": true,
     "transcripcion": null,
     "tema": "Pareja y relaciones"
   },
@@ -5580,7 +5766,7 @@
         "El valor de pedir perdón y la importancia de la familia"
       ],
       [
-        2850,
+        2980,
         "Estrategia Level Up: Cómo destacar entre 800 personas"
       ],
       [
@@ -5632,6 +5818,7 @@
         "Cierre del episodio y despedida"
       ]
     ],
+    "indicePropio": true,
     "transcripcion": null,
     "tema": "Emprendimiento"
   },
@@ -5801,7 +5988,7 @@
     ],
     "titulo": "Neuropsicóloga de niños con dificultades del neurodesarrollo: Este es el mayor error al educar niños",
     "tituloSeo": "Eduarda Belmonte, neuropsicóloga: educar niños",
-    "resumen": "Eduarda Belmonte es neuropsicóloga y trabaja con niños con dificultades del neurodesarrollo. Llegó a la psicología clínica después de pasar por la ingeniería y la astrofísica. Explica cómo se manifiestan esas dificultades, por qué importa detectar a tiempo ciertas señales, qué papel tiene la familia y por qué muchas veces no se trata de corregir al niño, sino de comprenderlo y acompañarlo.",
+    "resumen": "Eduarda Belmonte es neuropsicóloga y trabaja con niños con dificultades del neurodesarrollo. En el colegio quería ser astrofísica y acabó en la psicología clínica. Explica cómo se manifiestan esas dificultades, por qué importa detectar a tiempo ciertas señales, qué papel tiene la familia y por qué muchas veces no se trata de corregir al niño, sino de comprenderlo y acompañarlo.",
     "guid": "970eb6e4-1fa6-47cf-9596-854bbfdc5c0c",
     "fecha": "2026-02-03T06:00:00+01:00",
     "duracionSeg": 4105,
@@ -5826,7 +6013,7 @@
       ],
       [
         242,
-        "Trayectoria: De la ingeniería y astrofísica a la psicología clínica"
+        "Trayectoria: quería ser astrofísica y acabó en psicología"
       ],
       [
         392,
@@ -5886,7 +6073,7 @@
       ],
       [
         2090,
-        "Tipos de terapia y el peligro de buscar procesos \"rápidos\""
+        "Tipos de terapia: ¿puede ser un proceso rápido?"
       ],
       [
         2300,
@@ -5914,7 +6101,7 @@
       ],
       [
         3111,
-        "Psicoterapia para padres: El entorno como centro del progreso infantil"
+        "¿Van también los padres a terapia?"
       ],
       [
         3346,
@@ -5925,10 +6112,11 @@
         "Reflexión sobre el propósito de vida, el Ikigai y la felicidad"
       ],
       [
-        3890,
+        3834,
         "Un consejo final: Escucha tus pensamientos y conócete"
       ]
     ],
+    "indicePropio": true,
     "transcripcion": null,
     "tema": "Psicología"
   },
@@ -5939,7 +6127,7 @@
     "rolInvitado": null,
     "titulo": "Empezamos a los 13 y 9 años después lo entendimos: el problema no es tu pareja, es tu forma de amar",
     "tituloSeo": "El problema no es tu pareja: tu forma de amar",
-    "resumen": "Enara Jiménez y José Luis Garavito (Selu) empezaron su relación a los 13 años y, 9 años después, cuentan lo que han entendido: muchas veces el problema no es la pareja, sino cómo hemos aprendido a amar. Hablan de los patrones emocionales que se repiten, de la comunicación y de mirarte a ti antes de señalar al otro.",
+    "resumen": "Enara Jiménez y José Luis Garavito (Selu) empezaron su relación cuando ella tenía 13 años y él 14 y, 9 años después, cuentan lo que han entendido: muchas veces el problema no es la pareja, sino cómo hemos aprendido a amar. Hablan de los patrones emocionales que se repiten, de la comunicación y de mirarte a ti antes de señalar al otro.",
     "guid": "61a519d1-2654-45c8-9285-3404cc71d20c",
     "fecha": "2026-01-27T06:00:00+01:00",
     "duracionSeg": 4607,
@@ -6077,7 +6265,7 @@
     "rolInvitado": null,
     "titulo": "Por qué ya no sabes quién eres y cómo volver a encontrarte",
     "tituloSeo": "Por qué ya no sabes quién eres: vuelve a ti",
-    "resumen": "Enara y Selu responden a las dos preguntas que siempre hacen a sus invitados y que ellos nunca habían contestado: qué es el propósito, si existe y cómo se encuentra. Y hablan de la desconexión con uno mismo: cómo entras en piloto automático, cumpliendo expectativas, rutinas y roles, hasta que un día sientes que estás perdido.",
+    "resumen": "Enara y Selu responden a las dos preguntas que siempre hacen a sus invitados y que ellos nunca habían contestado a fondo: qué es el propósito y qué es la felicidad. Y hablan de la desconexión con uno mismo: cómo entras en piloto automático, cumpliendo expectativas, rutinas y roles, hasta que un día sientes que estás perdido.",
     "guid": "f7858bb5-81db-4de9-9b7a-018f37b13ceb",
     "fecha": "2026-01-20T06:00:00+01:00",
     "duracionSeg": 4754,
@@ -6220,7 +6408,7 @@
     "id": "K8GfwFFRPa0",
     "slug": "ruben-fernandez-psicologo-deportivo-betis",
     "invitado": "Rubén Fernández",
-    "rolInvitado": "Psicólogo deportivo en la Fundación del Real Betis",
+    "rolInvitado": "Psicólogo deportivo, trabaja con niños en la Fundación del Real Betis",
     "enlaces": [
       {
         "nombre": "Instagram",
@@ -6230,7 +6418,7 @@
     ],
     "titulo": "Psicología deportiva con niños de barrios vulnerables: educar más allá del resultado",
     "tituloSeo": "Rubén Fernández: psicología deportiva e infancia",
-    "resumen": "Rubén Fernández es psicólogo deportivo en la Fundación del Real Betis, donde acompaña y entrena a niños y niñas a través del deporte y la intervención social. Cuenta su camino, con más de 300 horas de voluntariado, y habla de motivación, frustración, propósito y del valor del ejemplo cuando trabajas con infancia.",
+    "resumen": "Rubén Fernández es psicólogo deportivo y trabaja en la Fundación del Real Betis, donde acompaña y entrena a niños y niñas a través del deporte y la intervención social. Cuenta su camino, con más de 300 horas de voluntariado, y habla de motivación, frustración, propósito y del valor del ejemplo cuando trabajas con infancia.",
     "guid": "4ef1f66e-f950-4e11-abae-f5bcf5e1f04e",
     "fecha": "2026-01-13T06:00:00+01:00",
     "duracionSeg": 7585,
@@ -6374,7 +6562,105 @@
     "duracionSeg": 2688,
     "spotify": "https://open.spotify.com/episode/5dXuwSyQUFqBZCVEERQUSt",
     "audio": "https://anchor.fm/s/10643c02c/podcast/play/113390827/https%3A%2F%2Fd3ctxlq1ktw2nl.cloudfront.net%2Fstaging%2F2026-0-2%2F415350957-44100-2-b7a102aafbc81.mp3",
-    "capitulos": [],
+    "capitulos": [
+      [
+        0,
+        "Intro"
+      ],
+      [
+        101,
+        "Bienvenida y tertulia de cierre de año"
+      ],
+      [
+        217,
+        "Cuánto hemos facturado: 0 €"
+      ],
+      [
+        304,
+        "Vendimos el 2% del podcast por 2.340 €"
+      ],
+      [
+        380,
+        "Tres meses montando el podcast"
+      ],
+      [
+        436,
+        "¿Por qué no crece más rápido?"
+      ],
+      [
+        604,
+        "El síndrome del impostor"
+      ],
+      [
+        673,
+        "¿Cuánto cuesta el podcast al mes?"
+      ],
+      [
+        801,
+        "En Paralelo, madre de otros proyectos"
+      ],
+      [
+        891,
+        "Nace la agencia Garavit Studio"
+      ],
+      [
+        1031,
+        "Por qué ya solo somos dos"
+      ],
+      [
+        1152,
+        "Por qué nunca dejaría el podcast"
+      ],
+      [
+        1263,
+        "¿Qué planes hay para el podcast?"
+      ],
+      [
+        1390,
+        "Los clips que nos saca la IA"
+      ],
+      [
+        1467,
+        "Próximo objetivo: dos cámaras más"
+      ],
+      [
+        1663,
+        "¿Paramos a mitad de la grabación?"
+      ],
+      [
+        1752,
+        "Ojo: las cámaras se recalientan"
+      ],
+      [
+        1832,
+        "Los objetivos de Enara para 2026"
+      ],
+      [
+        1956,
+        "\"Nuestro problema es que actuamos bajo presión\""
+      ],
+      [
+        2060,
+        "¿Equilibrio o darlo todo un tiempo?"
+      ],
+      [
+        2197,
+        "La primera clienta de Garavit Studio"
+      ],
+      [
+        2349,
+        "Los objetivos de Selu para 2026"
+      ],
+      [
+        2535,
+        "Un santuario de animales en el campo"
+      ],
+      [
+        2624,
+        "Despedida"
+      ]
+    ],
+    "indicePropio": true,
     "transcripcion": null,
     "tema": "El podcast por dentro"
   },
@@ -6555,8 +6841,8 @@
   {
     "id": "XOgCqTf7VSM",
     "slug": "carmela-nutricion-integrativa-microbiota",
-    "invitado": "Carmela",
-    "rolInvitado": "Nutricionista",
+    "invitado": "Carmela García",
+    "rolInvitado": "Dietista integrativa",
     "enlaces": [
       {
         "nombre": "Instagram",
@@ -6566,7 +6852,7 @@
     ],
     "titulo": "Tu cuerpo no te está fallando: estás escuchando las señales equivocadas",
     "tituloSeo": "Nutricionista: qué te está diciendo tu cuerpo",
-    "resumen": "Carmela es nutricionista y mira la salud de forma integrativa: cómo comes, cómo duermes y cómo gestionas el estrés. Explica la microbiota sin complicaciones, por qué a veces estás inflamado o agotado sin saber el motivo, cómo influyen las emociones en lo que comes y qué pequeños hábitos diarios ayudan a sentirte mejor.",
+    "resumen": "Carmela García es dietista integrativa y mira la salud en conjunto: cómo comes, cómo duermes y cómo gestionas el estrés. Explica la microbiota sin complicaciones, por qué a veces estás inflamado o agotado sin saber el motivo, cómo influyen las emociones en lo que comes y qué pequeños hábitos diarios ayudan a sentirte mejor.",
     "guid": "9756f4b1-ee3b-44c3-ac6b-af7810e85b7d",
     "fecha": "2025-12-11T19:56:08+01:00",
     "duracionSeg": 7553,
@@ -6679,46 +6965,191 @@
     "audio": "https://anchor.fm/s/10643c02c/podcast/play/112139559/https%3A%2F%2Fd3ctxlq1ktw2nl.cloudfront.net%2Fstaging%2F2025-11-4%2F413750638-44100-2-9f79da5fac65a.mp3",
     "capitulos": [
       [
+        0,
+        "Intro"
+      ],
+      [
         64,
-        "Conocimiento gratuito, IA y primeros pasos emprendedores"
+        "Presentación de Pablo"
       ],
       [
-        720,
-        "Felicidad, propósito y consumo consciente"
+        149,
+        "Crecentia, su agencia de IA"
       ],
       [
-        1440,
-        "Historia de Crecentia y los inicios de Pablo"
+        210,
+        "Su equipo de Fortnite con 12 años"
       ],
       [
-        2100,
-        "Soft skills y liderazgo moderno"
+        318,
+        "Estudiar y emprender a la vez"
       ],
       [
-        2880,
-        "IA, agentes y el futuro del trabajo"
+        459,
+        "Cómo dejar de procrastinar"
       ],
       [
-        3600,
-        "Formación, delegación y cómo iniciar en IA"
+        646,
+        "¿Se puede aprender a emprender gratis?"
       ],
       [
-        4320,
-        "Emprendimiento real, procesos y expectativas"
+        694,
+        "Hábitos atómicos y desmaquillarse cada noche"
       ],
       [
-        5100,
-        "Comunicación, vergüenza y crecimiento personal"
+        781,
+        "Autónomo con 19 años"
       ],
       [
-        5520,
-        "Propósito, impacto y filosofía de vida"
+        860,
+        "Trabajar solo y saber delegar"
       ],
       [
-        6000,
-        "Cierre y despedida del episodio"
+        952,
+        "Cómo consiguió sus primeros clientes"
+      ],
+      [
+        1045,
+        "Un agente de ChatGPT para cada asignatura"
+      ],
+      [
+        1219,
+        "Que ChatGPT no te haga la pelota"
+      ],
+      [
+        1295,
+        "IA: un intento de contactar con Dios"
+      ],
+      [
+        1345,
+        "Por qué la IA se inventa cosas"
+      ],
+      [
+        1429,
+        "La inteligencia artificial viene de 1956"
+      ],
+      [
+        1653,
+        "Síndrome del impostor con 18 años"
+      ],
+      [
+        1803,
+        "Qué es BNI, el grupo de empresarios"
+      ],
+      [
+        1933,
+        "Vicepresidente y el más joven del grupo"
+      ],
+      [
+        2144,
+        "¿Qué debe tener un buen líder?"
+      ],
+      [
+        2250,
+        "Qué son las soft skills"
+      ],
+      [
+        2451,
+        "¿Por qué no nos atrevemos a emprender?"
+      ],
+      [
+        2556,
+        "El qué dirán cuando emprendes"
+      ],
+      [
+        2794,
+        "LinkedIn y la marca personal"
+      ],
+      [
+        2955,
+        "¿La IA nos quitará el trabajo?"
+      ],
+      [
+        3156,
+        "Automatizar las citas de una psicóloga"
+      ],
+      [
+        3321,
+        "¿Cómo usar la IA en la hostelería?"
+      ],
+      [
+        3442,
+        "Cómo escribir un buen prompt"
+      ],
+      [
+        3588,
+        "¿Puede la IA hacer una página web?"
+      ],
+      [
+        3653,
+        "Cómo empezar con las automatizaciones"
+      ],
+      [
+        3795,
+        "Empresas de una sola persona con IA"
+      ],
+      [
+        3854,
+        "Enseñar a mayores a usar el móvil"
+      ],
+      [
+        4153,
+        "El mensaje de una señora del curso"
+      ],
+      [
+        4272,
+        "El progreso no es un Lamborghini"
+      ],
+      [
+        4409,
+        "El ego cuando emprendes joven"
+      ],
+      [
+        4509,
+        "¿El dinero da la felicidad?"
+      ],
+      [
+        4609,
+        "La mentalidad española con el dinero"
+      ],
+      [
+        4768,
+        "¿Todos valemos para emprender?"
+      ],
+      [
+        4887,
+        "Perder el miedo a hablar en público"
+      ],
+      [
+        5206,
+        "Rodearse de gente buena, no por interés"
+      ],
+      [
+        5405,
+        "¿Cuál es la clave del éxito?"
+      ],
+      [
+        5541,
+        "¿Crees en el propósito?"
+      ],
+      [
+        5616,
+        "¿Crees en Dios?"
+      ],
+      [
+        5714,
+        "¿Qué es la felicidad?"
+      ],
+      [
+        5768,
+        "Qué libros recomienda Pablo"
+      ],
+      [
+        5888,
+        "Despedida"
       ]
     ],
+    "indicePropio": true,
     "transcripcion": null,
     "tema": "Emprendimiento"
   },
@@ -6745,85 +7176,234 @@
     "capitulos": [
       [
         0,
-        "Intro dinámica del episodio"
+        "Intro"
       ],
       [
-        186,
-        "Inicio del podcast y presentación de Julio"
+        127,
+        "Presentación de Julio"
+      ],
+      [
+        156,
+        "La mente de principiante"
       ],
       [
         252,
-        "Quién es Julio: polímata, curiosidad y conocimiento"
+        "\"No somos lo que hacemos\""
       ],
       [
-        600,
-        "La mente de principiante y la búsqueda de sabiduría"
+        377,
+        "El observador desapegado"
       ],
       [
-        1047,
-        "Libros que cambian vidas y las “puertas estelares”"
+        509,
+        "\"La emoción decide y la razón justifica\""
       ],
       [
-        1500,
-        "El valor de hacerse preguntas y la responsabilidad del saber"
+        737,
+        "La respiración consciente"
       ],
       [
-        1980,
-        "Tecnología, IA y el acceso universal al conocimiento"
+        1029,
+        "Biografía del silencio, de Pablo d'Ors"
       ],
       [
-        2520,
-        "Cómo pensar, estudiar y profundizar en temas complejos"
+        1241,
+        "Los nueve tipos de hambre"
       ],
       [
-        3300,
-        "Educación, vocación y crecer como aprendiz"
+        1509,
+        "Los cinco blancos que dejó de comer"
       ],
       [
-        4111,
-        "La etapa de abogado y el giro hacia lo espiritual"
+        1712,
+        "\"El deporte es un negocio\""
       ],
       [
-        4500,
-        "Religión, conventos y su vida dentro de la espiritualidad"
+        1817,
+        "¿Religión o espiritualidad?"
       ],
       [
-        4980,
-        "Movimientos juveniles y la foto con Juan Pablo II"
+        1967,
+        "Rosalía y las doctoras de la Iglesia"
       ],
       [
-        5700,
-        "La travesía interior y los “40 años del desierto”"
+        2198,
+        "¿Hay que viajar para tener cultura?"
       ],
       [
-        6300,
-        "Psicología transpersonal y filosofía integral"
+        2445,
+        "La taza y el resentimiento"
       ],
       [
-        7200,
-        "Desarrollo de la conciencia: cuerpo, mente y espíritu"
+        2670,
+        "¿Qué es el amor?"
       ],
       [
-        7920,
-        "El “loro interior” y el observador desapegado"
+        2952,
+        "Unamuno y volver a ser niños"
+      ],
+      [
+        3119,
+        "La sociedad del cansancio, de Han"
+      ],
+      [
+        3280,
+        "Cambridge Analytica: conquistar cabezas"
+      ],
+      [
+        3366,
+        "Tu tiempo y el cuento de las piedras"
+      ],
+      [
+        3555,
+        "Trabajar: \"con 4 horas te basta\""
+      ],
+      [
+        3814,
+        "De abogado al autoconocimiento"
+      ],
+      [
+        3972,
+        "2010, el año en que reventó"
+      ],
+      [
+        4153,
+        "La foto con Juan Pablo II"
+      ],
+      [
+        4241,
+        "Cuatro días en silencio"
+      ],
+      [
+        4562,
+        "¿Chocan espiritualidad y dinero?"
+      ],
+      [
+        4798,
+        "Empresas de triple impacto"
+      ],
+      [
+        5052,
+        "Ikigai: de Colón a Shackleton"
+      ],
+      [
+        5234,
+        "¿Qué es el dinero?"
+      ],
+      [
+        5360,
+        "\"La Agenda 2030 es un supermercado chino\""
+      ],
+      [
+        5539,
+        "Emprender después de los 50"
+      ],
+      [
+        5634,
+        "Los tercios de Flandes y tu mente"
+      ],
+      [
+        5740,
+        "Boomers y Z en la misma empresa"
+      ],
+      [
+        5915,
+        "Cómo acompaña a un CEO"
+      ],
+      [
+        6099,
+        "¿Por qué da tanto miedo la IA?"
+      ],
+      [
+        6195,
+        "Lo que WhatsApp sabe de ti"
+      ],
+      [
+        6292,
+        "¿De quién son tus datos?"
+      ],
+      [
+        6417,
+        "Paro, IA y renta básica universal"
+      ],
+      [
+        6624,
+        "Cohousing: jubilarse con amigos"
+      ],
+      [
+        6819,
+        "Repartir el valor con blockchain"
+      ],
+      [
+        7074,
+        "Bitcoin es la pista, no el coche"
+      ],
+      [
+        7232,
+        "Lo que viene es un parto"
+      ],
+      [
+        7455,
+        "Los imperios de la IA"
+      ],
+      [
+        7773,
+        "¿Sobran funcionarios con la IA?"
+      ],
+      [
+        7889,
+        "El chiste del abogado y la vaca"
+      ],
+      [
+        8109,
+        "¿Puede una IA dictar sentencia?"
+      ],
+      [
+        8208,
+        "¿Leyes hechas por una IA?"
+      ],
+      [
+        8384,
+        "El valor del trabajo manual"
       ],
       [
         8515,
-        "Kaizen, ikigai y hábitos para evolucionar"
+        "Los cinco libros que hay que leer"
       ],
       [
-        9190,
-        "Dominar la vocecita interna y la práctica del silencio"
+        8640,
+        "¿Y si no tuvieras que trabajar?"
       ],
       [
-        9964,
-        "¿Existe el propósito? Reflexión profunda de Julio"
+        8946,
+        "¿Qué les falta a los jóvenes?"
       ],
       [
-        10514,
-        "Cierre y despedida del episodio"
+        9224,
+        "Cómo callar al loro de tu cabeza"
+      ],
+      [
+        9398,
+        "El rosario como mantra"
+      ],
+      [
+        9504,
+        "¿Crees en el propósito?"
+      ],
+      [
+        9858,
+        "Ubuntu: \"soy porque somos\""
+      ],
+      [
+        10025,
+        "¿Qué es la felicidad?"
+      ],
+      [
+        10519,
+        "Despedida"
       ]
     ],
+    "indicePropio": true,
     "transcripcion": null,
     "tema": "Espiritualidad y propósito"
   },
@@ -6873,7 +7453,7 @@
         "Infancias difíciles, rol de víctima/agresor y sanar el apego"
       ],
       [
-        2368,
+        2300,
         "Trabajo, éxito y presencia con los hijos (debate Diego Dreyfus)"
       ],
       [
@@ -6885,11 +7465,11 @@
         "Romper el círculo vicioso: pequeñas acciones y “hazlo con miedo”"
       ],
       [
-        4157,
+        4102,
         "Sentido de la vida y la muerte: testimonios y espiritualidad"
       ],
       [
-        4560,
+        4263,
         "Lo importante en las relaciones y como es la individualidad en esta"
       ],
       [
@@ -6897,7 +7477,7 @@
         "Cómo mejorar la autoestima: hablarse bonito y autocompasión"
       ],
       [
-        5280,
+        5128,
         "El lado emprendedor de Andrea, como fue montárselo por sí misma"
       ],
       [
@@ -6909,7 +7489,7 @@
         "Libros recomendados para crecer y entenderte mejor"
       ],
       [
-        6480,
+        6385,
         "Los límites y cómo funcionan"
       ],
       [
@@ -6917,18 +7497,19 @@
         "Cómo se sintió Andrea en el podcast y balance de la charla"
       ],
       [
-        7187,
+        7010,
         "El propósito de vida y la presión por tenerlo claro desde joven"
       ],
       [
         7380,
-        "Aceptar sentirse perdido, vacío y en cambio constante"
+        "¿Qué es la felicidad?"
       ],
       [
         7650,
         "Despedida final y agradecimientos"
       ]
     ],
+    "indicePropio": true,
     "transcripcion": null,
     "tema": "Psicología"
   },
@@ -7017,7 +7598,7 @@
     "rolInvitado": null,
     "titulo": "El ego, la culpa y el perdón: así se transforma tu mente según Un Curso de Milagros",
     "tituloSeo": "Ego, culpa y perdón según Un Curso de Milagros",
-    "resumen": "Ricky, Selu y Enara hablan de espiritualidad sin cerrarse en ninguna religión, a partir de «Un curso de milagros». Por qué no soy feliz, qué es el amor o qué son los milagros: comparten puntos de vista y experiencias para entender un libro complejo, sin querer convencer a nadie.",
+    "resumen": "Ricky, Selu y Enara hablan de espiritualidad sin cerrarse en ninguna religión, a partir de «Un curso de milagros». El ego, la culpa, el perdón o qué son los milagros: comparten puntos de vista y experiencias para entender un libro complejo, sin querer convencer a nadie.",
     "guid": "d3fd27c7-9fdd-40df-b016-604d98ca67fe",
     "fecha": "2025-11-06T23:27:20+01:00",
     "duracionSeg": 4174,
@@ -7073,20 +7654,20 @@
         "Somos una sola esencia"
       ],
       [
-        1950,
-        "La duda y la fe"
+        1936,
+        "La ciencia y lo espiritual"
       ],
       [
-        2040,
-        "La ciencia y lo espiritual"
+        2030,
+        "La duda y la fe"
       ],
       [
         2160,
         "El miedo o el amor"
       ],
       [
-        2280,
-        "La responsabilidad interior"
+        2222,
+        "Cuando no tienes el dinero para hacerlo"
       ],
       [
         2400,
@@ -7099,6 +7680,18 @@
       [
         2468,
         "Aviso del equipo"
+      ],
+      [
+        2729,
+        "La espiritualidad es algo salvaje"
+      ],
+      [
+        3074,
+        "¿Puede el ego disfrazarse de espiritualidad?"
+      ],
+      [
+        3461,
+        "La culpa de enfadarte si eres espiritual"
       ],
       [
         3615,
@@ -7125,6 +7718,7 @@
         "Despedida final"
       ]
     ],
+    "indicePropio": true,
     "transcripcion": null,
     "tema": "Espiritualidad y propósito"
   },
@@ -7144,81 +7738,126 @@
     "capitulos": [
       [
         0,
-        "Intro dinámica (resumen del episodio)"
+        "Intro"
       ],
       [
-        116,
-        "Presentación y calentamiento del episodio"
+        82,
+        "Bienvenida y calentamiento del episodio"
       ],
       [
         247,
-        "Doble rasero entre hombres y mujeres: ¿por qué se percibe distinto?"
+        "Doble rasero entre hombres y mujeres"
       ],
       [
-        548,
-        "Debate inicial: matices y percepciones del feminismo actual"
+        401,
+        "¿Cómo era el machismo hace 50 años?"
       ],
       [
-        773,
+        591,
+        "Percepciones del feminismo actual"
+      ],
+      [
+        628,
+        "Clara Campoamor y la esencia del feminismo original"
+      ],
+      [
+        757,
         "El feminismo moderno y sus contradicciones"
       ],
       [
         1001,
-        "Energía femenina vs. energía masculina: equilibrio y confusión"
+        "Energía femenina vs. energía masculina"
       ],
       [
-        1151,
-        "Clara Campoamor y la esencia del feminismo original"
+        1161,
+        "La carga de las generaciones anteriores"
       ],
       [
-        1302,
+        1270,
+        "El sexo: de tabú a otro extremo"
+      ],
+      [
+        1300,
         "Pausa técnica: cámara y risas entre el equipo"
+      ],
+      [
+        1357,
+        "¿Volverá el equilibrio entre los extremos?"
       ],
       [
         1514,
         "¿Estar con una sola persona tapa carencias internas?"
       ],
       [
+        1609,
+        "¿Por qué ya no duramos como los abuelos?"
+      ],
+      [
         1696,
-        "Relaciones abiertas y libertad: ¿es sostenible no atarse a nadie?"
+        "Relaciones abiertas: ¿es sostenible no atarse?"
       ],
       [
-        1882,
-        "Transición hacia las relaciones modernas y su complejidad emocional"
+        1874,
+        "Lo que te atraía es lo que más te molesta"
       ],
       [
-        2094,
-        "Amistad vs. relación de pareja: límites, roles y vínculos reales"
+        2080,
+        "La pareja, espejo de lo que te falta"
       ],
       [
-        2341,
-        "Los acuerdos personales: redefiniendo la fidelidad"
+        2269,
+        "Amistad vs. relación de pareja"
       ],
       [
-        2543,
-        "La infidelidad como espejo emocional y aprendizaje personal"
+        2334,
+        "¿Amistad con sexo o pareja abierta?"
       ],
       [
-        2777,
-        "La influencia de la cultura y los medios en la idea del amor"
+        2535,
+        "Cerrarse por miedo a que te hagan daño"
+      ],
+      [
+        2725,
+        "La infidelidad como aprendizaje personal"
+      ],
+      [
+        2767,
+        "Ser libre y dejar de culpar al otro"
+      ],
+      [
+        2830,
+        "La camarera que le dejó el número al novio"
       ],
       [
         3056,
-        "Monogamia, deseo y honestidad emocional en la pareja"
+        "Monogamia y honestidad emocional en la pareja"
       ],
       [
-        3358,
-        "Gestión del apego y los celos en las relaciones modernas"
+        3088,
+        "¿Por qué duele tanto una infidelidad?"
+      ],
+      [
+        3232,
+        "¿Perdonarías una infidelidad?"
+      ],
+      [
+        3434,
+        "\"Ámala\": la lección de Los 7 hábitos"
       ],
       [
         3573,
         "Cierre y reflexión final del grupo"
       ],
       [
-        4021,
+        3769,
+        "La bombona de gas: ¿ayudar es ver débil?"
+      ],
+      [
+        4077,
         "Despedida"
       ]
     ],
+    "indicePropio": true,
     "transcripcion": null,
     "tema": "Pareja y relaciones"
   },
@@ -7226,7 +7865,7 @@
     "id": "o1T7mUJoH1c",
     "slug": "maria-meta-coaching-empresarial",
     "invitado": "María Meta",
-    "rolInvitado": "Coach empresarial",
+    "rolInvitado": "Coach mental y empresaria",
     "enlaces": [
       {
         "nombre": "Instagram",
@@ -7236,7 +7875,7 @@
     ],
     "titulo": "La fórmula META: el método de una empresaria para crear éxito y abundancia sin inversión",
     "tituloSeo": "María Meta: coaching empresarial y abundancia",
-    "resumen": "María Meta se dedica al coaching empresarial con una visión poco ortodoxa, en la que el dinero, la energía, el tiempo y las habilidades son piezas de un mismo juego interior. Ha vivido guerras, cambios de país, reinvenciones y muchos comienzos desde cero, y desde ahí habla de propósito, equilibrio y autoconocimiento.",
+    "resumen": "María Meta se dedica al coaching mental con una visión poco ortodoxa, en la que el dinero, la energía, el tiempo y las habilidades son piezas de un mismo juego interior. Ha vivido la guerra en Ucrania, cambios de país, reinvenciones y muchos comienzos desde cero, y desde ahí habla de propósito, equilibrio y autoconocimiento.",
     "guid": "edba6d7b-db11-4753-95a8-b7118728292b",
     "fecha": "2025-10-23T19:30:00+02:00",
     "duracionSeg": 3427,
@@ -7373,9 +8012,9 @@
   },
   {
     "id": "utcYM4sgSZ8",
-    "slug": "alessio-coppola-sindrome-de-charge",
+    "slug": "alessio-coppola-sindrome-de-char",
     "invitado": "Alessio Coppola",
-    "rolInvitado": "Investigador del síndrome de CHARGE",
+    "rolInvitado": "Investigador del síndrome de Char",
     "enlaces": [
       {
         "nombre": "Instagram",
@@ -7384,8 +8023,8 @@
       }
     ],
     "titulo": "Las enfermedades raras que nadie investiga y un joven que decidió hacerlo",
-    "tituloSeo": "Alessio Coppola: investigar el síndrome de CHARGE",
-    "resumen": "Alessio Coppola investiga el síndrome de CHARGE, una enfermedad rara, muy poco conocida y por eso poco financiada. Cuenta cómo es la vida detrás de un laboratorio, cómo trabajan estos grupos de investigación y por qué se dejó llevar por la pasión y no por lo económico, pudiendo elegir campos con mucho más capital, como el cáncer.",
+    "tituloSeo": "Alessio Coppola: investigar el síndrome de Char",
+    "resumen": "Alessio Coppola investiga el síndrome de Char, una enfermedad genética ultrarrara, muy poco conocida y por eso poco financiada. Cuenta cómo es la vida detrás de un laboratorio, cómo trabajan estos grupos de investigación y por qué se dejó llevar por la pasión y no por lo económico, pudiendo elegir campos con mucho más capital, como el cáncer.",
     "guid": "1fc2efa4-18a0-42e1-b394-742c1ee86966",
     "fecha": "2025-10-16T19:30:00+02:00",
     "duracionSeg": 5311,
@@ -7406,7 +8045,7 @@
       ],
       [
         510,
-        "Qué estudia su doctorado y explicación del síndrome de CHARGE"
+        "Qué estudia en su doctorado: el síndrome de Char"
       ],
       [
         660,
@@ -7418,7 +8057,7 @@
       ],
       [
         885,
-        "Casos reales y ¿Alguien más investiga esto?"
+        "Casos reales y muestras de pacientes"
       ],
       [
         990,
@@ -7506,15 +8145,15 @@
       ],
       [
         3960,
-        "Enfermedades raras en España y nivel de incidencia"
+        "Autismo: por qué parece que ahora hay más casos"
       ],
       [
         4080,
-        "Innovaciones en genética y medicina personalizada"
+        "Qué ha cambiado en el diagnóstico"
       ],
       [
         4200,
-        "Debate sobre inteligencia artificial y biotecnología"
+        "Cuánto influye la educación y si cree en el destino"
       ],
       [
         4380,
@@ -7529,6 +8168,7 @@
         "Mensaje final y despedida"
       ]
     ],
+    "indicePropio": true,
     "transcripcion": null,
     "tema": "Salud"
   },
@@ -7548,77 +8188,174 @@
     "capitulos": [
       [
         0,
-        "Intro (resumen del episodio)"
+        "Intro"
       ],
       [
         69,
-        "Inicio real del podcast: presentación y bienvenida"
+        "Bienvenida y presentación"
       ],
       [
-        180,
-        "Transparencia con la audiencia: cómo surgió esta tertulia"
+        175,
+        "Transparencia: cómo surgió esta tertulia"
       ],
       [
-        420,
-        "Por qué dejamos de subir contenido y qué aprendimos"
+        428,
+        "Por qué dejamos de subir contenido"
       ],
       [
-        600,
-        "Errores con las redes sociales y la cuenta anterior"
+        661,
+        "Errores con la cuenta anterior de Instagram"
       ],
       [
-        780,
-        "Empezar desde cero y redefinir el rumbo del proyecto"
+        781,
+        "Empezar desde cero con una cuenta nueva"
       ],
       [
-        1020,
-        "Teoría propia del algoritmo de las redes sociales"
+        845,
+        "216.000 seguidores y solo 500 visitas"
       ],
       [
-        1440,
-        "Nicho vs. autenticidad: el dilema de los temas en redes"
+        929,
+        "No compres una cuenta con seguidores"
       ],
       [
-        2100,
-        "La verdadera finalidad de En Paralelo y su mensaje"
+        1002,
+        "Teoría propia del algoritmo de las redes"
       ],
       [
-        2280,
-        "Planes futuros: web, nuevas redes y estructura del equipo"
+        1305,
+        "Un vídeo diario durante 3 meses"
       ],
       [
-        2400,
-        "Fijar límites realistas y sostener la constancia sin quemarse"
+        1348,
+        "Nicho vs. autenticidad: el dilema en redes"
       ],
       [
-        2580,
-        "Coste y esfuerzo real de mantener un podcast independiente"
+        1585,
+        "¿Se crece más rápido con un nicho?"
       ],
       [
-        2820,
-        "Reinicio del equipo: qué pasó con Henry y el Dream Team"
+        1741,
+        "¿Vende más Ibai o Tengo un plan?"
       ],
       [
-        3300,
-        "Qué cambia y qué se mantiene en esta nueva etapa"
+        1989,
+        "Piensa a qué público quieres llegar"
       ],
       [
-        3540,
-        "Cómo hacer crecer un podcast desde cero (ideas y estrategias)"
+        2133,
+        "La verdadera finalidad de En Paralelo"
       ],
       [
-        4800,
-        "Dinámica final: nuevas ideas, sorteos y propuestas"
+        2224,
+        "Por qué se llama En Paralelo"
       ],
       [
-        5640,
-        "Cierre espontáneo y mensaje final a la audiencia"
+        2258,
+        "Planes futuros: web y nuevas redes"
       ],
       [
-        5880,
-        "Despedida y agradecimiento final"
+        2372,
+        "Fijar límites realistas sin quemarse"
+      ],
+      [
+        2402,
+        "¿Cuánto cuesta montar un podcast?"
+      ],
+      [
+        2554,
+        "¿Hace falta saber de vídeo para empezar?"
+      ],
+      [
+        2714,
+        "Levantarse a las 6 para grabar"
+      ],
+      [
+        2805,
+        "El Dream Team: cómo empezó En Paralelo"
+      ],
+      [
+        3004,
+        "Qué pasó con Henry"
+      ],
+      [
+        3423,
+        "Qué cambia y qué se mantiene ahora"
+      ],
+      [
+        3548,
+        "Cómo hacer crecer un podcast desde cero"
+      ],
+      [
+        3583,
+        "¿Cómo se gana dinero con un podcast?"
+      ],
+      [
+        3700,
+        "Con 148 seguidores, ¿por dónde se empieza?"
+      ],
+      [
+        3825,
+        "Crecer con creadores de tu tamaño"
+      ],
+      [
+        3986,
+        "Cómo proponer una colaboración por DM"
+      ],
+      [
+        4187,
+        "¿Meter a alguien más en el proyecto?"
+      ],
+      [
+        4416,
+        "¿Vender un porcentaje del podcast?"
+      ],
+      [
+        4560,
+        "¿Merece la pena una cámara mejor?"
+      ],
+      [
+        4646,
+        "Lo más importante: crecer en redes"
+      ],
+      [
+        4688,
+        "No vender nada que no compraríamos"
+      ],
+      [
+        4783,
+        "El dinero que rechazamos"
+      ],
+      [
+        4923,
+        "Nuevas ideas: flyers y códigos QR"
+      ],
+      [
+        5062,
+        "¿Repartir flyers es invasivo?"
+      ],
+      [
+        5450,
+        "¿Qué te transmite el nombre En Paralelo?"
+      ],
+      [
+        5686,
+        "Cierre espontáneo y mensaje final"
+      ],
+      [
+        5722,
+        "Venir de espectador a una grabación"
+      ],
+      [
+        5758,
+        "El sorteo para el seguidor 712"
+      ],
+      [
+        5937,
+        "Despedida"
       ]
     ],
+    "indicePropio": true,
     "transcripcion": null,
     "tema": "El podcast por dentro"
   },
@@ -7626,7 +8363,7 @@
     "id": "O1pHB3Iqosc",
     "slug": "freddy-pena-waterpolo-natacion",
     "invitado": "Freddy Peña",
-    "rolInvitado": "Campeón nacional de waterpolo y entrenador de natación",
+    "rolInvitado": "Exjugador de la selección de waterpolo de Venezuela y entrenador de natación",
     "enlaces": [
       {
         "nombre": "Instagram",
@@ -7636,7 +8373,7 @@
     ],
     "titulo": "Campeón nacional y entrenador: la verdad de dejar huella y las acciones que convierten el dolor en gloria",
     "tituloSeo": "Freddy Peña: del waterpolo a dejar huella",
-    "resumen": "Freddy Peña fue jugador profesional de waterpolo, campeón nacional y pasó por la selección de Venezuela, y es entrenador profesional de natación. Cuenta que los logros deportivos no son su mayor trofeo, sino acompañar a sus alumnos y verlos crecer, y comparte lo que ha aprendido de la vida, la pasión y la humildad.",
+    "resumen": "Freddy Peña jugó al waterpolo en la selección de Venezuela y es entrenador profesional de natación. Cuenta que los logros deportivos no son su mayor trofeo, sino acompañar a sus alumnos y verlos crecer, y comparte lo que ha aprendido de la vida, la pasión y la humildad.",
     "guid": "c1112f74-0323-4591-9614-b28ca04705ad",
     "fecha": "2025-09-25T19:30:00+02:00",
     "duracionSeg": 8111,
@@ -7645,97 +8382,186 @@
     "capitulos": [
       [
         0,
-        "Intro y presentación del episodio"
+        "Intro"
       ],
       [
-        128,
-        "Inicio del podcast – presentación de Freddy Peña"
+        126,
+        "Presentación de Freddy Peña"
       ],
       [
-        206,
+        207,
         "Infancia y primeros pasos en la natación"
       ],
       [
-        347,
+        287,
         "Descubrimiento del waterpolo y primeros campeonatos"
       ],
       [
-        420,
+        393,
         "Selección nacional de Venezuela y etapa como jugador"
       ],
       [
-        540,
-        "Inicio en la docencia deportiva y primeros trabajos como entrenador"
+        442,
+        "Inicio en la docencia deportiva"
+      ],
+      [
+        593,
+        "Fundación del club DAM"
       ],
       [
         657,
-        "Fundación del club DAM y experiencias en la gestión deportiva"
+        "La gestión del Club Casa Italia"
       ],
       [
-        885,
-        "Historias personales con alumnos y la huella del entrenador"
+        874,
+        "Historias personales con alumnos"
       ],
       [
-        1290,
-        "Últimos años como jugador y transición total a entrenador"
+        1059,
+        "La huella del entrenador"
       ],
       [
-        1470,
+        1224,
+        "Últimos años como jugador y paso a entrenador"
+      ],
+      [
+        1396,
+        "Los sacrificios familiares del deporte"
+      ],
+      [
+        1469,
         "La exigencia técnica y científica de la natación"
       ],
       [
-        1680,
-        "Anécdotas Personales y motivación personal"
+        1698,
+        "¿Cuándo supo que lo suyo era el agua?"
       ],
       [
-        1980,
-        "Manejo de la disciplina, la adolescencia y las tentaciones sociales"
+        1803,
+        "Quedarse fuera del Mundial a los 21"
       ],
       [
-        2400,
-        "Rutinas de entrenamiento en la selección y sacrificios personales"
+        1947,
+        "La presión de competir con 10 años"
       ],
       [
-        2625,
-        "Como mantenerse en la disciplina"
+        2147,
+        "Disciplina, adolescencia y tentaciones sociales"
       ],
       [
-        2940,
-        "El proceso de planificación de entrenamientos y ciclos"
+        2253,
+        "Rutinas de entrenamiento en la selección"
       ],
       [
-        3510,
-        "Como es el entrenamiento de los jóvenes de élite"
+        2473,
+        "Qué come un nadador de élite"
       ],
       [
-        4440,
-        "Como es el apoyo del estado a la natación"
+        2624,
+        "Cómo mantenerse en la disciplina"
       ],
       [
-        4590,
-        "Las prioridades para ser un deportista de Élite"
+        2881,
+        "Planificación de entrenamientos y ciclos"
       ],
       [
-        5730,
+        2938,
+        "¿Es más dura la natación que el fútbol?"
+      ],
+      [
+        3073,
+        "Cómo se ve el talento en el agua"
+      ],
+      [
+        3213,
+        "\"Tu hijo no es Michael Phelps\""
+      ],
+      [
+        3491,
+        "Cómo es el entrenamiento de los jóvenes de élite"
+      ],
+      [
+        3780,
+        "¿Qué necesita un niño para la élite?"
+      ],
+      [
+        4018,
+        "¿Se puede llegar a élite empezando tarde?"
+      ],
+      [
+        4170,
+        "¿Soñó con ir a las olimpiadas?"
+      ],
+      [
+        4443,
+        "Cómo es el apoyo del Estado a la natación"
+      ],
+      [
+        4610,
+        "Las prioridades para ser un deportista de élite"
+      ],
+      [
+        4824,
+        "\"Si vas a hacer algo, hazlo bien\""
+      ],
+      [
+        5000,
+        "Lo que le enseñó la natación"
+      ],
+      [
+        5452,
+        "Para qué sirve entrenar en altura"
+      ],
+      [
+        5513,
+        "Emigrar de Venezuela a Ecuador"
+      ],
+      [
+        5728,
         "Adaptación tras el COVID y cambios de vida"
       ],
       [
-        6360,
-        "Que hace mantener una actitud positiva"
+        6019,
+        "Llamarse igual que tu padre"
       ],
       [
-        7020,
-        "Reflexiones sobre propósito, disciplina y ayudar a otros"
+        6334,
+        "Qué hace mantener una actitud positiva"
       ],
       [
-        7080,
-        "Como te puede transformar la pérdida de un familiar"
+        6536,
+        "Consejo si vives amargado en tu trabajo"
       ],
       [
-        7950,
-        "Despedida y cierre del podcast"
+        6805,
+        "Cómo no llevarse el trabajo a casa"
+      ],
+      [
+        7079,
+        "Cómo te puede transformar la pérdida de un familiar"
+      ],
+      [
+        7331,
+        "Ser un padre presente"
+      ],
+      [
+        7521,
+        "¿Crees en el propósito?"
+      ],
+      [
+        7616,
+        "Cómo encontrar tu propósito"
+      ],
+      [
+        7776,
+        "¿Qué es la felicidad?"
+      ],
+      [
+        7921,
+        "Despedida"
       ]
     ],
+    "indicePropio": true,
     "transcripcion": null,
     "tema": "Historias de vida"
   },
@@ -7773,101 +8599,202 @@
     "capitulos": [
       [
         0,
-        "Introducción dinámica y resumen del episodio para captar la atención del público"
+        "Intro"
       ],
       [
-        135,
-        "Inicio del podcast real y presentación del invitado, Mateo Serrano"
+        134,
+        "Presentación de Mateo Serrano"
       ],
       [
-        219,
-        "Mateo se presenta y define su filosofía de educación canina"
-      ],
-      [
-        385,
-        "La diferencia entre adiestramiento y educación canina"
+        384,
+        "Diferencia entre adiestrar y educar"
       ],
       [
         494,
-        "Las expectativas de los humanos sobre los perros y la importancia de la comunicación"
+        "Lo que esperamos de un perro"
       ],
       [
-        745,
-        "La importancia de los límites y cómo ponerlos de manera correcta"
+        743,
+        "Los límites y cómo ponerlos"
       ],
       [
         920,
-        "¿Por qué Mateo se dedica a la educación canina? Su historia personal"
+        "¿Por qué se dedica a la educación canina?"
       ],
       [
-        1114,
-        "La historia de su madre y la asociación \"De Hecho con Perros\""
+        1115,
+        "Su madre y la asociación Con Perros"
       ],
       [
-        1168,
-        "Cómo se formó y por qué nunca quiso ser veterinario"
+        1177,
+        "Por qué nunca quiso ser veterinario"
       ],
       [
-        1423,
-        "Anécdota sobre un examen y la confianza entre el perro y el dueño"
+        1398,
+        "El examen y la confianza con tu perro"
       ],
       [
-        2338,
-        "El peligro de los collares de castigo y la educación canina amable"
+        1833,
+        "Por qué su madre dejó la terapia con perros"
       ],
       [
-        2575,
-        "La importancia de las expectativas en el comportamiento del perro"
+        2248,
+        "Si mueve la cola, ¿está contento?"
       ],
       [
-        3050,
-        "La venta de animales: una visión ética y las razas genéticamente modificadas"
+        2363,
+        "Collares de ahogo: lo que no va a hacer"
       ],
       [
-        3753,
-        "La genética, la frustración y la secuencia de caza en los perros"
+        2461,
+        "Por qué en casa olvida lo aprendido"
       ],
       [
-        4518,
-        "Esterilización, abandono y la responsabilidad de los dueños"
+        2681,
+        "Su cruzada contra el \"siéntate\""
       ],
       [
-        4568,
-        "El papel de las redes sociales y las expectativas poco realistas que crean sobre tener un perro"
+        3020,
+        "¿Cuándo separar a un cachorro de su madre?"
       ],
       [
-        6005,
-        "Cómo lidiar con los perros que se asustan con los petardos o las tormentas"
+        3238,
+        "Consejos si te llega un cachorro"
       ],
       [
-        9005,
-        "El gruñido como herramienta de comunicación y la importancia de no inhibirlo"
+        3566,
+        "¿Los perros pequeños son de piso?"
       ],
       [
-        9424,
-        "El peligro de los juegos de pelota en razas obsesivas"
+        3659,
+        "Genética, frustración y secuencia de caza"
       ],
       [
-        9762,
-        "Asumir riesgos innecesarios y la importancia de ajustar las expectativas"
+        4146,
+        "¿Cuál es la vida ideal de un perro?"
       ],
       [
-        10623,
-        "Los estudios detrás de la creación de razas 'toy' y gigantes"
+        4431,
+        "¿Cuántas horas puede estar solo un perro?"
       ],
       [
-        10769,
-        "La creencia de que los perros vienen a enseñarnos algo"
+        4486,
+        "Abandono y responsabilidad de los dueños"
       ],
       [
-        11218,
-        "El perro de asistencia: ¿un trabajo o una vida de calidad?"
+        4565,
+        "Redes sociales y expectativas irreales"
       ],
       [
-        11487,
-        "Reflexión final: qué podemos aprender de los animales y el gran desaprovechamiento de nuestras capacidades como especie"
+        4866,
+        "¿Es más feliz un perro con jardín?"
+      ],
+      [
+        5074,
+        "¿Cuántas veces hay que sacar al perro?"
+      ],
+      [
+        5282,
+        "Los botones para que tu perro \"hable\""
+      ],
+      [
+        5711,
+        "Castración: decidir con información"
+      ],
+      [
+        6216,
+        "La adolescencia del perro"
+      ],
+      [
+        6483,
+        "La solución es una cría responsable"
+      ],
+      [
+        6952,
+        "La venta de animales: una visión ética"
+      ],
+      [
+        7114,
+        "Adoptar un perro: lo que no te cuentan"
+      ],
+      [
+        7355,
+        "El perro de asistencia: ¿trabajo o buena vida?"
+      ],
+      [
+        7856,
+        "¿Drogan a los perros antidroga?"
+      ],
+      [
+        8251,
+        "Qué hacer si se pierde tu perro"
+      ],
+      [
+        8548,
+        "Miedo a petardos y tormentas"
+      ],
+      [
+        8953,
+        "El gruñido como forma de comunicar"
+      ],
+      [
+        9262,
+        "¿Perros en terrazas, sí o no?"
+      ],
+      [
+        9375,
+        "El peligro de la pelota en razas obsesivas"
+      ],
+      [
+        9590,
+        "¿Es normal que un perro no juegue?"
+      ],
+      [
+        9822,
+        "Ajustar las expectativas con tu perro"
+      ],
+      [
+        10146,
+        "¿Puedo tocar a un perro que no conozco?"
+      ],
+      [
+        10432,
+        "Cómo reconocer a un buen criador"
+      ],
+      [
+        10621,
+        "Cómo se crean las razas toy y gigantes"
+      ],
+      [
+        10761,
+        "¿Los perros vienen a enseñarnos algo?"
+      ],
+      [
+        10890,
+        "¿Crees en el propósito?"
+      ],
+      [
+        10917,
+        "Consejo a quien se siente perdido"
+      ],
+      [
+        11098,
+        "Vivir el presente, como los perros"
+      ],
+      [
+        11329,
+        "¿Qué es la felicidad?"
+      ],
+      [
+        11491,
+        "Qué podemos aprender de los animales"
+      ],
+      [
+        11552,
+        "Despedida"
       ]
     ],
+    "indicePropio": true,
     "transcripcion": null,
     "tema": "Animales"
   },
@@ -7919,7 +8846,7 @@
       ],
       [
         2400,
-        "Adicciones, suicidio y cómo la psicología aborda estos temas"
+        "Adolescencia, porros y adicciones"
       ],
       [
         3120,
@@ -7974,6 +8901,7 @@
         "Despedida del podcast y agradecimientos"
       ]
     ],
+    "indicePropio": true,
     "transcripcion": null,
     "tema": "Psicología"
   },
@@ -8032,7 +8960,7 @@
         "Economías que fluyen y cultura del regateo"
       ],
       [
-        4117,
+        4159,
         "Propósito personal: familia y naturaleza"
       ],
       [
@@ -8048,6 +8976,7 @@
         "Cierre: propósitos en comentarios + despedida"
       ]
     ],
+    "indicePropio": true,
     "transcripcion": null,
     "tema": "Emprendimiento"
   },
@@ -8065,13 +8994,207 @@
     ],
     "titulo": "Golpe temprano y colegio masónico: cómo crecí sin padre y transformé la pérdida y el luto en fuerza",
     "tituloSeo": "Henry Sandoval: crecer sin padre y el duelo",
-    "resumen": "Henry Sandoval, peruano de 24 años y parte del primer equipo de En Paralelo, cuenta cómo la ausencia de su padre y la pérdida más dura de su vida marcaron su camino. Habla de su infancia, de lo que aprendió en un colegio masónico y de cómo convirtió el dolor y el luto en motivación.",
+    "resumen": "Henry Sandoval, peruano de 24 años y parte del primer equipo de En Paralelo, cuenta cómo la ausencia de su padre y la muerte de su abuela, la pérdida más dura de su vida, marcaron su camino. Habla de su infancia, de lo que aprendió en un colegio masónico y de cómo convirtió el dolor y el luto en motivación.",
     "guid": "2039a6ad-d968-44c6-809b-49cb4b6a0f38",
     "fecha": "2025-08-14T19:30:01+02:00",
     "duracionSeg": 7230,
     "spotify": "https://open.spotify.com/episode/1ZJ57ZS1lk16dFcWzxwAuP",
     "audio": "https://anchor.fm/s/10643c02c/podcast/play/106868437/https%3A%2F%2Fd3ctxlq1ktw2nl.cloudfront.net%2Fstaging%2F2025-7-14%2F405666478-44100-2-fa12e8258df77.mp3",
-    "capitulos": [],
+    "capitulos": [
+      [
+        0,
+        "Intro"
+      ],
+      [
+        119,
+        "Por qué grabamos este episodio dos veces"
+      ],
+      [
+        282,
+        "Bienvenida y una invitada especial"
+      ],
+      [
+        446,
+        "Presentación de Henry"
+      ],
+      [
+        587,
+        "Crecer sin su padre en casa"
+      ],
+      [
+        659,
+        "Criarse rodeado de energía femenina"
+      ],
+      [
+        740,
+        "¿Cómo afecta no tener figura paterna?"
+      ],
+      [
+        799,
+        "¿Te sentiste el hombre de la casa?"
+      ],
+      [
+        929,
+        "El nieto favorito de su abuela"
+      ],
+      [
+        1176,
+        "La pérdida de su abuela"
+      ],
+      [
+        1484,
+        "Colegio nuevo en pleno duelo"
+      ],
+      [
+        1594,
+        "¿Cómo seguir adelante tras una pérdida?"
+      ],
+      [
+        1718,
+        "Los domingos de parrillada en familia"
+      ],
+      [
+        1864,
+        "Una familia que te respalda"
+      ],
+      [
+        1992,
+        "Emigrar de Perú a España a estudiar"
+      ],
+      [
+        2092,
+        "Por qué los domingos le ponen triste"
+      ],
+      [
+        2184,
+        "Mantener unida a la familia"
+      ],
+      [
+        2321,
+        "\"Me volví frío, muy frío\""
+      ],
+      [
+        2418,
+        "¿Por qué cuesta decir te amo?"
+      ],
+      [
+        2564,
+        "¿Cuánto tarda en llegar el amor?"
+      ],
+      [
+        2889,
+        "¿Se le dice te amo a un amigo?"
+      ],
+      [
+        3046,
+        "¿Por quién haces las cosas?"
+      ],
+      [
+        3195,
+        "Actos de servicio: otra forma de querer"
+      ],
+      [
+        3488,
+        "¿Es normal tener empleada en Latinoamérica?"
+      ],
+      [
+        3728,
+        "¿Qué significa para ti la muerte?"
+      ],
+      [
+        3800,
+        "Su amigo imaginario de niño"
+      ],
+      [
+        3981,
+        "¿Existen el cielo y el infierno?"
+      ],
+      [
+        4081,
+        "\"Tengo más de lo que merezco\""
+      ],
+      [
+        4316,
+        "¿Y si no existiera la Biblia?"
+      ],
+      [
+        4419,
+        "Un colegio masónico en Lima"
+      ],
+      [
+        4485,
+        "¿Qué es la masonería?"
+      ],
+      [
+        4591,
+        "Masonería: ¿religión, secta o filosofía?"
+      ],
+      [
+        4705,
+        "Invitado a ser masón con 14 años"
+      ],
+      [
+        4761,
+        "¿Crees en algo más allá?"
+      ],
+      [
+        4967,
+        "¿Qué le motiva para seguir adelante?"
+      ],
+      [
+        5008,
+        "Dejar la universidad por Bélgica"
+      ],
+      [
+        5145,
+        "¿Qué es la felicidad?"
+      ],
+      [
+        5205,
+        "Dejar de ser materialista"
+      ],
+      [
+        5424,
+        "La primera bandeja como camarero"
+      ],
+      [
+        5646,
+        "¿Le darías todo a tu hijo?"
+      ],
+      [
+        5831,
+        "Limpiar ventanas por una guitarra"
+      ],
+      [
+        5966,
+        "Consejo para perseguir tus sueños"
+      ],
+      [
+        6175,
+        "Atrévete aunque te equivoques"
+      ],
+      [
+        6276,
+        "Vivir con el qué hubiese pasado"
+      ],
+      [
+        6388,
+        "Perder el miedo a las primeras veces"
+      ],
+      [
+        6604,
+        "Fin de las entrevistas al equipo"
+      ],
+      [
+        6783,
+        "Perder la vergüenza ante la cámara"
+      ],
+      [
+        7075,
+        "Despedida"
+      ]
+    ],
+    "indicePropio": true,
     "transcripcion": null,
     "tema": "Historias de vida"
   },
@@ -8089,7 +9212,7 @@
     ],
     "titulo": "Del miedo a la paz: Lo que vivió cuando se atrevió a hablar con su padre fallecido",
     "tituloSeo": "Selu: hablar con su padre después de su muerte",
-    "resumen": "José Luis Garavito, Selu, se sienta al otro lado en uno de los primeros episodios de En Paralelo y cuenta su historia: el arte, la fe, el amor, el miedo y una conexión muy especial con su padre, incluso después de su muerte. También habla de la sensibilidad, de la necesidad de validación y de por qué decidió crear aunque a veces no lo entiendan.",
+    "resumen": "José Luis Garavito, Selu, se sienta al otro lado en uno de los primeros episodios de En Paralelo y cuenta su historia: la fe, el amor, el miedo y una conexión muy especial con su padre, incluso después de su muerte. También habla de por qué se hizo vegano, de las constelaciones familiares, de la reencarnación y de si la espiritualidad se lleva mal con el dinero.",
     "guid": "8a4edbf4-2737-4244-ab7e-9f132f2e6c74",
     "fecha": "2025-07-31T20:30:00+02:00",
     "duracionSeg": 6980,
@@ -8098,53 +9221,182 @@
     "capitulos": [
       [
         0,
-        "Inicio y presentación de Selu"
+        "Intro"
       ],
       [
-        36,
-        "¿Qué es para él la espiritualidad?"
+        89,
+        "Presentación de Selu"
       ],
       [
-        164,
-        "Cómo vivió la muerte de su padre y su conexión actual con él"
+        269,
+        "¿A qué se dedica? A ser José Luis"
       ],
       [
-        377,
-        "La primera vez que sintió a Dios de verdad"
+        344,
+        "Por qué usa zapatos barefoot"
       ],
       [
-        640,
-        "Cuestionando la religión sin perder la fe"
+        656,
+        "Los zapatos que parecen pies de pato"
       ],
       [
-        890,
-        "¿Dios habla o es tu mente? Cómo saberlo"
+        982,
+        "Por qué es vegano (y no es por pena)"
       ],
       [
-        1102,
-        "Cómo aprendió a confiar en su intuición"
+        1171,
+        "¿La Biblia permite comer carne?"
       ],
       [
-        1273,
-        "La sensibilidad como superpoder (aunque a veces duela)"
+        1315,
+        "¿Un Dios que castiga o un Dios que ama?"
       ],
       [
-        1458,
-        "Por qué crear desde el corazón aunque te dé vergüenza"
+        1428,
+        "¿Por qué nos peleamos por las creencias?"
       ],
       [
-        1701,
-        "La necesidad de validación y el juicio de los demás"
+        1494,
+        "\"Soy vegano, pero no me identifico como vegano\""
       ],
       [
-        1930,
-        "Cómo encontró paz soltando la necesidad de ser entendido"
+        1673,
+        "Soltar el ego: dudar hasta de tu nombre"
       ],
       [
-        2108,
-        "Reflexión final y agradecimiento"
+        1723,
+        "¿Hay que aislarse para tener paz?"
+      ],
+      [
+        1865,
+        "¿Por qué cuesta tanto estar solo?"
+      ],
+      [
+        2115,
+        "¿Te irías un año a un monte?"
+      ],
+      [
+        2157,
+        "Reencarnación: ¿vivimos varias vidas?"
+      ],
+      [
+        2347,
+        "\"Tú tienes 300 y pico de vidas\""
+      ],
+      [
+        2491,
+        "Dos gemelos, dos vidas opuestas"
+      ],
+      [
+        2746,
+        "¿Repites lo que viviste o haces lo contrario?"
+      ],
+      [
+        2890,
+        "Tres manzanillas y una teoría de las vidas"
+      ],
+      [
+        3061,
+        "Su infancia: aprendió a leer con 3 años"
+      ],
+      [
+        3178,
+        "El libro de Tony Robbins que le marcó"
+      ],
+      [
+        3241,
+        "Qué son las constelaciones familiares"
+      ],
+      [
+        3562,
+        "¿Qué se siente en una constelación familiar?"
+      ],
+      [
+        3845,
+        "De no llorar a llorar con las películas"
+      ],
+      [
+        3918,
+        "Jorge Carrasco y Un curso de milagros"
+      ],
+      [
+        3965,
+        "El viernes que cambió la fiesta por un curso"
+      ],
+      [
+        4340,
+        "Decir que sí por pura curiosidad"
+      ],
+      [
+        4435,
+        "Constelaciones familiares con Playmobil"
+      ],
+      [
+        4519,
+        "El muñeco que Enara puso en medio"
+      ],
+      [
+        4910,
+        "¿Cómo se mantiene tan tranquilo?"
+      ],
+      [
+        4998,
+        "Consejo a quien se come la cabeza"
+      ],
+      [
+        5123,
+        "Ver las cosas desde el amor, no desde el miedo"
+      ],
+      [
+        5209,
+        "¿Cómo se sale de un bucle?"
+      ],
+      [
+        5367,
+        "Perder a su padre con 18 años"
+      ],
+      [
+        5443,
+        "Duelo: ¿asimilarlo o taparlo?"
+      ],
+      [
+        5546,
+        "¿Nos acompañan los que ya no están?"
+      ],
+      [
+        5619,
+        "Una decisión que no tomó a la ligera"
+      ],
+      [
+        5853,
+        "Cuando volvió a oír la voz de su padre"
+      ],
+      [
+        5990,
+        "El mensaje que le dejó su padre"
+      ],
+      [
+        6046,
+        "\"No es algo que hacer por diversión\""
+      ],
+      [
+        6292,
+        "¿Se puede ser espiritual y ambicioso?"
+      ],
+      [
+        6583,
+        "¿Selu es introvertido?"
+      ],
+      [
+        6809,
+        "Por qué crear tu marca personal"
+      ],
+      [
+        6944,
+        "Despedida"
       ]
     ],
+    "indicePropio": true,
     "transcripcion": null,
     "tema": "Historias de vida"
   },
@@ -8162,7 +9414,7 @@
     ],
     "titulo": "Vegana y espiritual a los 22 años: Lo que entendió sobre elegir desde el amor y no desde el miedo",
     "tituloSeo": "Enara Jiménez: vegana y espiritual a los 22",
-    "resumen": "Enara Jiménez Martínez, presentadora de En Paralelo, cuenta cómo pasó de Lanzarote a Salamanca, cómo volverse vegana cambió su forma de verse a sí misma y por qué cree que elegir desde el amor, y no desde el miedo, es la clave para vivir en paz. También habla de felicidad, de educación canina y de si salir de fiesta vale la pena.",
+    "resumen": "Enara Jiménez Martínez, presentadora de En Paralelo, cuenta cómo pasó de Lanzarote a Salamanca, cómo se fue haciendo vegana desde pequeña y por qué para ella ser feliz es estar en paz y vivir de acuerdo con tus valores. También hablamos de elegir desde el amor y no desde el miedo, de educación canina y de si salir de fiesta vale la pena.",
     "guid": "b4c0cb89-5209-4bd1-9033-e968b911a5cd",
     "fecha": "2025-07-24T20:30:00+02:00",
     "duracionSeg": 5254,
@@ -8171,53 +9423,154 @@
     "capitulos": [
       [
         0,
-        "Presentación de Enara y su lado más personal"
+        "Intro"
       ],
       [
-        158,
-        "Cómo fue mudarse de Lanzarote a Salamanca para empezar de cero"
+        75,
+        "Presentación de Enara"
       ],
       [
-        403,
-        "¿Quién es Enara? Su personalidad y lo que más la define"
+        230,
+        "Hacer un podcast para perder la vergüenza"
       ],
       [
-        612,
-        "Historia real: cómo pasó de comer carne a ser vegana"
+        299,
+        "Mudarse de Lanzarote a Salamanca"
       ],
       [
-        917,
-        "Mitos del veganismo: salud, suplementos y comida “imitación”"
+        535,
+        "¿Quién es Enara? Lo que más la define"
       ],
       [
-        1174,
-        "¿Ser vegano te hace más espiritual? Debate sobre conciencia y amor a los animales"
+        640,
+        "Cómo pasó de comer carne a ser vegana"
       ],
       [
-        1453,
-        "Hipocresía y consumo: ¿vale la pena hacer algo aunque no seas 100% coherente?"
+        691,
+        "Los cangrejos que no volvió a comer"
       ],
       [
-        1873,
-        "Qué mueve a Enara cada día: su gran sueño con los animales"
+        787,
+        "Hacerse vegetariana a los 15 años"
       ],
       [
-        2032,
-        "Rescate de Nala y cómo la educación canina cambió su visión"
+        939,
+        "Mitos del veganismo"
       ],
       [
-        4505,
-        "La clave de Enara para ser feliz sin depender de nada externo"
+        991,
+        "¿Qué come un vegano además de lechuga?"
       ],
       [
-        4775,
-        "¿Salir de fiesta es diversión real o una forma de evadirte?"
+        1041,
+        "24 horas siendo vegano: la prueba de Ricky"
       ],
       [
-        5039,
-        "Cierre y reflexión final: lo que Enara espera de este podcast"
+        1101,
+        "¿Por qué imitan la carne los veganos?"
+      ],
+      [
+        1267,
+        "¿Ser vegano te hace más espiritual?"
+      ],
+      [
+        1463,
+        "¿Es hipócrita defender animales y comer carne?"
+      ],
+      [
+        1734,
+        "Salvar 10.000 animales al día comiendo carne"
+      ],
+      [
+        1944,
+        "Qué mueve a Enara: su sueño con los animales"
+      ],
+      [
+        2031,
+        "Estudiar auxiliar de veterinaria"
+      ],
+      [
+        2154,
+        "El rescate de Nala y la educación canina"
+      ],
+      [
+        2235,
+        "Nala: 30 kilos y cree que pesa 2"
+      ],
+      [
+        2341,
+        "Ser feliz sin depender de nada externo"
+      ],
+      [
+        2551,
+        "Tu pareja tiene que ser tu equipo"
+      ],
+      [
+        2642,
+        "\"Es que nadie me conoce. Qué bien\""
+      ],
+      [
+        2829,
+        "Sus tatuajes y lo que significan"
+      ],
+      [
+        3058,
+        "Consejo para ser feliz en el proceso"
+      ],
+      [
+        3159,
+        "¿Qué hacer si no te gusta tu trabajo?"
+      ],
+      [
+        3304,
+        "\"Las cosas no son ni buenas ni malas\""
+      ],
+      [
+        3561,
+        "Lo que más admira de su madre"
+      ],
+      [
+        3795,
+        "Consejo a quien quiere irse y tiene miedo"
+      ],
+      [
+        3872,
+        "El momento perfecto no existe"
+      ],
+      [
+        3959,
+        "Detrás de cámaras: grabamos con móviles"
+      ],
+      [
+        4088,
+        "Elegir desde el amor o desde el miedo"
+      ],
+      [
+        4251,
+        "¿Salir de fiesta es diversión o evadirse?"
+      ],
+      [
+        4377,
+        "¿Te hace feliz la fiesta o tus amigos?"
+      ],
+      [
+        4601,
+        "¿Necesitas beber para divertirte?"
+      ],
+      [
+        4717,
+        "Caminar por el monte o salir de fiesta"
+      ],
+      [
+        4800,
+        "Cierre: lo que Enara espera del podcast"
+      ],
+      [
+        5034,
+        "Despedida"
       ]
     ],
+    "indicePropio": true,
     "transcripcion": null,
     "tema": "Historias de vida"
   },
@@ -8235,7 +9588,7 @@
     ],
     "titulo": "Joven migrante a los 18 años: Cómo tomar decisiones sin miedo y que siempre te salgan bien",
     "tituloSeo": "Ricardo Bermúdez: emigrar solo a los 18 años",
-    "resumen": "Ricardo José Bermúdez dejó Venezuela con solo 18 años y 600 euros en el bolsillo para empezar de cero en España. En el primer episodio de En Paralelo, del que entonces era presentador, cuenta por qué emigró, su primer trabajo, su vida en Salamanca y cómo toma decisiones sin miedo.",
+    "resumen": "Ricardo José Bermúdez dejó Venezuela con solo 18 años y 600 euros en el bolsillo para empezar de cero en España. En el primer episodio de En Paralelo, del que entonces era presentador, cuenta por qué emigró, su primer trabajo, su vida en Salamanca y cómo toma decisiones aunque le den miedo.",
     "guid": "325f29c5-4e7f-4363-ae58-d7677a626f4c",
     "fecha": "2025-07-17T21:30:11+02:00",
     "duracionSeg": 4123,
@@ -8244,73 +9597,138 @@
     "capitulos": [
       [
         0,
-        "Introducción y presentación del podcast"
+        "Intro"
       ],
       [
-        80,
+        68,
+        "Presentación del podcast"
+      ],
+      [
+        209,
         "¿Quién es Riqui? Su historia personal y metas"
       ],
       [
-        310,
+        313,
         "Por qué emigró: amor, familia y sueños"
       ],
       [
-        510,
+        471,
         "La amistad que inspiró este podcast"
       ],
       [
-        660,
+        657,
         "Primer trabajo en España y vida en Salamanca"
       ],
       [
-        825,
+        756,
         "Salamanca vs Barcelona: ¿por qué volvió?"
       ],
       [
-        930,
+        807,
         "La anécdota en el aeropuerto de Maiquetía"
       ],
       [
-        1080,
+        1085,
         "El control en Barajas: casi lo devuelven a Venezuela"
       ],
       [
-        1290,
+        1343,
         "El consejo en el avión que le cambió la vida"
       ],
       [
-        1540,
-        "Reflexión: estudiar, sueños y lo que realmente importa"
+        1528,
+        "Estudiar, sueños y lo que realmente importa"
       ],
       [
-        1790,
-        "Miedos antes de emigrar y la frase que le quitó el miedo: “Lo peor que puede pasar es volver”"
+        1651,
+        "¿Hace falta estudiar para ser alguien?"
       ],
       [
-        2060,
-        "Por qué hacer las cosas por amor siempre funciona mejor"
+        1738,
+        "Miedos antes de emigrar"
       ],
       [
-        2380,
-        "Actitud positiva en trabajos duros: entrenar paciencia y empatía"
+        1910,
+        "¿Por qué pensó en emigrar a Suecia?"
       ],
       [
-        2710,
-        "Consejos para jóvenes: cómo mantener la motivación a largo plazo"
+        1952,
+        "Llegar a España con 600 euros"
       ],
       [
-        3855,
+        2015,
+        "El amigo que le tendió la mano"
+      ],
+      [
+        2104,
+        "La frase que le quitó el miedo"
+      ],
+      [
+        2188,
+        "El miedo nunca se va, hazlo igual"
+      ],
+      [
+        2243,
+        "Gracias a su entorno es quien es"
+      ],
+      [
+        2423,
+        "Grabar sin editor y durmiendo 4 horas"
+      ],
+      [
+        2495,
+        "Por qué hacer las cosas por amor funciona mejor"
+      ],
+      [
+        2581,
+        "Las desventajas de actuar por ego"
+      ],
+      [
+        2768,
+        "Hacerlo por pasión y no por dinero"
+      ],
+      [
+        2953,
+        "Actitud positiva en trabajos duros"
+      ],
+      [
+        3041,
+        "Entrenar la paciencia y la empatía"
+      ],
+      [
+        3197,
+        "Consejos para jóvenes: mantener la motivación"
+      ],
+      [
+        3303,
+        "Nunca olvides tu objetivo a futuro"
+      ],
+      [
+        3377,
+        "\"¿Por qué estoy llevando bandejas?\""
+      ],
+      [
+        3528,
+        "Te lo dice alguien de 21 años"
+      ],
+      [
+        3652,
+        "Quédate con lo que te sirva"
+      ],
+      [
+        3836,
         "¿Qué busca Riqui con este podcast y por qué lo hace?"
       ],
       [
-        3990,
-        "Reflexión final y mensaje para quienes sueñan con empezar de cero"
+        3929,
+        "Que le sirva a una sola persona"
       ],
       [
-        4050,
-        "Cierre y agradecimientos"
+        4054,
+        "Despedida"
       ]
     ],
+    "indicePropio": true,
     "transcripcion": null,
     "tema": "Historias de vida"
   }

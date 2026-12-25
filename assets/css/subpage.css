@@ -979,6 +979,8 @@
   color: var(--text-primary);
 }
 .ep-pregunta .ep-minuto { margin-bottom: 18px; }
+.ep-pregunta .ep-nota { margin-bottom: 20px; font-weight: 500; color: var(--text-primary); }
+.ep-nota a { color: var(--neon-yellow); font-weight: 700; }
 .ep-minuto button {
   min-height: 44px;
   padding: 0;

@@ -98,7 +98,8 @@ if (require.main === module) (async () => {
     const copiado = episodios.find(o => o !== ep && indice.length > 5 && JSON.stringify((o.capitulos || []).slice(1, 6)) === JSON.stringify(indice.slice(1, 6)));
     if (copiado && copiado.capitulos !== ep.capitulos) {
       console.log(`  ojo: «${ep.titulo}» lleva publicado el índice de «${copiado.titulo}»`);
-    } else if (indice.length > 2) ep.capitulos = indice;
+    // "indicePropio": el publicado no cuadra con lo que se oye y aquí se ha rehecho. No se pisa
+    } else if (indice.length > 2 && !ep.indicePropio) ep.capitulos = indice;
     ep.audio = (item.match(/<enclosure[^>]* url="([^"]+)"/) || [])[1] || null;
     if (!ep.spotify) {
       try { ep.spotify = (await pedir(campo(item, 'link'))).url.split('?')[0]; } catch (e) { /* se queda el enlace al programa */ }

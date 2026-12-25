@@ -119,7 +119,8 @@ const enBloque = datos => JSON.stringify(datos, null, 2).split('\n').map(l => ' 
 // Lo que alguien preguntaría a Google o a un chat, contestado con lo que se dice en el episodio
 // y el minuto exacto. Cada respuesta se entiende sola: es lo que un buscador puede citar. Todo
 // sale de la transcripción, nunca de memoria: contenido/episodios.json, campo "respuestas",
-// [{ p: pregunta, r: respuesta, cita: frase literal (si la hay), t: segundo en que se dice }].
+// [{ p: pregunta, r: respuesta, cita: frase literal (si la hay), t: segundo en que se dice,
+//    nota: una línea nuestra debajo, que no es del episodio (el teléfono 024) }].
 function bloqueRespuestas(ep) {
   if (!ep.respuestas) return '';
   const deTertulia = !ep.invitado || ep.tertulia;
@@ -134,7 +135,8 @@ function bloqueRespuestas(ep) {
             <summary><h3>${esc(q.p)}</h3></summary>
             <p>${esc(q.r)}</p>
             ${q.cita ? `<blockquote>«${esc(q.cita)}»</blockquote>
-            ` : ''}<p class="ep-minuto">${minutoDe(q)}</p>
+            ` : ''}<p class="ep-minuto">${minutoDe(q)}</p>${q.nota ? `
+            <p class="ep-nota">${esc(q.nota).replace(/\b024\b/, '<a href="tel:024">024</a>')}</p>` : ''}
           </details>`).join('')}
         </div>
 `;

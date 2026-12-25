@@ -19,6 +19,7 @@ Todo sale de `contenido/episodios.json` con `npm run publicar`. Ningún dato se 
 | `respuestas` | «En corto»: preguntas con respuesta, cita y minuto | — |
 | `bio`, `enlaces` | Quién es, y su web o Instagram | `Person`; `sameAs` solo con lo que sea de la persona |
 | `capitulos` | Índice; cada línea pone el vídeo en su minuto | `Clip` dentro de `VideoObject` |
+| `indicePropio` | El índice publicado no cuadraba y aquí está corregido: `npm run episodios` no lo pisa | — |
 | `tituloSeo` | Título de la pestaña, con « \| Podcast En Paralelo» | — |
 
 Además, en todas: quién lo hace, dónde y desde cuándo, con la misma frase. **Hay otros podcasts
@@ -39,9 +40,12 @@ llamados «En Paralelo»**, y sin eso no hay forma de saber cuál es este.
 ## Con cada episodio nuevo
 
 1. `npm run episodios`, repasar lo que trae y quitar la marca de `borrador`.
-2. Escribir la biografía y las respuestas.
-3. `npm run publicar`, subirlo y esperar a que esté en línea.
-4. `npm run avisar`: avisa a Bing y a los demás (IndexNow) solo de lo que ha cambiado.
+2. Comprobar que cada línea del índice cae donde se habla de eso:
+   `node ~/.claude/herramientas/indices/comprobar.mjs rss <nombre>`. En diciembre de 2026, 39 de 55 tenían
+   alguna mal.
+3. Escribir la biografía y las respuestas.
+4. `npm run publicar`, subirlo y esperar a que esté en línea.
+5. `npm run avisar`: avisa a Bing y a los demás (IndexNow) solo de lo que ha cambiado.
    `npm run avisar -- --ensayo` enseña qué mandaría, sin mandar nada.
 
 La portada («Lo último»), el sitemap, `llms.txt` y la página 404 se ponen al día solos.
@@ -60,7 +64,7 @@ La portada («Lo último»), el sitemap, `llms.txt` y la página 404 se ponen al
   en los dos, el informe de apariciones en respuestas de IA.
 - Preguntar lo mismo cada mes a un chat con búsqueda y apuntar si sale la web. Por ejemplo: «por qué se
   quedó Globalia con Air Europa», «podcast hecho en Salamanca sobre emprendimiento y espiritualidad»,
-  «merece la pena un retiro de pareja», «podcast sobre el síndrome de CHARGE». El 25 de diciembre de
+  «merece la pena un retiro de pareja», «podcast sobre el síndrome de Char». El 25 de diciembre de
   2026 no salía en ninguna.
 
 ## Fuentes
