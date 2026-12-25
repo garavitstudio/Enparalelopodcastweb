@@ -142,13 +142,13 @@ Fluidez con CPU ÷6 y gráfica por software, una pasada y con el ordenador compa
 Primer pintado de la portada (`primer-pintado.mjs`: CPU ÷4 y 4G lenta, cinco pasadas alternas), sin medir la
 cinta al arrancar: de 3,17-4,07 s (mediana 3,58) a 2,81-3,09 (mediana 3,07).
 
-**Ctrl+F5 y bajar rápido nada más verse algo** (`frio.mjs`, medianas de 2 a 4 pasadas alternadas, gráfica de verdad):
+**Ctrl+F5 y bajar rápido nada más verse algo** (`frio.mjs`, medianas de 3 pasadas alternadas, gráfica de verdad):
 
 | Portada | Fotogramas por segundo | Peor parón | Pantalla vacía mientras baja (de media · en el peor momento) |
 |---|---|---|---|
 | PC 1920×950, producción → ahora | 54 → 59 | 50 → 34 ms | 33 % · 57 % → 1 % · 17 % |
-| Pantalla 4K, producción → ahora | 53 → 58 | 67 → 67 ms | 43 % · 66 % → 1 % · 21 % |
-| Primera visita en PC, producción → ahora | 53 → 56 | 66 → 64 ms | 34 % · 56 % → 0 % · 3 % |
+| Pantalla 4K, producción → ahora | 54 → 57 | 67 → 33 ms | 43 % · 64 % → 1 % · 21 % |
+| Primera visita en PC, producción → ahora | 52 → 57 | 67 → 48 ms | 34 % · 56 % → 0 % · 8 % |
 | Móvil, CPU ÷4 y gráfica por software, ahora | 56 | 50 ms | 0 % · 14 % |
 
 En la primera visita, lo que queda es la gráfica preparando los resplandores de neón (`drop-shadow`): sin ellos el peor
