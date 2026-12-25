@@ -943,7 +943,7 @@
   display: flex;
   align-items: center;
   min-height: 56px;
-  padding: 12px 6px;
+  padding: 12px 0;
   cursor: pointer;
   list-style: none;
 }
@@ -968,10 +968,10 @@
   transition: color 0.2s ease;
 }
 .ep-pregunta summary:hover h3 { color: var(--neon-yellow); }
-.ep-pregunta p { max-width: 46em; margin: 0 6px 14px; line-height: 1.7; color: rgba(240, 240, 240, 0.78); }
+.ep-pregunta p { max-width: 46em; margin: 0 0 14px; line-height: 1.7; color: rgba(240, 240, 240, 0.78); }
 .ep-pregunta blockquote {
   max-width: 44em;
-  margin: 0 6px 10px;
+  margin: 0 0 10px;
   padding: 2px 0 2px 16px;
   border-left: 2px solid var(--neon-yellow);
   font-style: italic;
@@ -1005,11 +1005,13 @@
   line-height: 1.45;
   color: var(--text-primary);
 }
+/* Los 6 px de más son del fondo amarillo: el texto cae en la línea del titular */
 .ep-indice button {
   display: flex;
-  width: 100%;
+  width: calc(100% + 12px);
   min-height: 44px;
   align-items: center;
+  margin: 0 -6px;
   padding: 9px 6px;
   border: 0;
   background: none;
