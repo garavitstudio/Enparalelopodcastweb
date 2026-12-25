@@ -1,7 +1,16 @@
 # En Paralelo · web del podcast
 
 Sitio oficial de **EN PARALELO** (Enara Jiménez y José Luis "Selu").
-HTML estático puro, sin framework y sin build. Vercel + dominio propio.
+HTML estático, sin framework, con un paso de compilación propio desde el 2026-12-16
+(`npm run publicar`, ver «Compilación»). Vercel + dominio propio.
+
+> [!danger] A 2026-12-25, lo nuevo está en la rama `repaso-diciembre`, sin publicar
+> Rendimiento, 55 fichas de episodio, SEO y el lelo nuevo: todo commiteado ahí y repasado. `main`
+> local lleva solo `6c54dff`, la fase 1, **con fallos que arregla lo de después: no se sube suelto**.
+> Publicar es pasar la rama entera a `main` y hacer `push`, con el OK de Selu; después,
+> `npm run avisar`. Estado y pendientes: [`docs/rendimiento.md`](docs/rendimiento.md).
+> **Nada de `git add -A`:** lo que salga sin commitear en este fichero y en `docs/` es de otras
+> sesiones y no se sube sin que Selu lo decida (el repo es público). `CLAUDE.md` va con `git add -p`.
 
 | | |
 |---|---|
@@ -22,15 +31,36 @@ Dos vías, y conviene no mezclarlas sin saberlo:
 - **`git push` a `main`** → despliega solo por la integración de Git.
 - **`vercel deploy --prod`** desde la carpeta → sube lo que hay en local.
 
-El token de Selu está en `Documents\Trasteando con claude\Vercel\Tokens.txt`.
+El token de Selu está fuera del repo, en su ordenador (la ruta, en el cerebro).
 Se lee de ahí en cada uso; no se escribe en ningún fichero del repo.
 
-## Scripts
+## Compilación
 
-`npm run publicar` = genera las páginas de episodio y versiona los assets.
-El cache-bust es obligatorio: en `vercel.json` todo lo de `/assets` se sirve
-como `immutable` durante un año, así que sin cambiar la URL el navegador no
-vuelve a pedir el archivo aunque su contenido sea otro.
+**`npm run publicar` antes de cada commit.** En orden: imágenes (`build-imagenes.cjs`),
+páginas de episodio (`build-episodios.cjs`), piezas comunes (`build-paginas.cjs`),
+paquetes de CSS y JS (`build-assets.cjs`), sitemap (`build-sitemap.cjs`) y versiones
+(`cache-bust-assets.cjs`). Al final repasa todas las páginas y, si algo está roto,
+dice **«NO PUBLICAR»**.
+
+- **Se edita en `assets/css/` y `assets/js/`.** La web pide `assets/dist/`, que se
+  genera: no se toca a mano.
+- **Carga, cabecera y pie se escriben una sola vez** en `piezas.cjs` y
+  `contenido/_pie.html`. En las páginas hechas a mano van entre marcas
+  `<!--[pieza] …-->` y `<!--[/pieza]-->`, y lo de dentro se reescribe al publicar.
+  Las de episodio se generan enteras desde `contenido/`.
+- **Versiones por huella de contenido**, también dentro del CSS y el JS
+  (`versiones.cjs`). Es obligatorio: todo `/assets` se sirve `immutable` un año, así
+  que sin cambiar la URL el navegador no vuelve a pedir un archivo cambiado.
+- `npm run miniaturas` vuelve a bajar las miniaturas de YouTube.
+- **Episodio nuevo: `npm run episodios`.** Lo trae del RSS a `contenido/episodios.json` como
+  `borrador`; se repasan título, tema y resumen, se quita la marca y se publica. Avisa si el índice
+  por minutos es el de otro episodio.
+- `npm run avisar`, **solo después de desplegar**: manda las direcciones a los buscadores (IndexNow).
+- `make-logo.cjs` regenera `logo-neon.svg` **sin optimizar** (8 KB → 27 KB): pasar
+  svgo con precisión 2 después.
+- Las reglas de rendimiento (el «pulso», qué no se anima, sin desenfoque en táctil)
+  y su porqué: [`docs/rendimiento.md`](docs/rendimiento.md). Banco de pruebas: fuera
+  del repo, en `~\.claude\herramientas\banco-web`.
 
 ---
 

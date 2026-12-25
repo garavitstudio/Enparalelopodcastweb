@@ -2,7 +2,8 @@
 
 Repaso de fluidez, carga e indexación pedido el 2026-12-07: que la web vaya fluida en
 móviles de gama muy baja y con poca red, sin perder su estética (CRT, glitch, lelo).
-Trabajado el 2026-12-07 (commit `6c54dff`) y el 2026-12-16 y 17 (sin commitear a 2026-12-20).
+Trabajado el 2026-12-07 (commit `6c54dff`), el 2026-12-16 y 17 (`c5f11d4`) y el 2026-12-25, con una
+revisión adversarial de cinco revisores. Todo está en la rama `repaso-diciembre`, sin publicar.
 Lo que falta está al final.
 
 ## Decisiones
@@ -15,7 +16,10 @@ Lo que falta está al final.
 | **En táctil, sin `backdrop-filter` ni sombras exteriores** (tintes más opacos, `--glass-shadow` solo con un filo interior sin desenfoque) | El desenfoque y cualquier sombra con difuminado, incluso `inset 0 1px 1px`, van por la vía lenta de la GPU. En una GPU floja eran la mayor parte del trabajo |
 | **El fondo, sin canvas:** grano en `body::before` con `grano.png` de 128 px, líneas fijas, barrido a saltos | Estrenar un `<canvas>` bloqueaba el hilo ~150 ms reales al arrancar (×4 en Lighthouse) |
 | **Vídeo fantasma tardío:** arranca 1 s después de `load` y en un momento libre; nunca con ahorro de datos ni en 2G/3G | 5 MB de vídeo decorativo competían con el contenido en redes lentas |
-| **Lelo a paso fijo** (`PASO = 1000/60`), duerme quieto, arranca 900 ms después de `load`; en móvil, saltos precalculados con `el.animate` | Con la física por fotograma botaba al doble de velocidad en pantallas de 120 Hz (el S24 Ultra) |
+| **Lelo salta en la gráfica** (2026-12-25): cada salto se calcula entero al despegar y se entrega al navegador con `el.animate`, en móvil y en ordenador. Dos ejes en elementos anidados (`.lelo-carril` y `#lelo-panda`) y el dibujo en piezas pequeñas, cada una en su capa | Hasta que vuelve a pisar no corre JavaScript ni se pinta nada: si el móvil se ahoga, lelo sigue su salto en vez de quedarse congelado en el aire. Y va igual de rápido a 60 que a 120 Hz |
+| **Ningún bloque nace escondido.** `utils.js` pone la clase `espera` solo a lo que queda por debajo de la pantalla | Con `.reveal` oculto en el CSS, sin JavaScript o con uno que falla la página se quedaba en negro |
+| **Sin `content-visibility` en las tarjetas del índice** | Medido: aísla cada tarjeta en su capa y la gráfica pasa de 389 % a 570 % |
+| **JPG en el `<img>` de cada `<picture>`** | Safari de iOS 12 y 13 no entiende AVIF ni WebP |
 | **`resize` solo si cambia el ancho** (la cinta, la onda, el carrusel) | En el móvil salta `resize` cada vez que aparece o se esconde la barra del navegador, en pleno scroll |
 | **CSS y JS empaquetados** con esbuild en `assets/dist/` | La portada pedía 8 hojas y 6 scripts; las hojas bloquean el primer pintado y con mala cobertura cada petición cuenta |
 | **Versión por huella de contenido** (`?v=` + 8 caracteres de sha256), también dentro del CSS y el JS | Todo `/assets` se sirve `immutable` un año: sin cambiar la URL, quien ya vino nunca recibe lo nuevo |
@@ -44,6 +48,8 @@ Lo que **no** se hace:
 - Canvas que se estrene al cargar: el contexto se crea cuando el elemento llega a pantalla.
 - Animaciones decorativas fuera del pulso: con `steps()`, múltiplos de 1/12 s y dentro de `.crt`.
 - Bucles de `requestAnimationFrame` sin paso fijo, o que no duermen cuando no hay nada que mover.
+- En lelo: transiciones dentro del dibujo mientras bota, temporizadores fuera de `poner()`, o cambiar de
+  estado sin pasar por `cambiar()`: es lo que lo dejaba parado.
 - `<script>` en línea: la CSP lo bloquea. Y espacios en los nombres de imagen: rompen el `srcset`.
 
 ## Cambios por fichero (2026-12-16 y 17)
@@ -57,8 +63,10 @@ Lo que **no** se hace:
 - **`index.css`:** carrusel con scroll nativo y `scroll-snap`, miniatura como botón, play siempre visible
   en táctil, puntos de 28 px, botón «Ver todos los episodios», modal con `visibility`. La X del vídeo
   queda fuera del marco: antes el contenedor tenía `overflow: hidden` y la recortaba, y no se veía.
-- **`panda.css` / `panda.js`:** sin `filter` en táctil, oculto con `visibility` cuando no se ve, paso
-  fijo, bucle que duerme, se aparta al abrir el vídeo, un toque en la esquina ya no lo castiga.
+- **`panda.css` / `panda.js`:** reescrito el 2026-12-25. Todo cuelga del borde de abajo, como la barra:
+  la del navegador puede esconderse sin recolocar nada. Los estados cambian solo en `cambiar()`, los
+  temporizadores tienen nombre y se paran con la pestaña oculta, y `vigilar()` lo levanta si se queda
+  parado. En `.ligero` se mueve el conjunto (2 capas en vez de 8) y descansa más.
 - **`waveform.js`:** 30 fps, contexto creado al llegar, audio con `preload="none"` (650 KB que se
   bajaban siempre). No suena por su cuenta si la persona aún no ha tocado la página.
 - **`app.js`:** el badge ya viene en el HTML; el chispazo «ESTÁS VIVO» y la precarga para Safari y Firefox.
@@ -103,7 +111,23 @@ intermedia 589–831 y, con el brillo de los cristales sin desenfoque, 294.
 Lo que se quitó no se veía, medido comparando capturas: el parpadeo de las líneas cambiaba como mucho
 2/255 y la sombra exterior de los cristales 0,3/255 de media (12 de máximo).
 
-**Sin medir todavía:** lo de después de quitar los canvas y las sombras, y el empaquetado.
+### El 2026-12-25, con todo empaquetado
+
+Lighthouse en local: **100 en las cuatro notas** en la portada (LCP 1,2 s, TBT 30 ms), una ficha de
+episodio (1,1 s, 0 ms) y el índice (1,7 s, 10 ms).
+
+Fluidez con CPU ÷6 y gráfica por software, una pasada y con el ordenador compartido:
+
+| Portada | Reposo | Scroll |
+|---|---|---|
+| Producción | 8 fps | 9 fps · parón p95 467 ms |
+| Rama, antes del lelo nuevo | 48 fps | 52 fps · 33 ms |
+
+Lelo solo, dentro de cada salto en móvil (traza), antes → ahora: cálculos de estilo 13,3 → 0,4, pintados
+1,5 → 0, llamadas a JavaScript 23 → 0,9. En la página entera la diferencia se pierde en el ruido.
+
+**No está probado en un móvil viejo de verdad ni en Safari**: los apaños para iOS 12-14 y Chrome 70-88
+están escritos, pero no ejecutados allí.
 
 ## Auditoría de Codex (2026-12-07, repo entero en `88e6558`)
 
@@ -117,21 +141,8 @@ sitemap, canonical, `lang`, un `h1`, `noindex` solo en COMHIS, JSON-LD y Open Gr
 
 ## Pendiente
 
-1. **`vercel.json`:** añadir `'inline-speculation-rules'` a `script-src`. Sin eso la CSP bloquea las reglas
-   de precarga: es el único fallo de la prueba de humo del 2026-12-17, en las 22 páginas con menú. Y una
-   regla `immutable` para `/assets/dist/(.*)`, como las demás carpetas de `assets`.
-2. **`.vercelignore`:** añadir `CLAUDE.md`, `docs/`, `sql/` y `contenido/`. Producción los sirve
-   (`/CLAUDE.md`, `/docs/plan-metricas.md`, comprobado el 2026-12-20) y nada los lee al servir la web.
-3. Medir otra vez (fluidez y Lighthouse, también con y sin el `preload` de las fuentes) y pasar las
-   pruebas de humo, de lelo (33 de 33 la última vez) y del toque a ciegas (5 de 5). Mirar bfcache,
-   `.ligero`, el vídeo fantasma y los cortes, el grano, la barra a 360 px, COMHIS, el carrusel y el
-   modal con «atrás». Capturas de lo viejo y lo nuevo, lado a lado.
-4. La galería de Nosotros, a una columna en móvil (`repeat(auto-fit, minmax(min(100%, 260px), 1fr))`).
-5. Accesibilidad: `--text-dim` (`#555` da 2,7:1; `#7c7c7c` pasa), `h4` → `h3` en `.col-card` y
-   `.profile-card`, y el tamaño de toque que marque Lighthouse.
-6. En la zona de invitados, que se graba en **Salamanca, España**.
-7. Revisión adversarial del cambio entero (Codex y Gemini) antes de publicar.
-8. Indexación: `VideoObject` en las fichas de episodio, `www` con redirección permanente (hoy da error
-   de certificado) y **los episodios que faltan**: `contenido/episodios.json` tiene 6 y el podcast va por
-   el 57. El RSS los tiene todos.
-9. Opcional: `max-age=300` para el HTML (hoy `max-age=0, must-revalidate`), sin tocar `/api/`.
+1. **Publicar** (decisión de Selu) y después `npm run avisar`, que manda las direcciones a Bing por IndexNow.
+2. Probar en un móvil viejo y en un iPhone: lelo, el teclado, «atrás» y las fuentes.
+3. Repetir `fluidez.mjs` con el ordenador libre, y Lighthouse con y sin el `preload` de Inter.
+4. `gap` en flex no existe en iOS 14 ni en Chrome 83: ahí algunos bloques salen pegados, pero se leen.
+5. Transcripciones: el RSS trae las automáticas de 34 episodios. Es lo que más sumaría en buscadores.
