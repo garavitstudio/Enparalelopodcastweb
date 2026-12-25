@@ -26,6 +26,7 @@
   font-size: 1.15rem;
   color: var(--text-muted);
   font-family: var(--letra-rotulo);
+  text-shadow: var(--halo-letra);
 }
 
 /* ===== CONTENT PANELS ===== */
@@ -592,7 +593,7 @@
 
 .gs-ep {
   font-size: 0.92rem;
-  color: rgba(240, 240, 240, 0.55);
+  color: rgba(240, 240, 240, 0.68);
   font-style: italic;
   border-left: 2px solid rgba(255, 237, 74, 0.3);
   padding-left: 12px;
@@ -806,6 +807,7 @@
   color: var(--text-muted);
   margin-bottom: 22px;
   letter-spacing: 0.04em;
+  text-shadow: var(--halo-letra);
 }
 
 .ep-breadcrumb a { color: var(--text-muted); text-decoration: none; }
@@ -818,6 +820,7 @@
   font-size: 0.85rem;
   color: var(--text-muted);
   letter-spacing: 0.04em;
+  text-shadow: var(--halo-letra);
 }
 
 .ep-media {

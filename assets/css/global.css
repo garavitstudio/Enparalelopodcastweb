@@ -15,8 +15,14 @@
   --glass-border-hover: rgba(255, 255, 255, 0.25);
   --glass-shadow: 0 8px 32px rgba(0,0,0,0.4), inset 0 1px 1px rgba(255,255,255,0.2);
   --text-primary: #f0f0f0;
-  --text-muted: #888888;
-  --text-dim: #7c7c7c;
+  /* Grises medidos con el vídeo de fondo en su momento más claro (banco-web, legible.mjs):
+     con #888 y #7c7c7c, uno de cada tres textos no llegaba al contraste mínimo. */
+  --text-muted: #b0b0b0;
+  --text-dim: #9e9e9e;
+  /* Halo del mismo negro que el fondo: con la pantalla en negro no se ve, y cuando pasa el
+     vídeo la letra sigue sobre negro, como un subtítulo de cine. Es para los textos SIN
+     cristal detrás; son pocos y cortos, así que el desenfoque se pinta una vez y no pesa. */
+  --halo-letra: 0 0 2px rgba(8, 8, 8, 0.95), 0 0 7px rgba(8, 8, 8, 0.9), 0 0 16px rgba(8, 8, 8, 0.85);
   --radius-lg: 24px;
   --radius-md: 16px;
   --radius-sm: 12px;
@@ -187,6 +193,10 @@ picture { display: contents; }
   color: var(--text-primary);
   transform: translateY(-2px);
 }
+
+/* Fuera de los cristales, el botón lleva dentro el negro del fondo: el vídeo no pasa por detrás de la letra */
+.subpage-cta-row .btn-secondary,
+.episodes-more .btn-secondary { background: rgba(8, 8, 8, 0.6); }
 
 /* ===== SECTION WRAPPER ===== */
 .section-wrapper {
@@ -399,9 +409,7 @@ select.form-input:hover {
   border-color: rgba(255, 237, 74, 0.35);
 }
 
-/* Mientras no se ha elegido nada, el texto va atenuado como un placeholder.
-   Con --text-dim (#555) sobre este fondo el contraste era de 2,5:1 y no
-   había quien lo leyera; --text-muted da 5,3:1 y sí cumple. */
+/* Mientras no se ha elegido nada, el texto va atenuado como un placeholder */
 select.form-input:invalid { color: var(--text-muted); }
 
 select.form-input option {

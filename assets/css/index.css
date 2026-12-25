@@ -198,8 +198,9 @@
 .community-head .neon-divider { margin: 0 0 24px; }
 
 .community-body p {
-  color: rgba(240,240,240,0.72);
+  color: rgba(240,240,240,0.84);
   margin-bottom: 16px;
+  text-shadow: var(--halo-letra);
 }
 
 .community-form-panel {
@@ -269,13 +270,14 @@
   bottom: 0;
   left: 0;
   right: 0;
-  padding: 24px 20px 16px;
-  background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+  padding: 34px 20px 16px;
+  background: linear-gradient(to top, rgba(0,0,0,0.9), rgba(0,0,0,0.6) 50%, transparent);
   font-family: var(--letra-rotulo);
   font-size: 0.75rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--neon-yellow);
+  text-shadow: var(--halo-letra);
 }
 
 /* ========= EPISODES ========= */

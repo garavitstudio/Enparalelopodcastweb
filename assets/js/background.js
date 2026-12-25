@@ -132,7 +132,7 @@
   }
 
   // ===== VÍDEOS FANTASMA =====
-  const VIDEOS = ['/assets/videos/glitch/fantasma-1.mp4', '/assets/videos/glitch/fantasma-2.mp4'];
+  const VIDEOS = ['/assets/videos/glitch/fantasma-3.mp4', '/assets/videos/glitch/fantasma-4.mp4'];
   let fantasma = null;
   let medidoConVideo = false;
 

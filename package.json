@@ -15,7 +15,6 @@
   "devDependencies": {
     "@ffmpeg-installer/ffmpeg": "^1.1.0",
     "esbuild": "^0.28.2",
-    "fluent-ffmpeg": "^2.1.3",
     "sharp": "^0.33.3"
   },
   "dependencies": {

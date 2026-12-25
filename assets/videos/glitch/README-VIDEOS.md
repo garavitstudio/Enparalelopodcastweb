@@ -1,38 +1,30 @@
-# Vídeos para Efecto CRT Glitch Fantasma
+# Vídeos fantasma del fondo
 
-Esta carpeta (`assets/videos/glitch/`) es el directorio donde debes guardar los vídeos que aparecerán brevemente como interferencias o "señales perdidas" en el fondo de la web.
+Son los fragmentos que asoman un momento detrás de la web, como una señal perdida.
 
-## Nuevo Sistema Automático de Optimización
+| Fichero | Sale de | Dura |
+|---|---|---|
+| `fantasma-3.mp4` | `_raw/video1.mp4` | 77 s |
+| `fantasma-4.mp4` | `_raw/video2.mp4` | 56 s |
 
-Para que la web no se hunda con el peso de los vídeos (1-2 minutos en alta calidad pesarán más de 100MB), he programado un script que hace todo el trabajo "sucio" por ti. Sigue este flujo paso a paso:
+## Añadir un vídeo
 
-### PASO 1: Deja tus vídeos originales aquí
-1. Arrastra todos tus vídeos pesados originales (con audio, en 4K, en 1080p, MP4 o MOV...) y suéltalos en la carpeta llamada `_raw/` que está justo aquí:
-   📂 `assets/videos/glitch/_raw/`
+1. Deja el original en `assets/videos/glitch/_raw/`, con el nombre que quieres que tenga
+   (`fantasma-5.mp4`, por ejemplo). Esa carpeta no se sube a GitHub ni a la web.
+2. Ejecuta `npm run optimize-videos`. Lo deja en esta carpeta sin sonido, en gris, a 640 px y
+   oscurecido.
+3. Añade el nombre a la lista `VIDEOS` de `assets/js/background.js` y ejecuta `npm run publicar`.
 
-### PASO 2: Nombres secuenciales (Opcional pero Recomendado)
-1. Para tenerlo todo ordenado, renombra tus vídeos allí mismo a: `fantasma-1.mp4`, `fantasma-2.mp4`...
+Un vídeo que no pase por el paso 2 se verá en color y con todo su brillo.
 
-### PASO 3: Ejecutar el Optimizador Mágico
-1. Abre tu terminal (consola) en VS Code, asegúrate de estar en la carpeta de tu proyecto.
-2. Escribe este comando y pulsa Enter:
-   👉 `npm run optimize-videos`
+## Lo que hay que saber
 
-⏳ **¿Qué está pasando?**
-El script cogerá tus vídeos originales de `_raw/`, les eliminará la pista de audio (Mute absoluto), bajará su resolución a 480p (ideal para el efecto CRT VHS), reducirá los fotogramas a 24fps para darle toque de cine, y los comprimirá a lo bestia. ¡Tus archivos pasarán de pesar 100MB a quizás 2MB!
-
-### PASO 4: Resultados
-1. El script exportará los vídeos terminados y optimizados y los dejará en esta misma carpeta general (`assets/videos/glitch/`), quedando de esta forma directamente accesibles por la web de producción.
-
-### PASO 5: Actualizar la base de datos de la web
-1. Ve al archivo 👉 `assets/js/background.js`.
-2. Busca la línea (hacia el final) que pone `const ghostVideos = [ ... ]`.
-3. Simplemente escribe los nombres de tus nuevos archivos optimizados que se han generado en esa lista (ej: `'fantasma-1.mp4', 'fantasma-2.mp4'`; la lista se llama `VIDEOS`, etc.).
-
-¡Y listo! Ya podrás subirlo todo a Vercel con toda tu librería de apariciones fantasma de televisor lista.
-
-> **Desde el 2026-12-07** el script deja los vídeos en gris, oscurecidos al 45 % y a 640 px,
-> y `background.js` los pinta tal cual, sin filtros por fotograma (era lo que daba tirones
-> en el móvil). Un vídeo que no pase por `npm run optimize-videos` se verá en color y con
-> todo su brillo. Usa nombres nuevos, no sobrescribas los que hay: todo `/assets` se
-> guarda un año en la caché del navegador.
+- **La oscuridad va en el propio vídeo**, no en un filtro de la web: los filtros por fotograma daban
+  tirones en el móvil.
+- **Delante va texto sin cristal**, así que ninguna escena puede iluminar la pantalla. El script las
+  baja todas y aplasta lo que siga saliendo claro. Si un vídeo tiene planos muy luminosos (una pared
+  blanca, una ventana), márcalos como `CLARA` en la tabla `MONTAJES` de `optimize-videos.cjs`.
+- **Nada de rótulos ni subtítulos incrustados:** es lo que más estorba para leer. En esa misma tabla se
+  eligen los trozos buenos y se recorta la franja de los subtítulos.
+- **Si cambias un vídeo, cámbiale el nombre.** El navegador guarda un año todo lo de `/assets`, y quien
+  ya haya entrado seguiría viendo el de antes.
