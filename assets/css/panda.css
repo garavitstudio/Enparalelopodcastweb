@@ -115,11 +115,6 @@
    camiseta no se lee nunca en espejo. */
 #lelo-panda.face-left .p-giro { transform: scaleX(-1); }
 
-/* Modo ligero: brazos, patas y cabeza van en la misma capa que el cuerpo y solo se mueve el
-   conjunto (se aplasta, se estira y se inclina). Menos piezas para la gráfica. */
-.ligero #lelo-panda .p-torso,
-.ligero #lelo-panda .p-capa { will-change: auto; }
-
 /* ===== Cambio de pose: gafas bajadas + mirada de juicio ===== */
 #lelo-panda .p-eyes,
 #lelo-panda .p-brows,

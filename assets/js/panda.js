@@ -501,7 +501,7 @@ function lelo() {
         }
         if (!cuela) for (i = 0; i < paneles.length; i++) {
           p = paneles[i];
-          var ta = cy <= p.alto + 1 ? alcanza(cy, uy, p.alto, true, G) : Infinity;
+          var ta = cy <= p.alto + 1 || uy < 0 ? alcanza(cy, uy, p.alto, true, G) : Infinity; // subiendo pasa por delante
           if (ta < ev.d && p.alto - ph > -H) { // que quepa de pie encima
             var xa = cx + ux * ta;
             if (xa + pw * 0.75 > p.izq && xa + pw * 0.25 < p.der) probar(ta, 'panel', p);
@@ -598,7 +598,6 @@ function lelo() {
   function lanzar(tr, o) {
     var aire = o.desde === 'aire', cadena = o.desde === 'cadena';
     var tarde = o.tarde || 0;
-    var ligero = raiz.classList.contains('ligero');
     var antes = cadena && plan ? plan.alCaerPostura : posturaActual();
     var viejas = (plan ? plan.ejes.concat(plan.pistas) : []).concat(poses);
 
@@ -625,6 +624,7 @@ function lelo() {
       if (dc > 1 && dc < s.d - 1) {
         var yc = s.y - s.vy * s.vy / (2 * s.g);
         var m0 = sombraEn(yc, niv0), m1 = sombraEn(yc, tr.y);
+        if (Math.abs(niv0 - tr.y) > 4) m0[1] = m1[1] = 0; // cambia de suelo: se apaga en uno y sale en el otro
         cima = t + dc;
         ky.push([t, s.y, parabola(s.vy, dc, yc - s.y)], [t + dc, yc, parabola(0, s.d - dc, y1 - yc)]);
         ks.push([t, a[0], parabola(s.vy, dc, yc - s.y), { opacity: a[1] }],
@@ -666,106 +666,121 @@ function lelo() {
     }
     var q = cadena ? 52 : 150; // momento más agachado del impulso
 
+    // Al chocar de lado se aplasta contra la pared, se le van los pies y sale despedido. Son tres
+    // claves más en la misma pista: las de vuelo que caen en medio se quitan
+    var choques = tr.golpes.map(function (t) {
+      var antesDe = tr.tramos.filter(function (s) { return s.t < t - 0.01; }).pop();
+      return { t: C + t, s: antesDe && antesDe.vx < 0 ? -1 : 1 };
+    }).filter(function (g) { return g.t > C + 60 && g.t < Z - 170; });
+    function conChoques(vuelo) {
+      choques.forEach(function (g) {
+        vuelo = vuelo.filter(function (c) { return c[0] < g.t - 30 || c[0] > g.t + 170; }).concat([
+          [g.t, P(0, 0, g.s * 2, 1, 1), 'cubic-bezier(0.1, 0.6, 0.3, 1)'],
+          [g.t + 48, P(g.s * 64, 0, -g.s * 3.5, 0.85, 1.07), SUAVE],
+          [g.t + 145, P(-g.s * 4, 0, -g.s * 3, 1.05, 0.965), SUAVE]
+        ]);
+      });
+      return vuelo;
+    }
+
     // Todo el cuerpo, desde los pies: se aplasta, se estira y se inclina hacia donde va
     pista(0, [
       [q, P(0, 0, d0 * 1.5, 1 + 0.125 * k0, 1 - 0.165 * k0), cadena ? SUAVE : 'linear'],
       cadena ? [q + 1, P(0, 0, d0 * 1.5, 1 + 0.125 * k0, 1 - 0.165 * k0), CAE] : [C - 78, P(0, 0, d0 * 2.5, 1.125, 0.845), CAE],
       [C, P(0, 0, d0 * 5 * f, 0.925, 1.095), SALE]
-    ], [
+    ], conChoques([
       [C + S * 0.5, P(0, 0, d0 * 3.5 * f, 0.975, 1.03), SUAVE],
       [cima, P(0, 0, 0, 1.02, 0.985), SUAVE],
       [cima + B * 0.6, P(0, 0, -d1 * 2.5 * f, 0.975, 1.028), 'ease-in'],
       [Z, P(0, 0, -d1 * 2 * f, 0.945, 1.065), 'cubic-bezier(0.1, 0.6, 0.3, 1)']
-    ], [
+    ]), [
       [Z + 56, P(0, 0, d1 * 1.5, 1 + 0.125 * k, 1 - 0.165 * k), SUAVE],
       [Z + 190, P(0, 0, 0, 0.972, 1.034), SUAVE],
       [Z + 310, P(0, 0, 0, 1.012, 0.988), SUAVE]
     ]);
 
-    if (!ligero) {
-      // Torso: baja al agacharse (las patas ceden) y llega arriba con un poco de retraso
-      pista(1, [
-        [q + 8, P(0, 9 * k0, d0 * 2), SUAVE],
-        [C, P(0, 1, d0 * 1.5), SALE]
+    // Torso: baja al agacharse (las patas ceden) y llega arriba con un poco de retraso
+    pista(1, [
+      [q + 8, P(0, 9 * k0, d0 * 2), SUAVE],
+      [C, P(0, 1, d0 * 1.5), SALE]
+    ], [
+      [C + S * 0.4, P(0, -2, 0), SUAVE],
+      [cima, P(0, 0, d1 * 1.5), SUAVE],
+      [Z, P(0, -2, d1 * 2), SALE]
+    ], [
+      [Z + 64, P(0, 9 * k, d1 * 2), SUAVE],
+      [Z + 200, P(0, -2.5, 0), SUAVE],
+      [Z + 320, P(0, 1, 0), SUAVE]
+    ]);
+
+    // Patas: ceden con los pies quietos, empujan, se recogen arriba y buscan el suelo
+    [[2, 1], [3, -1]].forEach(function (p) {
+      var lado = p[1], delante = (lado < 0) === (d1 > 0);
+      pista(p[0], [
+        [q + 4, P(0, 9 * k0, lado * 5, 1.08, 1 - 0.2 * k0), SUAVE],
+        [C, P(0, 0, d0 * 9, 0.95, 1.13), SALE]
       ], [
-        [C + S * 0.4, P(0, -2, 0), SUAVE],
-        [cima, P(0, 0, d1 * 1.5), SUAVE],
-        [Z, P(0, -2, d1 * 2), SALE]
+        [C + S * 0.34, P(0, -1, d0 * 13, 1, 0.97), SUAVE],
+        [cima + (delante ? -30 : 20), P(0, -9 * f, lado * 13 * f, 1.06, 0.76), SUAVE],
+        [cima + B * 0.62, P(0, -3, delante ? -d1 * 15 : d1 * 4, 1, 0.98), SUAVE],
+        [Z - 45, P(0, 0, delante ? -d1 * 10 : d1 * 3, 0.95, 1.12), 'linear'],
+        [Z, P(0, 0, delante ? -d1 * 6 : d1 * 2, 0.97, 1.05), 'cubic-bezier(0.1, 0.6, 0.3, 1)']
       ], [
-        [Z + 64, P(0, 9 * k, d1 * 2), SUAVE],
-        [Z + 200, P(0, -2.5, 0), SUAVE],
-        [Z + 320, P(0, 1, 0), SUAVE]
+        [Z + 58, P(0, 9 * k, lado * 6, 1.1, 1 - 0.2 * k), SUAVE],
+        [Z + 200, P(0, -1, lado, 0.98, 1.03), SUAVE]
       ]);
+    });
 
-      // Patas: ceden con los pies quietos, empujan, se recogen arriba y buscan el suelo
-      [[2, 1], [3, -1]].forEach(function (p) {
-        var lado = p[1], delante = (lado < 0) === (d1 > 0);
-        pista(p[0], [
-          [q + 4, P(0, 9 * k0, lado * 5, 1.08, 1 - 0.2 * k0), SUAVE],
-          [C, P(0, 0, d0 * 9, 0.95, 1.13), SALE]
-        ], [
-          [C + S * 0.34, P(0, -1, d0 * 13, 1, 0.97), SUAVE],
-          [cima + (delante ? -30 : 20), P(0, -9 * f, lado * 13 * f, 1.06, 0.76), SUAVE],
-          [cima + B * 0.62, P(0, -3, delante ? -d1 * 15 : d1 * 4, 1, 0.98), SUAVE],
-          [Z - 45, P(0, 0, delante ? -d1 * 10 : d1 * 3, 0.95, 1.12), 'linear'],
-          [Z, P(0, 0, delante ? -d1 * 6 : d1 * 2, 0.97, 1.05), 'cubic-bezier(0.1, 0.6, 0.3, 1)']
-        ], [
-          [Z + 58, P(0, 9 * k, lado * 6, 1.1, 1 - 0.2 * k), SUAVE],
-          [Z + 200, P(0, -1, lado, 0.98, 1.03), SUAVE]
-        ]);
-      });
-
-      // Brazos: siempre llegan tarde. Se quedan abajo al salir, flotan arriba y suben al caer
-      [[4, 1, 0], [5, -1, 26]].forEach(function (p) {
-        var s = p[1], r = p[2];
-        var mas = (s > 0) === (d1 < 0) ? 8 : 0; // el de delante se abre un poco más
-        function b(grados, ty) { return P(0, ty || 0, s * grados); }
-        pista(p[0], [
-          cadena ? [q, b(40 * k0, 2), SUAVE] : [q + r, b(-13, 1), SUAVE],
-          [C - (cadena ? 0 : 20), cadena ? b(6, 3) : b(-17, 2), SUAVE]
-        ], [
-          [C + S * 0.3 + r, b(-9, 3), SUAVE],
-          [cima + r, b((30 + mas) * f), 'ease-in-out'],
-          [cima + B * 0.6 + r, b((62 + mas) * f, -2), SUAVE],
-          [Z, b((56 + mas) * f, -2), SUAVE]
-        ], [
-          [Z + 62 + r, b(38 * k, 1), 'ease-in'],
-          [Z + 176 + r, b(-10 * k, 3), SUAVE],
-          [Z + 300 + r, b(4), SUAVE]
-        ]);
-      });
-
-      // Orejas: blandas, lo último en llegar
-      pista(6, [
-        [q + 6, P(0, -3, 0, 1, 1.05), SUAVE],
-        [C, P(0, 5, 0, 1.03, 0.9), SUAVE]
+    // Brazos: siempre llegan tarde. Se quedan abajo al salir, flotan arriba y suben al caer
+    [[4, 1, 0], [5, -1, 26]].forEach(function (p) {
+      var s = p[1], r = p[2];
+      var mas = (s > 0) === (d1 < 0) ? 8 : 0; // el de delante se abre un poco más
+      function b(grados, ty) { return P(0, ty || 0, s * grados); }
+      pista(p[0], [
+        cadena ? [q, b(40 * k0, 2), SUAVE] : [q + r, b(-13, 1), SUAVE],
+        [C - (cadena ? 0 : 20), cadena ? b(6, 3) : b(-17, 2), SUAVE]
       ], [
-        [C + S * 0.4, P(0, 4, -d0 * 1.5, 1.02, 0.93), SUAVE],
-        [cima + 40, P(0, -1, 0, 1, 1.02), SUAVE],
-        [cima + B * 0.7, P(0, -5, d1, 0.99, 1.07), SUAVE],
-        [Z, P(0, -4, d1, 0.99, 1.06), 'linear']
+        [C + S * 0.3 + r, b(-9, 3), SUAVE],
+        [cima + r, b((30 + mas) * f), 'ease-in-out'],
+        [cima + B * 0.6 + r, b((62 + mas) * f, -2), SUAVE],
+        [Z, b((56 + mas) * f, -2), SUAVE]
       ], [
-        [Z + 48, P(0, -3, d1, 1, 1.05), 'ease-in'],
-        [Z + 126, P(0, 8 * k, 0, 1.03, 0.88), SUAVE],
-        [Z + 240, P(0, -3, 0, 0.99, 1.05), SUAVE],
-        [Z + 345, P(0, 1, 0), SUAVE]
+        [Z + 62 + r, b(38 * k, 1), 'ease-in'],
+        [Z + 176 + r, b(-10 * k, 3), SUAVE],
+        [Z + 300 + r, b(4), SUAVE]
       ]);
+    });
 
-      // Cabeza: compensa la inclinación, mira a dónde va a caer y pesa al aterrizar
-      pista(7, [
-        [q + 14, P(d0 * 2, 6 * k0, d0 * 2), SUAVE],
-        [C, P(d0 * 2, 4, -d0 * 2), SUAVE]
-      ], [
-        [C + S * 0.4, P(d0 * 3, 3, -d0 * 5 * f), SUAVE],
-        [cima, P(d1 * 4, -2, d1 * 1), SUAVE],
-        [cima + B * 0.6, P(d1 * 4, -2, d1 * 5 * f), SUAVE],
-        [Z, P(d1 * 3, -1, d1 * 4 * f), SALE]
-      ], [
-        [Z + 74, P(d1 * 3, 8 * k, d1 * 4), SUAVE],
-        [Z + 205, P(d1, -3, -d1 * 1.5), SUAVE],
-        [Z + 330, P(0, 1, 0), SUAVE]
-      ]);
-    }
+    // Orejas: blandas, lo último en llegar
+    pista(6, [
+      [q + 6, P(0, -3, 0, 1, 1.05), SUAVE],
+      [C, P(0, 5, 0, 1.03, 0.9), SUAVE]
+    ], [
+      [C + S * 0.4, P(0, 4, -d0 * 1.5, 1.02, 0.93), SUAVE],
+      [cima + 40, P(0, -1, 0, 1, 1.02), SUAVE],
+      [cima + B * 0.7, P(0, -5, d1, 0.99, 1.07), SUAVE],
+      [Z, P(0, -4, d1, 0.99, 1.06), 'linear']
+    ], [
+      [Z + 48, P(0, -3, d1, 1, 1.05), 'ease-in'],
+      [Z + 126, P(0, 8 * k, 0, 1.03, 0.88), SUAVE],
+      [Z + 240, P(0, -3, 0, 0.99, 1.05), SUAVE],
+      [Z + 345, P(0, 1, 0), SUAVE]
+    ]);
+
+    // Cabeza: compensa la inclinación, mira a dónde va a caer y pesa al aterrizar
+    pista(7, [
+      [q + 14, P(d0 * 2, 6 * k0, d0 * 2), SUAVE],
+      [C, P(d0 * 2, 4, -d0 * 2), SUAVE]
+    ], [
+      [C + S * 0.4, P(d0 * 3, 3, -d0 * 5 * f), SUAVE],
+      [cima, P(d1 * 4, -2, d1 * 1), SUAVE],
+      [cima + B * 0.6, P(d1 * 4, -2, d1 * 5 * f), SUAVE],
+      [Z, P(d1 * 3, -1, d1 * 4 * f), SALE]
+    ], [
+      [Z + 74, P(d1 * 3, 8 * k, d1 * 4), SUAVE],
+      [Z + 205, P(d1, -3, -d1 * 1.5), SUAVE],
+      [Z + 330, P(0, 1, 0), SUAVE]
+    ]);
 
     var animY = animar(el, ejeY(0), Z, tarde, caer);
     anims.push(animY);
@@ -787,9 +802,8 @@ function lelo() {
       y: animY, ejes: anims, pistas: pistas, tr: tr, C: C, Z: Z, k: k, tarde: tarde,
       t0: ahora(), alCaer: o.alCaer || null, caido: false,
       // Con qué postura toca el suelo: de ahí parte el salto siguiente
-      alCaerPostura: null
+      alCaerPostura: posturaAlCaer(d1, f)
     };
-    plan.alCaerPostura = ligero ? ARTICULADAS.map(function (n, i) { return i ? REPOSO : P(0, 0, -d1 * 2 * f, 0.945, 1.065); }) : posturaAlCaer(d1, f);
     descansando = false;
     previsto = plan.t0 + Z + 60;
     // Debajo queda escrito el final: si algo cancela la animación, no da un salto atrás
@@ -1001,8 +1015,8 @@ function lelo() {
     var ligero = raiz.classList.contains('ligero');
     descansando = true;
     el.classList.remove('airborne');
-    hastaRespiro = ligero ? 2 + (Math.random() * 2 | 0) : 3 + (Math.random() * 4 | 0);
-    var ms = ligero ? azar(1900, 2900) : azar(1100, 2200);
+    hastaRespiro = ligero ? 3 + (Math.random() * 2 | 0) : 3 + (Math.random() * 4 | 0);
+    var ms = ligero ? azar(1500, 2500) : azar(1100, 2200);
     if (porDecir) {
       showBubble(porDecir, 3000);
       porDecir = '';
@@ -1011,6 +1025,21 @@ function lelo() {
     previsto = ahora() + ms;
     poner('respiro', function () { botar('reposo'); }, ms);
     poner('gesto', gesto, 520);
+    respiracion(ms);
+  }
+
+  // Que se le vea vivo mientras espera: coge aire, lo suelta más despacio y para un momento.
+  // Es una sola animación de la gráfica, que entra cuando la cola del salto ya lo ha asentado.
+  // Va a escalones de menos de medio píxel: no se notan, y son once fotogramas por segundo
+  // (siete en ligero) en vez de sesenta
+  function respiracion(ms) {
+    var ligero = raiz.classList.contains('ligero'), ciclo = 1700;
+    poses.push(dibujo.animate([
+      { transform: REPOSO, offset: 0, easing: 'steps(' + (ligero ? 5 : 8) + ', end)' },
+      { transform: P(0, 0, 0, 0.984, 1.028), offset: 0.4, easing: 'steps(' + (ligero ? 7 : 11) + ', end)' },
+      { transform: REPOSO, offset: 0.9, easing: 'linear' },
+      { transform: REPOSO, offset: 1 }
+    ], { duration: ciclo, delay: COLA, iterations: Math.ceil(ms / ciclo) }));
   }
 
   // Red de seguridad: si encadena aterrizajes en muy poco tiempo es que se
@@ -1041,10 +1070,10 @@ function lelo() {
   }
 
   function gesto() {
-    if (!descansando || dormido) return;
+    if ((!descansando && mode !== 'perched') || dormido) return;
+    if (mode === 'perched') poner('gesto', gesto, azar(2600, 4200)); // ahí se queda un buen rato
     var r = Math.random(), d = Math.random() < 0.5 ? -1 : 1;
     parpadeo(r < 0.4 ? 2 : 1);
-    if (raiz.classList.contains('ligero')) return;
     if (r > 0.78 && !bubble.classList.contains('show')) {
       // Bostezo: cabeza atrás, boca abierta y brazos que se estiran
       poner('boca', function () {
@@ -1071,7 +1100,7 @@ function lelo() {
     var cima = Math.min(y, d.y) - alto;
     // La gravedad se ajusta para que un salto largo no se haga eterno
     var raices = Math.sqrt(y - cima) + Math.sqrt(d.y - cima);
-    var g = Math.max(G * 1.3, 2 * raices * raices / (840 * 840));
+    var g = Math.max(G * 1.3, 2 * raices * raices / (980 * 980));
     var v0 = -Math.sqrt(2 * g * (y - cima));
     var T = -v0 / g + Math.sqrt(2 * (d.y - cima) / g);
     var ux = (d.x - x) / T;
@@ -1426,7 +1455,7 @@ function lelo() {
 
     panel.querySelector('.lelo-panel-close').addEventListener('click', cerrarPanel);
     panel.addEventListener('click', function (e) {
-      if (e.target === panel) cerrarPanel();
+      if (e.target === panel && e.detail < 2) cerrarPanel(); // el segundo clic de quien pulsa el bocadillo dos veces no cuenta
     });
     panel.querySelector('.lelo-panel-form').addEventListener('submit', enviarPanel);
 
@@ -1522,7 +1551,7 @@ function lelo() {
   // ---------- INTERACCIÓN: atraparlo y arrastrarlo ----------
   var drag = null; // { id, offX, offY, startX, startY, lastX, lastY, lastT, vx, vy, moved }
 
-  var asoma = null; // el pasito con el que entra si lo coges medio fuera
+  var asoma = null, sube = null; // el pasito con el que entra si lo coges medio fuera, por un lado o por abajo
 
   function catchPanda(desdeCaja) {
     // El punto exacto en el que lo has cogido: sale de la fórmula del salto o, si estaba
@@ -1534,14 +1563,18 @@ function lelo() {
     tunnelArmed = false;
     porDecir = '';
     cambiar('caught');
+    // Si lo coges asomando por un lado o por abajo, entra entero: medio escondido no hay quien lo lea
+    var x0 = x, y0 = y;
     y = Math.min(y, suelo);
-    // Si lo coges asomando por un lado, entra entero: medio escondido no hay quien lo lea
-    var x0 = x;
     x = clamp(x, 0, Math.max(0, W - pw));
     pintar();
     if (x !== x0 && !sentado) {
       asoma = carril.animate([{ transform: 'translate3d(' + x0 + 'px, 0, 0)' }, { transform: 'translate3d(' + x + 'px, 0, 0)' }], { duration: 180, easing: 'ease-out' });
       poses.push(asoma);
+    }
+    if (y !== y0 && !sentado) {
+      sube = el.animate([{ transform: 'translate3d(0, ' + y0 + 'px, 0)' }, { transform: 'translate3d(0, ' + y + 'px, 0)' }], { duration: 180, easing: 'ease-out' });
+      poses.push(sube);
     }
     if (yaNosDioCorreo()) {
       showBubble(MSG_AMIGO[Math.floor(Math.random() * MSG_AMIGO.length)], 4000);
@@ -1618,6 +1651,7 @@ function lelo() {
     if (!drag.moved && Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > 8) {
       drag.moved = true;
       if (asoma) { retirar(asoma); asoma = null; } // desde aquí manda el dedo
+      if (sube) { retirar(sube); sube = null; }
     }
     if (!drag.pinta) {
       drag.pinta = requestAnimationFrame(function () {
@@ -1791,9 +1825,10 @@ function lelo() {
   }
 
   function startFlyToPerch() {
-    if (plan && plan.colandose) return; // está cruzando el suelo: ya irá cuando caiga
-    var apoyado = !!plan && (plan.caido || enContacto());
+    // En el aire no hay de dónde coger impulso, y cruzando el suelo menos: irá en cuanto pise (ver caer)
+    if (plan && (plan.colandose || (!plan.caido && !enContacto()))) return;
     hideBubble();
+    var apoyado = !!plan;
     cambiar('flyTo');
     volarA(perchTarget, 42, posarse, 0, apoyado);
   }
@@ -1808,6 +1843,8 @@ function lelo() {
       perchDone = true; // solo cuenta si ha llegado
       cambiar('perched', false, true);
       poner('posado', hopOff, 14000); // no se queda eternamente
+      poner('gesto', gesto, 1300);
+      respiracion(14000);
     }
     var d = perchTarget();
     x = d.x; y = d.y;
@@ -1930,7 +1967,7 @@ function lelo() {
   }, { passive: true });
 
   // ---------- EL VIGILANTE ----------
-  // Una vez por segundo, y sin medir nada: si tendría que estar botando y no se mueve (una
+  // Una vez por segundo, y sin medir nada mientras bota: si tendría que estar botando y no se mueve (una
   // animación que el navegador ha tirado, un aviso que no llegó), lo levanta.
   var marca = -1;
   var parado = 0;
@@ -1941,6 +1978,7 @@ function lelo() {
     if (!relojes.tunel && !tunnelArmed && !(plan && plan.colandose)) scheduleTunnel();
     if (drag) return;
     if (mode === 'caught' && !relojes.reanudar) { soltarLuego(2500); return; }
+    if (mode === 'perched') { posarse(true); return; } // por si algo de más arriba ha cambiado de alto
     if (mode !== 'bounce' && mode !== 'flyTo') return;
     var t = plan && !plan.caido ? Number(plan.y.currentTime) || 0 : -1;
     parado = t >= 0 && t === marca ? parado + 1 : 0;

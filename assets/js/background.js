@@ -78,7 +78,7 @@
       antes = t;
       if (huecos.length < 90 && t - inicio < 1500) { requestAnimationFrame(mide); return; }
       huecos.sort((a, b) => a - b);
-      if (huecos[huecos.length >> 1] > 25) aligerar();
+      if (huecos[huecos.length >> 1] > (aTreinta ? 42 : 25)) aligerar();
     }
     requestAnimationFrame(mide);
   }
@@ -199,9 +199,25 @@
     fantasma.src = ruta;
   }
 
+  // El ahorro de batería del iPhone y el de Chrome en portátiles clavan la pantalla en 30 fotogramas
+  // por segundo. Eso no es un equipo ahogado: se mira antes de que se mueva nada, y tiene que ir
+  // clavado, porque uno que va mal da huecos desiguales.
+  let aTreinta = false;
+  function mirarElPaso() {
+    const huecos = [];
+    let antes = 0;
+    requestAnimationFrame(function mira(t) {
+      if (antes) huecos.push(t - antes);
+      antes = t;
+      if (huecos.length < 12) { requestAnimationFrame(mira); return; }
+      huecos.sort((a, b) => a - b);
+      aTreinta = huecos[2] > 30 && huecos[9] < 37;
+      iniciar();
+    });
+  }
+
   // ===== ARRANQUE =====
   function iniciar() {
-    if (reduceMotion || ligero) return;
     raiz.classList.add('crt'); // todos los adornos arrancan en este mismo instante
     crearFranjas();
     latidos = setInterval(latido, 100);
@@ -214,8 +230,9 @@
 
   function trasCargar() {
     setTimeout(() => {
-      if ('requestIdleCallback' in window) requestIdleCallback(iniciar, { timeout: 1000 });
-      else iniciar();
+      if (reduceMotion || ligero) return;
+      if ('requestIdleCallback' in window) requestIdleCallback(mirarElPaso, { timeout: 1000 });
+      else mirarElPaso();
     }, 1000);
   }
 
