@@ -1,3 +1,22 @@
+// ===== EN CALMA =====
+// enCalma(fn): lo que pesa y no corre prisa (montar a lelo, encender el fondo y sus vídeos) espera
+// a que la página lleve un cuarto de segundo quieta. Quien entra y baja deprisa no se lleva el
+// tirón de cada cosa que se enciende. A los 5 segundos entra de todas formas.
+
+(function () {
+  let ultimo = -1e4;
+  window.addEventListener('scroll', () => { ultimo = performance.now(); }, { passive: true });
+  window.enCalma = (fn) => {
+    const tope = performance.now() + 5000;
+    (function mira() {
+      const t = performance.now();
+      if (t - ultimo > 250 || t > tope) fn();
+      else setTimeout(mira, 120);
+    })();
+  };
+})();
+
+
 // ===== TICKER BANNER =====
 
 (function () {
@@ -72,17 +91,51 @@
   const elements = document.querySelectorAll('.reveal');
   if (!elements.length || !('IntersectionObserver' in window)) return; // se queda todo a la vista
 
+  // A cuánto se está bajando, en píxeles por milisegundo, medido en tramos de 60 ms o más.
+  // Leer va por debajo de 0,8; con prisa (rueda seguida, dedo lanzado) se pasa de 1,2.
+  let velocidad = 0, yAntes = window.scrollY, tAntes = 0;
+  const conPrisa = () => velocidad > 1.2 && performance.now() - tAntes < 400;
+
+  // De golpe, sin animar. "ya" se quita después: solo está para que no se cuele la transición
+  // que las tarjetas tienen para el ratón.
+  const apareciendo = new Set(); // los que están a medio aparecer
+  const cerca = new Set(); // los que están a menos de una pantalla
+  const ensenar = (el) => {
+    apareciendo.delete(el);
+    el.classList.add('ya');
+    el.classList.remove('espera', 'visible');
+    setTimeout(() => el.classList.remove('ya'), 100);
+  };
+
+  window.addEventListener('scroll', () => {
+    const t = performance.now(), pasado = t - tAntes;
+    if (pasado < 60) return;
+    velocidad = pasado < 400 ? Math.abs(window.scrollY - yAntes) / pasado : 0;
+    yAntes = window.scrollY;
+    tAntes = t;
+    if (!conPrisa()) return;
+    apareciendo.forEach(ensenar); // el primero siempre empieza antes de saberse que hay prisa
+    cerca.forEach((el) => { if (el.classList.contains('espera')) ensenar(el); });
+  }, { passive: true });
+
   const observer = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
       const el = entry.target;
       if (entry.isIntersecting) {
         observer.unobserve(el);
         if (!el.classList.contains('espera')) return; // ya se veía al llegar
-        if (entry.boundingClientRect.bottom < 0) { el.classList.remove('espera'); return; } // ya ha pasado
+        // Lo que ya ha pasado, y lo que llega bajando deprisa, sin animación: apareciendo poco a
+        // poco se cruzaban varias pantallas medio vacías, y con todas las tarjetas a la vez la
+        // gráfica no daba abasto.
+        if (entry.boundingClientRect.bottom < 0 || conPrisa()) { ensenar(el); return; }
+        const retraso = parseInt(el.dataset.delay || 0, 10);
         setTimeout(() => {
+          if (!el.classList.contains('espera')) return; // se ha enseñado mientras tanto
           el.classList.add('visible');
           el.classList.remove('espera');
-        }, parseInt(el.dataset.delay || 0, 10));
+          apareciendo.add(el);
+          setTimeout(() => { apareciendo.delete(el); el.classList.remove('visible'); }, 800); // y vuelve su transición de siempre
+        }, retraso);
       } else if (entry.boundingClientRect.top > window.innerHeight) {
         el.classList.add('espera'); // aún no ha salido en pantalla: nadie lo ve esconderse
       }
@@ -95,7 +148,41 @@
     rootMargin: '100000px 0px -40px 0px'
   });
 
-  elements.forEach(el => observer.observe(el));
+  // Con prisa, además, se enseñan una pantalla antes de llegar
+  const antes = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      const el = entry.target;
+      cerca[entry.isIntersecting ? 'add' : 'delete'](el);
+      if (entry.isIntersecting && conPrisa() && el.classList.contains('espera')) ensenar(el);
+    });
+  }, { threshold: 0, rootMargin: '0px 0px 100% 0px' });
+
+  elements.forEach(el => { observer.observe(el); antes.observe(el); });
+})();
+
+
+// ===== FOTOS POR ADELANTADO =====
+// El navegador pide las fotos "lazy" cuando les faltan unos 1.250 px: bajando deprisa se llega
+// antes que ellas. Se piden con más ventaja, con poca prioridad y solo si la conexión no es mala
+// (las de la portada, todas juntas, no llegan a 200 kB).
+
+(function () {
+  const red = navigator.connection || {};
+  if (!('IntersectionObserver' in window) || red.saveData || /2g|3g/.test(red.effectiveType || '')) return;
+  const grupos = new Map(); // las de una cinta van juntas: las de los lados no "asoman" nunca
+  document.querySelectorAll('img[loading="lazy"]').forEach((img) => {
+    const quien = img.closest('.carousel-wrapper') || img;
+    if (!grupos.has(quien)) grupos.set(quien, []);
+    grupos.get(quien).push(img);
+  });
+  const ojo = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      ojo.unobserve(entry.target);
+      grupos.get(entry.target).forEach((img) => { img.fetchPriority = 'low'; img.loading = 'eager'; });
+    });
+  }, { rootMargin: '4000px 0px' });
+  grupos.forEach((_, quien) => ojo.observe(quien));
 })();
 
 

@@ -45,7 +45,8 @@
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
-  touch-action: none;
+  touch-action: pan-y; /* deslizar encima de él mueve la página; cogerlo se decide en panda.js */
+  touch-action: pan-y pinch-zoom; /* y dos dedos hacen zoom; aparte, por quien no conoce la palabra */
 }
 
 /* Entra cuando la página ya ha cargado (ver el principio de panda.js) */

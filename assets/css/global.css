@@ -492,6 +492,11 @@ textarea.form-input {
 
 .reveal.visible { transition: opacity 0.7s ease, transform 0.7s ease; }
 
+/* Esconderse y aparecer de golpe, sin animar: las tarjetas heredan de .glass-panel una transición
+   que incluye la opacidad, y al cargar se fundían todas a la vez justo cuando se empieza a bajar */
+.reveal.espera,
+.reveal.ya { transition: none; }
+
 /* En un equipo modesto no se esconde nada: un bloque de varias pantallas apareciendo es una
    capa enorme para su gráfica */
 .ligero .reveal.espera { opacity: 1; transform: none; }

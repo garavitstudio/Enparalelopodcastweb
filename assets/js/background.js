@@ -27,6 +27,7 @@
 
   const senal = document.querySelector('.bg-senal');
   if (!senal) return;
+  const enCalma = window.enCalma || ((fn) => fn()); // está en utils.js
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const conn = navigator.connection || {};
@@ -161,7 +162,7 @@
   }
 
   function siguiente() {
-    setTimeout(aparecer, Math.random() * 9000 + 1000); // 1-10 s entre apariciones
+    setTimeout(() => enCalma(aparecer), Math.random() * 9000 + 1000); // 1-10 s entre apariciones
   }
 
   function cuandoVisible(fn) {
@@ -238,15 +239,17 @@
     setTimeout(comprobarFluidez, 1500);
     if (!redLenta()) {
       crearVideo();
-      setTimeout(aparecer, Math.random() * 3000 + 3000); // primera aparición a los 3-6 s
+      setTimeout(() => enCalma(aparecer), Math.random() * 3000 + 3000); // primera aparición a los 3-6 s
     }
   }
 
   function trasCargar() {
     setTimeout(() => {
       if (reduceMotion || ligero) return;
-      if ('requestIdleCallback' in window) requestIdleCallback(mirarElPaso, { timeout: 1000 });
-      else mirarElPaso();
+      enCalma(() => {
+        if ('requestIdleCallback' in window) requestIdleCallback(mirarElPaso, { timeout: 1000 });
+        else mirarElPaso();
+      });
     }, 1000);
   }
 

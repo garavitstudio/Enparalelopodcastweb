@@ -4,8 +4,9 @@
 // newsletter) y, al llegar a la sección de audio, se posa y pide subir el volumen.
 
 (function () {
-  // Nada decorativo compite con el primer pintado: lelo sale un segundo después de
-  // cargar la página o, si alguna imagen se atasca, a los 6 segundos.
+  // Nada decorativo compite con el primer pintado ni con quien entra y baja deprisa: lelo sale un
+  // segundo después de cargar la página, cuando está quieta (enCalma, en utils.js), o, si alguna
+  // imagen se atasca, a los 6 segundos.
   var arrancado = false;
   function arrancar() {
     if (arrancado) return;
@@ -14,7 +15,12 @@
   }
   if (document.readyState === 'complete') arrancar();
   else {
-    window.addEventListener('load', function () { setTimeout(arrancar, 900); }, { once: true });
+    window.addEventListener('load', function () {
+      setTimeout(function () {
+        if (window.enCalma) window.enCalma(arrancar);
+        else arrancar();
+      }, 900);
+    }, { once: true });
     setTimeout(arrancar, 6000);
   }
 
@@ -1642,35 +1648,94 @@ function lelo() {
   function soltarLuego(ms) { poner('reanudar', function () { releasePanda(); }, ms); }
 
   var ultimoToque = -1e4;
+  var dedo = null; // un dedo encima que aún no se sabe si viene a por él o a bajar la página
 
-  el.addEventListener('pointerdown', function (e) {
-    if (drag && !e.isPrimary) return; // un segundo dedo no le quita el sitio al primero
-    if (e.button > 0) return;         // el botón derecho abre su menú: no lo coge
-    e.preventDefault();
+  // asa: por dónde lo tocó el dedo. Mientras se sabía si venía a por él ha seguido saltando
+  function agarrar(id, px, py, asa) {
     ultimoToque = ahora();
-    try { el.setPointerCapture(e.pointerId); } catch (err) {}
+    try { el.setPointerCapture(id); } catch (err) {}
     var desde = mode;
     var desdeCaja = desde === 'punished';
     catchPanda(desdeCaja || sigueEnfadado());
     boxShow(true); // al arrastrar se descubre dónde soltarlo
+    if (asa) traerAlDedo(px - asa.x, py - asa.y);
     drag = {
-      id: e.pointerId,
+      id: id,
       desde: desde,
-      offX: e.clientX - x,
-      offY: e.clientY - y,
-      startX: e.clientX,
-      startY: e.clientY,
-      lastX: e.clientX,
-      lastY: e.clientY,
+      offX: px - x,
+      offY: py - y,
+      startX: px,
+      startY: py,
+      lastX: px,
+      lastY: py,
       lastT: ahora(),
       vx: 0,
       vy: 0,
       moved: false,
       pinta: 0
     };
+  }
+
+  // Lo lleva de donde esté a debajo del dedo, en un momento y sin salto brusco
+  function traerAlDedo(izquierda, arriba) {
+    var x0 = x, y0 = y;
+    x = clamp(izquierda, 0, Math.max(0, W - pw));
+    y = clamp(arriba + ph - H, ph - H, suelo);
+    if (Math.hypot(x - x0, y - y0) < 2) { x = x0; y = y0; return; }
+    if (asoma) { retirar(asoma); asoma = null; }
+    if (sube) { retirar(sube); sube = null; }
+    pintar();
+    if (sentado) return;
+    var como = { duration: 120, easing: 'ease-out' };
+    asoma = carril.animate([{ transform: 'translate3d(' + x0 + 'px, 0, 0)' }, { transform: 'translate3d(' + x + 'px, 0, 0)' }], como);
+    sube = el.animate([{ transform: 'translate3d(0, ' + y0 + 'px, 0)' }, { transform: 'translate3d(0, ' + y + 'px, 0)' }], como);
+    poses.push(asoma, sube);
+  }
+
+  function olvidarDedo() {
+    if (dedo) clearTimeout(dedo.t);
+    dedo = null;
+  }
+  function esConmigo() { // el dedo se ha quedado quieto, tira de lado o ha sido un toque
+    var d = dedo;
+    olvidarDedo();
+    if (d && !drag) agarrar(d.id, d.x, d.y, d.asa);
+  }
+
+  el.addEventListener('pointerdown', function (e) {
+    if ((drag || dedo) && !e.isPrimary) return; // un segundo dedo no le quita el sitio al primero
+    if (e.button > 0) return;         // el botón derecho abre su menú: no lo coge
+    if (e.pointerType === 'touch') {
+      // En el móvil anda justo por donde pasa el pulgar: si se le cogiera nada más tocarlo, quien
+      // empieza a deslizar encima de él se encuentra la página clavada. Deslizar hacia arriba o
+      // abajo mueve la página (touch-action: pan-y, y aquí llega un pointercancel). Los 200 ms son
+      // para quien apoya el pulgar un instante antes de deslizar.
+      olvidarDedo();
+      var r = el.getBoundingClientRect();
+      dedo = {
+        id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY,
+        asa: { x: e.clientX - r.left, y: e.clientY - r.top }, t: setTimeout(esConmigo, 200)
+      };
+      return;
+    }
+    e.preventDefault();
+    agarrar(e.pointerId, e.clientX, e.clientY);
   });
 
+  // Cogido con el dedo, manda él: la página no se mueve. Solo se escucha encima de lelo, así que
+  // al resto de la página no le cuesta nada.
+  el.addEventListener('touchmove', function (e) {
+    if (drag && e.cancelable) e.preventDefault();
+  }, { passive: false });
+
   el.addEventListener('pointermove', function (e) {
+    if (dedo && e.pointerId === dedo.id) {
+      dedo.x = e.clientX;
+      dedo.y = e.clientY;
+      var ladeado = Math.abs(dedo.x - dedo.x0), recto = Math.abs(dedo.y - dedo.y0);
+      if (ladeado > 8 && ladeado > recto) esConmigo();
+      else if (recto > 8) olvidarDedo(); // va a por la página
+    }
     if (!drag || e.pointerId !== drag.id) return;
     x = clamp(e.clientX - drag.offX, 0, W - pw);
     y = clamp(e.clientY - drag.offY, ph - H, suelo); // sin meterse detrás de la barra
@@ -1698,6 +1763,7 @@ function lelo() {
   });
 
   function onPointerRelease(e) {
+    if (dedo && e.pointerId === dedo.id) esConmigo(); // un toque: se coge y se suelta en el sitio
     if (!drag || e.pointerId !== drag.id) return;
     ultimoToque = ahora();
     var wasDrag = drag.moved;
@@ -1727,6 +1793,7 @@ function lelo() {
   // El sistema ha cortado el gesto a medias (una llamada, la pestaña que se esconde…). Nadie lo ha
   // soltado: ni cuenta como castigo, ni como lanzamiento, ni se enfada
   function cortarGesto(e) {
+    if (dedo && e && e.pointerId === dedo.id && e.type === 'pointercancel') olvidarDedo(); // era para bajar la página
     if (!drag || (e && e.pointerId !== drag.id)) return;
     var desde = drag.desde;
     drag = null;
