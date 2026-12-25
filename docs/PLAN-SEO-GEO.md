@@ -1,205 +1,71 @@
-# Plan de posicionamiento — En Paralelo Podcast
+# Buscadores y chats de IA
 
-Investigación y auditoría de agosto de 2026. Recoge lo que ya está hecho, lo
-que he implementado y lo que tienes que hacer tú a mano.
+Cómo está montada la web para que Google, Bing y los chats de IA la encuentren, la entiendan y la
+citen. Reescrito el 2026-12-25; la investigación de agosto está en el historial de Git.
 
----
+## La idea
 
-## Lo primero: dos creencias que había que corregir
+**Una página por episodio que conteste, no que anuncie.** Un buscador no lee un audio: lee texto. Y un
+chat solo puede citar una frase que diga algo. «Por qué compraron Air Europa» no contesta nada; «porque
+ya habían cobrado los billetes y quedársela era lo menos malo», sí.
 
-Antes de nada, dos cosas que dábamos por buenas y la investigación desmiente.
-Las digo primero porque cambian dónde merece la pena invertir el esfuerzo.
+## Qué lleva cada ficha
 
-**1. El `llms.txt` no lo lee prácticamente nadie.** A fecha de 2026, ninguna
-de las grandes (OpenAI, Google, Anthropic, Meta) se ha comprometido a leerlo
-en producción, y los rastreadores (GPTBot, ClaudeBot, PerplexityBot) lo
-ignoran y van directos al HTML. Google confirmó en julio de 2025 que no lo
-soporta ni piensa hacerlo. Lo mantenemos porque cuesta cero y no molesta,
-pero **no es una ventaja**: lo que te cita una IA es tu HTML.
+Todo sale de `contenido/episodios.json` con `npm run publicar`. Ningún dato se escribe en el HTML.
 
-**2. Los resultados enriquecidos de FAQ desaparecieron en mayo de 2026** y
-Google ha dicho de forma explícita que **no hace falta ningún schema especial
-para salir en AI Overviews ni en AI Mode**. No hay atajo de marcado. Lo que
-decide es el contenido.
+| Campo | En la página | En el marcado |
+|---|---|---|
+| `resumen` | Primer párrafo, y la descripción para buscadores | `description` |
+| `respuestas` | «En corto»: preguntas con respuesta, cita y minuto | — |
+| `bio`, `enlaces` | Quién es, y su web o Instagram | `Person`; `sameAs` solo con lo que sea de la persona |
+| `capitulos` | Índice; cada línea pone el vídeo en su minuto | `Clip` dentro de `VideoObject` |
+| `tituloSeo` | Título de la pestaña, con « \| Podcast En Paralelo» | — |
 
-Conclusión: nada de perseguir trucos de marcado. Lo que mueve la aguja es
-tener páginas propias con contenido real, y que Google y Bing las indexen.
+Además, en todas: quién lo hace, dónde y desde cuándo, con la misma frase. **Hay otros podcasts
+llamados «En Paralelo»**, y sin eso no hay forma de saber cuál es este.
 
----
+## Reglas
 
-## El hallazgo principal de la auditoría
+- **Nada que no se diga en el episodio.** Cada respuesta se escribe con la transcripción delante y lleva
+  su minuto. Lo que va entre comillas es literal.
+- **La opinión es de quien la da:** «según Fulano». Sobre todo en dinero, impuestos y derecho, y con la
+  fecha si el dato caduca.
+- **Fuera:** consejos de salud, dosis y tratamientos, intimidades, terceros reconocibles, menores,
+  teléfonos y correos.
+- **La pregunta, como la escribiría alguien en el buscador;** la respuesta, en la primera frase.
+- **Una dirección publicada no se cambia.** Si hay que hacerlo, con redirección en `vercel.json`.
+- Un solo nombre por persona en toda la web.
 
-**La web no tenía ni una sola página de episodio.** Todo el contenido apuntaba
-a YouTube.
+## Con cada episodio nuevo
 
-Eso significa que cuando alguien buscaba «Antonio Hidalgo entrevista» o
-«podcast educador canino», el que podía posicionar era YouTube, no
-`enparalelopodcast.com`. Tu dominio no tenía nada que ofrecer a esa búsqueda.
+1. `npm run episodios`, repasar lo que trae y quitar la marca de `borrador`.
+2. Escribir la biografía y las respuestas.
+3. `npm run publicar`, subirlo y esperar a que esté en línea.
+4. `npm run avisar`: avisa a Bing y a los demás (IndexNow) solo de lo que ha cambiado.
+   `npm run avisar -- --ensayo` enseña qué mandaría, sin mandar nada.
 
-Según la investigación, para posicionar un podcast en 2026 hace falta
-**una página por episodio con transcripción, schema y enlazado interno**. Los
-buscadores no pueden rankear un audio: rankean texto.
+La portada («Lo último»), el sitemap, `llms.txt` y la página 404 se ponen al día solos.
 
-Eso es lo que he construido.
+## Lo que no merece la pena
 
----
+- **`llms.txt`:** se mantiene porque sale gratis, pero ninguna de las grandes se ha comprometido a leerlo.
+- **Marcado de preguntas frecuentes:** Google retiró esos resultados en mayo de 2026 y dice que no hace
+  falta ningún marcado especial para salir en sus respuestas con IA. Por eso las respuestas van en
+  texto normal.
+- Comprar enlaces, repetir palabras clave o partir un episodio en varias páginas parecidas.
 
-## Lo que he implementado
+## Cómo saber si funciona
 
-### Páginas de episodio (lo más importante)
+- **Search Console** (Google) y **Bing Webmaster Tools:** páginas indexadas, búsquedas que traen gente y,
+  en los dos, el informe de apariciones en respuestas de IA.
+- Preguntar lo mismo cada mes a un chat con búsqueda y apuntar si sale la web. Por ejemplo: «por qué se
+  quedó Globalia con Air Europa», «podcast hecho en Salamanca sobre emprendimiento y espiritualidad»,
+  «merece la pena un retiro de pareja», «podcast sobre el síndrome de CHARGE». El 25 de diciembre de
+  2026 no salía en ninguna.
 
-Seis páginas nuevas, una por episodio, en `/episodios/<nombre>`:
+## Fuentes
 
-| Episodio | URL |
-|---|---|
-| Carlos Adams | `/episodios/carlos-adams-legado-libertad` |
-| Cristina, enfermera | `/episodios/cristina-enfermera-sanidad-espana` |
-| Antonio Hidalgo | `/episodios/antonio-hidalgo-globalia-air-europa` |
-| Ángel Llanos | `/episodios/angel-llanos-autoconocimiento` |
-| Mateo Serrano | `/episodios/mateo-serrano-educador-canino` |
-| Álvaro Ortín | `/episodios/alvaro-ortin-empresa-1948` |
-
-Cada una lleva:
-
-- **Un resumen destacado al principio**, escrito para que se pueda citar tal
-  cual. Es exactamente lo que un ChatGPT o un Perplexity extraen cuando
-  responden a alguien.
-- **Cuatro bloques de «de qué hablamos»** con encabezados propios: dan a
-  Google materia para posicionar por temas concretos, no solo por el nombre.
-- **Ficha del invitado**, fecha real de publicación y duración real.
-- **Schema `PodcastEpisode` completo**: serie, invitado, presentadores,
-  duración, fecha, miniatura y palabras clave.
-- **Enlaces entre episodios** (anterior / siguiente / todos): reparten
-  autoridad dentro del dominio en vez de mandarla fuera.
-- El vídeo **solo carga al pulsar**, así la página es rápida.
-
-### Lo demás
-
-- **Índice en `/episodios`** con todos, y enlace nuevo en el menú de las
-  8 páginas.
-- **Sitemap de 8 a 15 URLs**, con fechas reales de cada episodio.
-- El sistema de versionado de archivos ahora cubre la carpeta nueva.
-
----
-
-## LO QUE TIENES QUE HACER TÚ
-
-Ordenado por impacto. Los tres primeros valen más que todo lo demás junto.
-
-### 1. Dar de alta la web en Google Search Console — 15 min
-
-Sin esto, Google tarda semanas o meses en enterarse de que existes.
-
-1. Entra en <https://search.google.com/search-console>
-2. «Añadir propiedad» → **Prefijo de URL** → `https://enparalelopodcast.com`
-3. Verifica con el método **Etiqueta HTML**: te dará una línea tipo
-   `<meta name="google-site-verification" content="...">`. **Pásamela y la
-   pongo**, o pégala tú en el `<head>` de `index.html`.
-4. Ya dentro: **Sitemaps** → escribe `sitemap.xml` → Enviar.
-5. **Inspección de URLs** → pega cada una de las 6 páginas de episodio →
-   «Solicitar indexación». Una a una. Es lo que acelera que aparezcan.
-
-### 2. Dar de alta la web en Bing Webmaster Tools — 10 min
-
-**Esto es lo que te mete en ChatGPT.** ChatGPT Search usa el índice de Bing:
-si Bing no te tiene, no puedes salir en una respuesta suya, por muy bien que
-estés en Google. Un estudio de Seer Interactive encontró que **el 87% de las
-citas de ChatGPT coinciden con los mejores resultados orgánicos de Bing**.
-
-1. Entra en <https://www.bing.com/webmasters>
-2. Elige **«Importar desde Google Search Console»** (hazlo después del paso 1
-   y te ahorras la verificación entera)
-3. Envía el sitemap igual que en Google
-4. Activa **IndexNow** en los ajustes: indexa páginas nuevas en minutos
-
-### 3. Publicar las transcripciones — es tu mayor palanca
-
-Es el trabajo más aburrido y el que más rinde. Una transcripción convierte un
-episodio de tres horas en **miles de palabras indexables**, con todas las
-formas en que la gente busca de verdad esos temas. Es el multiplicador número
-uno del SEO de un podcast.
-
-**Cómo sacarlas gratis:** YouTube ya las genera. Entra en YouTube Studio →
-Subtítulos → el episodio → descarga el archivo. O en el vídeo público:
-«Más» → «Mostrar transcripción» → copiar.
-
-**Qué hacer con ellas:** pásamelas y las incorporo a cada página de episodio
-con el formato correcto (limpias, con marcas de tiempo y su marcado). No las
-pegues en bruto: hay que quitarles la muletilla y separarlas por bloques, o
-quedan ilegibles y penalizan.
-
-Si solo puedes hacer una, empieza por **Cristina (la enfermera)**: es el tema
-con más búsquedas reales detrás (ratios de enfermería, irse a trabajar fuera).
-
-### 4. Optimizar dentro de Spotify y Apple — 30 min
-
-Los buscadores internos de las plataformas son un canal de descubrimiento
-enorme y funcionan por palabras clave, no por calidad.
-
-- **Nombre del programa en Apple/Spotify**: ahora es «EN PARALELO», que no
-  dice a nadie de qué va. Considera **«En Paralelo | Podcast de
-  autoconocimiento y conversaciones sin guion»** o similar. En Apple, la
-  palabra clave en el nombre del show es el factor que más pesa.
-- **Descripción del programa**: que las palabras que quieres posicionar
-  («autoconocimiento», «espiritualidad», «crecimiento personal»,
-  «conversaciones profundas») aparezcan de forma natural varias veces a lo
-  largo del texto, sobre todo en las dos primeras frases.
-- **Títulos de episodio**: incluye siempre el nombre del invitado y el tema.
-  «Enfermera: en España te sueltan sola con 15 pacientes» está muy bien.
-
-### 5. Construir la entidad de marca — a fuego lento
-
-Google necesita entender que «En Paralelo» es una cosa concreta. Cuantas más
-señales coherentes encuentre, antes te reconoce y antes te menciona una IA.
-
-- **Crea una entrada en Wikidata** (<https://www.wikidata.org>): es gratis,
-  público y es una de las fuentes que más peso tiene para el Knowledge Graph
-  de Google. Ficha del podcast con presentadores, fecha de inicio, género y
-  enlaces oficiales.
-- **Que tu nombre aparezca escrito igual en todas partes.** Si en un sitio
-  eres «Selu», en otro «José Luis Garavito» y en otro «Jose Luis», Google ve
-  tres personas. Elige una forma principal y sé constante.
-- **Consigue menciones.** Que otros podcasts, medios o webs os nombren y
-  enlacen. Un intercambio de invitados con otro podcast del nicho vale más
-  que cien horas de retoques técnicos.
-
-### 6. Verificar que todo va bien — 5 min, dentro de una semana
-
-- Busca en Google: `site:enparalelopodcast.com` — te dirá cuántas páginas
-  tiene indexadas. Deberían ir apareciendo las 15.
-- Pregúntale a ChatGPT y a Perplexity: «¿qué es el podcast En Paralelo?»,
-  «podcast español de autoconocimiento». Anota si te citan. Repite en un mes
-  y compara: ese es tu marcador real.
-
----
-
-## Lo que NO conviene hacer
-
-- **Comprar enlaces.** Es el camino corto a una penalización.
-- **Meter palabras clave a la fuerza** en los textos. Google lo detecta y el
-  copy con voz propia que tenéis es un activo, no lo estropees.
-- **Duplicar el contenido del episodio** en varias URLs parecidas. Mejor una
-  página buena que cinco mediocres.
-- **Obsesionarse con el marcado.** Ya está bien resuelto. El margen ahora
-  está en el contenido y en las menciones externas.
-
----
-
-## Resumen en una frase
-
-Lo técnico ya está: la web está bien construida, es rápida, segura y ahora
-tiene páginas propias por episodio con su marcado. **Lo que falta es de
-gestión, no de código**: darte de alta en Google y en Bing, publicar las
-transcripciones y conseguir que te nombren desde fuera.
-
----
-
-## Fuentes consultadas
-
-- [GEO 2026: cómo conseguir citas en ChatGPT y Perplexity](https://www.enrichlabs.ai/blog/generative-engine-optimization-geo-complete-guide-2026)
-- [SEO para podcasts 2026: páginas de episodio y transcripciones](https://neuronwriter.com/podcast-seo-2026-episodes-ranked-google/)
-- [Bing Webmaster Tools y visibilidad en ChatGPT](https://www.blogseo.io/blog/bing-webmaster-tools-ai-search-visibility-2025)
-- [llms.txt: la guía honesta de 2026](https://seeklab.io/blog/what-is-llmstxt-the-honest-2026-guide/)
-- [Google retira los resultados enriquecidos de FAQ (mayo 2026)](https://www.seostrategy.co.uk/learn/faq-schema-deprecation-2026-rich-result-vs-schema/)
-- [Entidades SEO y Knowledge Graph](https://yakyak.tv/entidades-seo/)
-- [Optimización de búsqueda en Spotify y Apple Podcasts (PSO)](https://joseantoniogelado.com/2026/01/12/como-funciona-la-busqueda-en-apple-podcasts-y-spotify/)
+- Google: [contenido y respuestas con IA](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide)
+  · [textos escritos con ayuda de IA](https://developers.google.com/search/docs/fundamentals/using-gen-ai-content)
+- Microsoft: [contenido para respuestas de IA](https://about.ads.microsoft.com/en/blog/post/october-2025/optimizing-your-content-for-inclusion-in-ai-search-answers)
+- [IndexNow](https://www.indexnow.org/faq) · [schema.org, `sameAs`](https://schema.org/sameAs)
