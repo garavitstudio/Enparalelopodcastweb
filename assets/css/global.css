@@ -31,7 +31,10 @@
   --letra-titulo: 'Outfit', 'Outfit PC', 'Outfit Android', sans-serif;
   --letra-texto: 'Inter', 'Inter PC', 'Inter Android', sans-serif;
   --letra-rotulo: 'Space Grotesk', 'Grotesk PC', 'Grotesk Android', sans-serif;
-  --transition-smooth: all 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  /* Lo que cambia al pasar el ratón, nunca «all»: los Chrome de hace años animaban también los tamaños
+     al cargar la página, y las cajas crecían a la vista */
+  --transition-smooth: color 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94), background-color 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94), border-color 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94), box-shadow 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94), transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --transition-breve: color 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease, opacity 0.25s ease;
 }
 
 /* ===== RESET ===== */

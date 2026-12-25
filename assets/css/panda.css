@@ -397,7 +397,7 @@
   color: #f0f0f0;
   font-size: 0.9rem;
   cursor: pointer;
-  transition: all 0.22s ease;
+  transition: var(--transition-breve);
 }
 
 .lelo-panel-close:hover {

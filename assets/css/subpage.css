@@ -720,7 +720,7 @@
   color: var(--text-primary);
   font-size: 1rem;
   cursor: pointer;
-  transition: all 0.25s ease;
+  transition: var(--transition-breve);
 }
 
 .gs-arrow:hover:not(:disabled) {
@@ -746,7 +746,7 @@
   border: 1px solid rgba(255, 255, 255, 0.08);
   background: rgba(255, 255, 255, 0.025);
   cursor: pointer;
-  transition: all 0.25s ease;
+  transition: var(--transition-breve);
 }
 
 .gs-tab:hover {
@@ -947,7 +947,7 @@
   border-radius: 100px;
   border: 1px solid rgba(255, 255, 255, 0.12);
   background: rgba(255, 255, 255, 0.03);
-  transition: all 0.25s ease;
+  transition: var(--transition-breve);
 }
 
 .ep-plat:hover {
@@ -1061,7 +1061,7 @@
   border: 1px solid rgba(255, 255, 255, 0.08);
   background: rgba(255, 255, 255, 0.025);
   text-decoration: none;
-  transition: all 0.25s ease;
+  transition: var(--transition-breve);
 }
 
 .ep-nav-item:hover { border-color: rgba(255, 237, 74, 0.4); background: rgba(255, 237, 74, 0.05); }

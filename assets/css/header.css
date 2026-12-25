@@ -17,8 +17,7 @@
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-shadow);
   border-radius: 50px;
-  
-  transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  transition: var(--transition-smooth);
 }
 
 #site-header.scrolled {
@@ -88,7 +87,7 @@
   color: var(--text-muted);
   padding: 8px 14px;
   border-radius: 8px;
-  transition: all 0.25s ease;
+  transition: var(--transition-breve);
   position: relative;
 }
 
