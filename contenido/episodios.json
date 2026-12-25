@@ -712,7 +712,7 @@
       ],
       [
         2918,
-        "Jimena: ¿crees en el cielo y el infierno?"
+        "Ximena: ¿crees en el cielo y el infierno?"
       ],
       [
         3046,
@@ -804,7 +804,10 @@
       ]
     ],
     "transcripcion": null,
-    "tema": "Pareja y relaciones"
+    "tema": "Pareja y relaciones",
+    "corregir": {
+      "Jimena": "Ximena"
+    }
   },
   {
     "id": "skdv5J7FjQU",
@@ -1934,7 +1937,7 @@
       ],
       [
         71,
-        "Presentación de Sara Royo"
+        "Presentación de Sara Arroyo"
       ],
       [
         143,
@@ -2206,7 +2209,10 @@
       ]
     ],
     "transcripcion": null,
-    "tema": "Psicología"
+    "tema": "Psicología",
+    "corregir": {
+      "Sara Royo": "Sara Arroyo"
+    }
   },
   {
     "id": "r37dF3vVWYk",

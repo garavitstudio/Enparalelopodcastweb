@@ -91,7 +91,9 @@ if (require.main === module) (async () => {
     }
 
     ep.fecha = fechaLocal(new Date(campo(item, 'pubDate')));
-    const indice = capitulos(campo(item, 'description'), ep.duracionSeg);
+    // "corregir" arregla a mano lo que el índice publicado escribe mal, por ejemplo un nombre
+    const indice = capitulos(campo(item, 'description'), ep.duracionSeg)
+      .map(([t, titulo]) => [t, Object.entries(ep.corregir || {}).reduce((s, [mal, bien]) => s.replace(mal, bien), titulo)]);
     // Alguna vez se ha publicado un episodio con el índice de otro: ese no se usa
     const copiado = episodios.find(o => o !== ep && indice.length > 5 && JSON.stringify((o.capitulos || []).slice(1, 6)) === JSON.stringify(indice.slice(1, 6)));
     if (copiado && copiado.capitulos !== ep.capitulos) {
