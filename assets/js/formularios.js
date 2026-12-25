@@ -34,6 +34,7 @@ window.epEnviar = function (form) {
     clearTimeout(reloj);
     cerrar(false);
     if (!res.ok) throw new Error('HTTP ' + res.status);
+    document.dispatchEvent(new CustomEvent('ep:enviado', { detail: form.elements.origen ? form.elements.origen.value : '' })); // para medir.js
   }).catch(() => {
     clearTimeout(reloj);
     cerrar(false);

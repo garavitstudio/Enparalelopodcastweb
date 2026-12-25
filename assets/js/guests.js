@@ -57,6 +57,7 @@
     const ytid = item.dataset.yt;
     if (!media || !ytid || media.querySelector('iframe')) return;
 
+    document.dispatchEvent(new Event('ep:video')); // para medir.js
     const iframe = document.createElement('iframe');
     iframe.src = `https://www.youtube-nocookie.com/embed/${ytid}?autoplay=1&rel=0`;
     iframe.title = item.querySelector('.gs-name').textContent.trim();

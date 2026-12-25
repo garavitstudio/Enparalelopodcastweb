@@ -208,6 +208,7 @@
     if (audioCtx && audioCtx.state !== 'running') audioCtx.resume();
     if (audio.error) audio.load(); // la otra vez no se pudo descargar: de nuevas
     audio.play().then(() => {
+      document.dispatchEvent(new CustomEvent('ep:audio', { detail: audio })); // para medir.js
       if (esta === peticion) enMarcha();
     }, () => { // el navegador no deja, o no se ha podido descargar
       noSuenaSola();

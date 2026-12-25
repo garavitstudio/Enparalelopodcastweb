@@ -4,10 +4,9 @@ Replicar en enparalelopodcast.com lo que ya funciona en Divéniz: medición prop
 mapa de calor y panel privado. Sin Google Analytics, sin terceros, sin vender nada
 a nadie.
 
-**Estado (2026-12-25):** la fase 1 se publicó el 2026-09-14 y está **apagada** (`ENCENDIDO` en
-`api/registrar.mjs`) hasta que la web mida. Las fases 2 y 4 están hechas en la rama `metricas-fase-2`, sin
-publicar: publicarla la enciende. El panel (fases 5 a 7) ya no se hace en esta web: va en el admin del
-podcast, que entra con Google.
+**Estado (2026-12-25):** las fases 1, 2 y 4 están hechas y probadas en la rama `metricas-fase-2`: **en cuanto se
+publique, la web empieza a contar visitas**. En `main` el recolector está apagado. Quedan la 3 (quién vuelve, con su
+aviso de cookies) y el panel (fases 5 a 7), que ya no se hace en esta web: va en el admin del podcast, que entra con Google.
 Plan escrito el 2026-09-14: donde hable de «17 páginas» o de «sin build», hoy son 67 y se compila con
 `npm run publicar`; lo común a todas se pone una vez en `piezas.cjs`.
 
@@ -305,7 +304,47 @@ Pequeñas y numeradas, para retomar sesión a sesión. El estado se mantiene en 
 > Quedaron 8 eventos de prueba en `/prueba-claude` y `/desconocida`. Se borran
 > desde el panel en la Fase 5.
 
-### Fase 2 · Medición en el cliente
+### Fase 2 · Medición en el cliente — hecha (2026-12-25), sin publicar
+
+`assets/js/medir.js`, dentro de `base.js`: está en todas las páginas menos en las dos del COMHIS. Lo que cambia
+respecto a Divéniz y al plan de abajo:
+
+- **Casi siempre dos envíos por página**, uno al llegar y otro al irse, y el scroll no despierta a nadie: es un
+  móvil modesto el que lo paga. Van como texto a secas, porque los Chrome de hace años rechazan `sendBeacon` con JSON.
+- **`salida` puede salir varias veces** en la misma página (se va a otra pestaña y vuelve): son los segundos que la
+  ha tenido delante, acumulados. El panel tiene que quedarse con la mayor de cada `sesion`.
+- **`sesion` es una página abierta, no una visita entera:** sin guardar nada en el navegador no se puede unir una
+  página con la siguiente. Las páginas de una misma persona se juntan por `huella`, que dura un día.
+- Volver con «atrás» cuenta como otra vista. `scroll` es hasta dónde ha **visto** la página, no el borde de arriba.
+- **Los chats de IA salen con su nombre** (chatgpt, perplexity, gemini, copilot, claude).
+- No mide a robots, ni dentro del panel, ni fuera del dominio, ni a quien pide que no le sigan (DNT o GPC).
+- `privacidad.html` y `cookies.html` ya lo cuentan, punto por punto. **Si se apunta algo nuevo, va antes ahí.**
+- Se prueba con `prueba-medir.mjs`, en el banco: 94 comprobaciones con el recolector de verdad y un Postgres de usar y tirar.
+
+**Lo que se cerró tras las dos revisiones de Codex y Gemini (2026-12-25).** El recolector de la fase 1 cumplía menos de lo que
+dice la política de privacidad:
+
+- **La huella ya es irreversible de verdad.** Era un hash con la fecha y un secreto fijo: con los dos y la base se podía
+  rehacer la de cualquier IP. Ahora la sal es al azar, vive un día en `metricas.sal` y la nueva se escribe encima
+  (`salDeHoy`). La fecha la pone la base: una instancia atrasada a medianoche no puede volver a crear la de ayer.
+- **La sesión también se guarda transformada con esa sal.** Con la que mandaba el navegador, un envío que llegara pasada
+  la medianoche juntaba los códigos de los dos días.
+- **La purga existe**, una vez al día y aparte: a los dos años. Si falla, se sigue midiendo.
+- **Quien se opone no se mide tampoco en el servidor** (cabeceras `DNT` y `Sec-GPC`).
+- **De dónde viene, sin nombres ni números:** una palabra o el dominio, y si no, `otro`. `?de=cartel-nero` vale; un
+  teléfono o un correo, no. Una dirección inventada sale como `/404`.
+- **Los formularios enviados no son filas:** suman uno en `metricas.envios` (día, formulario y cuántos), y el clic en
+  «enviar» no se apunta. Con la hora, la página o la sesión bastaba mirar cuándo llegó el correo para saber quién hizo
+  esa visita. A cambio, **no se sabe de qué red vienen los que se apuntan**.
+- **Nada con pinta de teléfono entra en ningún campo**, y plataformas y formularios salen de una lista cerrada.
+- **Topes contra un bucle:** 60 envíos por minuto y persona, y 20.000 filas por día e instancia. No sustituyen a una
+  regla en el cortafuegos de Vercel si algún día alguien va en serio.
+- **Con la página delante a medianoche** empieza otra visita, solo con los segundos de hoy. Una pestaña que se retoma
+  pasada media hora también cuenta como otra, sin perder lo que sonó del audio mientras tanto.
+- **La fase 3 está cerrada con llave** (`RECURRENTES`): sin aviso de cookies no se lee ni se pone ninguna.
+
+Lo que decía el plan:
+
 
 - `assets/js/medir.js`: puerto del medidor de Divéniz a JS plano (sin TypeScript,
   sin imports — la web no tiene build). Cola, `sendBeacon`, espera al `load`.
@@ -320,7 +359,12 @@ Pequeñas y numeradas, para retomar sesión a sesión. El estado se mantiene en 
   `privacidad.html`.
 - Enlace en el pie para cambiar de opinión después.
 
-### Fase 4 · Eventos propios del podcast
+### Fase 4 · Eventos propios del podcast — hecha con la 2, sin publicar
+
+`plataforma` (spotify, youtube, apple, amazon, o `video` si lo pone aquí), `audio` (% del clip de la portada) y
+`conversion` (cualquiera de los formularios, por su `origen`; el del COMHIS no), que va a la tabla `envios`. El episodio
+es la propia página.
+
 
 - Clic a Spotify / YouTube / Apple, etiquetado con el episodio.
 - Reproductor de la home: play y porcentaje escuchado.

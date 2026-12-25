@@ -19,6 +19,7 @@
     iframe.allow = 'accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen';
     iframe.allowFullscreen = true;
 
+    document.dispatchEvent(new Event('ep:video')); // para medir.js
     media.textContent = '';
     media.appendChild(iframe);
     media.style.cursor = 'default';

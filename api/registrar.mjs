@@ -40,10 +40,10 @@ import { waitUntil } from '@vercel/functions';
 import { sql } from './_db.mjs';
 
 /**
- * Apagado hasta que la web mida (fase 2 de docs/plan-metricas.md). Hoy no lo llama ninguna página, y
- * abierto solo sirve para que alguien llene la base, que se comparte con la app de horarios de Zuaina.
+ * Quién vuelve: fase 3 del plan, con su aviso de cookies. Hasta entonces nadie ha podido aceptar nada,
+ * así que no se lee ni se pone ninguna cookie, aunque llegue una con pinta de permiso.
  */
-const ENCENDIDO = false;
+const RECURRENTES = false;
 
 /** Lo que aceptamos. Cualquier otra cosa se descarta sin más. */
 const TIPOS = new Set([
@@ -53,7 +53,17 @@ const TIPOS = new Set([
 	'salida',
 	'plataforma', // clic a Spotify / YouTube / Apple
 	'audio', // el clip de la portada
-	'conversion', // formulario de comunidad, newsletter
+]);
+const PLATAFORMAS = new Set(['youtube', 'spotify', 'apple', 'amazon', 'video']);
+
+/** Los formularios, por el campo «origen» que llevan dentro. Uno que no esté aquí no se cuenta. */
+const FORMULARIOS = new Set([
+	'Comunidad (portada)',
+	'Comunidad (página)',
+	'Únete (portada)',
+	'Solicitud de invitado',
+	'Propuesta de patrocinio',
+	'lelo',
 ]);
 
 const COOKIE_DECISION = 'ep_c';
@@ -68,22 +78,33 @@ const MAX_EVENTOS = 20;
 const MAX_CUERPO = 8192;
 
 /**
- * Secreto para firmar la cookie del visitante.
- *
- * Si no está puesto se usa uno derivado del propio despliegue: cambia en cada
- * deploy, así que las cookies se invalidan y la gente cuenta como nueva. No es
- * grave —solo afecta a la sección de quién vuelve— pero conviene ponerlo.
+ * Topes contra un bucle: la base es la misma que usa la app de horarios de Zuaina. Van en la memoria de
+ * cada instancia, así que no paran a quien venga con muchas máquinas; para eso está el cortafuegos de
+ * Vercel. Una página normal son dos o tres envíos.
  */
-const SECRETO =
-	process.env.METRICAS_SECRETO ?? process.env.VERCEL_DEPLOYMENT_ID ?? 'en-paralelo-sin-secreto';
+const ENVIOS_POR_MINUTO = 60;
+const FILAS_POR_DIA = 20000;
+
+const DISPOSITIVOS = new Set(['movil', 'tableta', 'ordenador']);
+
+/** Lo que no es una persona con un navegador. El resto lo filtra medir.js */
+const ROBOT = /bot|crawl|spider|lighthouse|headless|preview|curl|wget|python|axios|\bnode|go-http|java\//i;
+
+/**
+ * Secreto para firmar la cookie del visitante (fase 3).
+ *
+ * Si no está puesto se usa uno al azar que dura lo que la instancia: las cookies se invalidan antes y
+ * la gente cuenta como nueva. Nunca uno escrito aquí, que el repositorio es público.
+ */
+const SECRETO = process.env.METRICAS_SECRETO ?? randomBytes(24).toString('hex');
 
 // ---------------------------------------------------------------------------
 // Utilidades
 // ---------------------------------------------------------------------------
 
-/** Quita lo que no esperamos y recorta. Nunca devuelve null. */
+/** Quita lo que no esperamos y recorta. Nunca devuelve null, y nada con pinta de teléfono pasa de aquí. */
 function limpiar(valor, largo = 48) {
-	if (typeof valor !== 'string') return '';
+	if (typeof valor !== 'string' || /(\d[\s.-]?){7}/.test(valor)) return '';
 	return valor
 		.replace(/[^\p{L}\p{N} \/_.:-]/gu, '')
 		.trim()
@@ -98,42 +119,104 @@ function limpiar(valor, largo = 48) {
  * puntos, con lo que un "javascript:..." llegaría entero hasta el panel, que
  * usa el nombre de la página como src de un iframe para el mapa de calor.
  *
- * Lo que no parezca una ruta se aparta en su propio cajón en vez de tirarlo:
- * así el evento sigue contando y el valor raro se ve.
+ * Lo que no parezca una ruta nuestra se aparta en su propio cajón en vez de
+ * tirarlo: el evento sigue contando, pero lo que alguien haya escrito en la
+ * barra de direcciones no se guarda.
  */
 function ruta(valor) {
-	const limpio = limpiar(valor, 60);
-	return /^\/[A-Za-z0-9/_-]*$/.test(limpio) ? limpio : '/desconocida';
+	const limpio = limpiar(valor, 90);
+	return /^\/([a-z0-9_-]+(\/[a-z0-9-]+)?)?$/i.test(limpio) ? limpio : '/desconocida';
 }
 
+/**
+ * De dónde viene: una palabra sin números (las redes, los buscadores, los chats de IA o lo que pongamos
+ * en un enlace nuestro con ?de=) o el dominio de una web. Un teléfono o un correo no pasan de aquí.
+ */
+function procedencia(valor) {
+	if (typeof valor !== 'string' || !valor) return null;
+	const limpio = limpiar(valor, 40).toLowerCase();
+	return /^[a-z][a-z-]{1,19}$/.test(limpio) || /^[a-z0-9-]+(\.[a-z]{2,3})?\.[a-z]{2,}$/.test(limpio)
+		? limpio
+		: 'otro';
+}
+
+/** Un número, o un texto que lo sea. A un objeto raro, parseInt le pide su texto y ahí puede fallar todo. */
+const numero = (valor) => (typeof valor === 'number' || typeof valor === 'string' ? Number.parseFloat(valor) : Number.NaN);
+
 function entero(valor, minimo, maximo) {
-	const n = Number.parseInt(valor, 10);
+	const n = Math.trunc(numero(valor));
 	if (!Number.isFinite(n)) return null;
 	return Math.max(minimo, Math.min(maximo, n));
 }
 
 function decimal(valor, minimo, maximo) {
-	const n = Number.parseFloat(valor);
+	const n = numero(valor);
 	if (!Number.isFinite(n)) return null;
 	return Math.max(minimo, Math.min(maximo, n));
 }
 
+const hoy = () => new Date().toISOString().slice(0, 10);
+
 /**
- * Huella anónima del día.
+ * La sal del día: al azar, la misma para todas las instancias, y la nueva se escribe encima de la de ayer.
  *
- * No se guarda la IP. Esto es irreversible, y como la sal lleva la fecha,
- * deja de poder cruzarse en cuanto cambia el día. Sirve para contar personas
- * dentro de una jornada, no para saber quién es nadie.
+ * Es lo que hace cierta la política de privacidad. Con la fecha y un secreto fijo, quien tuviera el
+ * secreto y la base podía rehacer la huella de cualquier IP de cualquier día. Así no: la sal con la que
+ * se hizo ya no existe.
+ *
+ * Una sola fila, una sola orden y la fecha la pone la base: una instancia que se quede atrás a
+ * medianoche no puede volver a crear la de ayer. Las tablas, en sql/002-sal.sql.
  */
-function huellaDelDia(peticion) {
-	const ip = (peticion.headers['x-forwarded-for'] ?? '').split(',')[0].trim();
-	const semilla = [
-		ip,
-		peticion.headers['user-agent'] ?? '',
-		new Date().toISOString().slice(0, 10),
-		SECRETO,
-	].join('|');
-	return createHash('sha256').update(semilla).digest('hex').slice(0, 12);
+let sal = { dia: '', valor: '' };
+async function salDeHoy() {
+	if (sal.dia === hoy()) return sal.valor;
+	await sql.query(
+		'create table if not exists metricas.sal (unica boolean primary key check (unica), dia date not null, valor text not null)',
+	);
+	await sql.query(
+		'create table if not exists metricas.envios (dia date, formulario text, cuantos integer not null, primary key (dia, formulario))',
+	);
+	[sal] = await sql.query(
+		`insert into metricas.sal as s (unica, dia, valor) values (true, (now() at time zone 'utc')::date, $1)
+		on conflict (unica) do update set
+			valor = case when s.dia < excluded.dia then excluded.valor else s.valor end,
+			dia = greatest(s.dia, excluded.dia)
+		returning dia::text as dia, valor`,
+		[randomBytes(24).toString('hex')],
+	);
+	return sal.valor;
+}
+
+/**
+ * Los códigos del día: el de la persona (IP y navegador) y el de cada página abierta. Sirven para contar
+ * dentro de una jornada, no para saber quién es nadie: la IP no se guarda, y sin la sal no se puede
+ * volver atrás ni juntar un día con otro.
+ */
+const codigo = (...partes) => createHash('sha256').update(partes.join('|')).digest('hex').slice(0, 12);
+
+const cuentas = { minuto: 0, porIp: new Map(), dia: '', filas: 0 };
+
+/** Se ha pasado del tope de este minuto. Las IP viven aquí, en memoria, un minuto. */
+function vaEnBucle(ip) {
+	const minuto = Math.floor(Date.now() / 60000);
+	if (cuentas.minuto !== minuto) {
+		cuentas.minuto = minuto;
+		cuentas.porIp.clear();
+	}
+	const envios = (cuentas.porIp.get(ip) ?? 0) + 1;
+	cuentas.porIp.set(ip, envios);
+	return envios > ENVIOS_POR_MINUTO;
+}
+
+/** Caben estas filas en el tope de hoy. Si caben, las apunta. */
+function caben(cuantas) {
+	if (cuentas.dia !== hoy()) {
+		cuentas.dia = hoy();
+		cuentas.filas = 0;
+	}
+	if (cuentas.filas + cuantas > FILAS_POR_DIA) return false;
+	cuentas.filas += cuantas;
+	return true;
 }
 
 function leerCookies(peticion) {
@@ -142,7 +225,10 @@ function leerCookies(peticion) {
 	for (const trozo of crudo.split(';')) {
 		const i = trozo.indexOf('=');
 		if (i < 1) continue;
-		salida[trozo.slice(0, i).trim()] = decodeURIComponent(trozo.slice(i + 1).trim());
+		const nombre = trozo.slice(0, i).trim();
+		// Solo las nuestras: una ajena con un «%» suelto hacía fallar la petición entera
+		if (nombre !== COOKIE_DECISION && nombre !== COOKIE_VISITANTE) continue;
+		salida[nombre] = trozo.slice(i + 1).trim();
 	}
 	return salida;
 }
@@ -164,8 +250,8 @@ function firmaValida(datos, firma) {
  * Devuelve también la cookie que hay que mandar de vuelta, o la orden de
  * borrarla si ha retirado el consentimiento.
  */
-function resolverVisitante(cookies) {
-	const acepta = cookies[COOKIE_DECISION] === 'si';
+function resolverVisitante(cookies, llega) {
+	const acepta = RECURRENTES && cookies[COOKIE_DECISION] === 'si';
 
 	if (!acepta) {
 		// Al rechazar no basta con dejar de escribir: hay que retirar lo que
@@ -197,7 +283,8 @@ function resolverVisitante(cookies) {
 		id = randomBytes(6).toString('hex');
 		primera = ahora;
 		visitas = 1;
-	} else if (ahora - ultima > MINUTOS_DE_VISITA * 60) {
+	} else if (llega && ahora - ultima > MINUTOS_DE_VISITA * 60) {
+		// Solo si abre una página: quien escucha un episodio de una hora y se va no ha vuelto
 		visitas += 1;
 		diasDesde = Math.floor((ahora - ultima) / 86400);
 	}
@@ -219,11 +306,6 @@ function resolverVisitante(cookies) {
 
 export default async function handler(peticion, respuesta) {
 	respuesta.setHeader('X-Robots-Tag', 'noindex');
-	if (!ENCENDIDO) {
-		respuesta.status(204).end();
-		return;
-	}
-
 	// Solo desde la propia web. Se aceptan las peticiones sin Origin porque
 	// las hay legítimas (sendBeacon al cerrar la página, en algunos
 	// navegadores, no la manda).
@@ -240,50 +322,85 @@ export default async function handler(peticion, respuesta) {
 		}
 	}
 
+	// Los navegadores de hoy dicen además desde dónde se pide, y eso no lo puede fingir otra web
+	const sitio = peticion.headers['sec-fetch-site'];
+	if (sitio && sitio !== 'same-origin') {
+		respuesta.status(403).end();
+		return;
+	}
+
 	if (peticion.method !== 'POST') {
 		respuesta.status(405).end();
 		return;
 	}
 
-	let datos = peticion.body;
-	if (typeof datos === 'string') {
-		if (datos.length > MAX_CUERPO) {
+	// Quien pide que no le sigan no se mide. Lo mira medir.js, y aquí otra vez: hay extensiones que solo
+	// ponen la cabecera
+	const navegador = peticion.headers['user-agent'] ?? '';
+	const seOpone = peticion.headers.dnt === '1' || peticion.headers['sec-gpc'] === '1';
+	if (seOpone || !navegador || ROBOT.test(navegador)) {
+		respuesta.status(204).end();
+		return;
+	}
+
+	const ip = (peticion.headers['x-forwarded-for'] ?? '').split(',')[0].trim();
+	if (vaEnBucle(ip)) {
+		respuesta.status(429).end();
+		return;
+	}
+
+	if (Number(peticion.headers['content-length']) > MAX_CUERPO) {
+		respuesta.status(413).end();
+		return;
+	}
+	let datos;
+	try {
+		datos = peticion.body; // Vercel lo interpreta aquí, y falla si dice que es JSON y está roto
+		if (Buffer.isBuffer(datos)) datos = datos.toString('utf8');
+		const texto = typeof datos === 'string' ? datos : JSON.stringify(datos ?? null);
+		if (Buffer.byteLength(texto) > MAX_CUERPO) {
 			respuesta.status(413).end();
 			return;
 		}
-		try {
-			datos = JSON.parse(datos);
-		} catch {
-			respuesta.status(400).end();
-			return;
-		}
+		datos = JSON.parse(texto);
+	} catch {
+		respuesta.status(400).end();
+		return;
 	}
 	if (!datos || typeof datos !== 'object') {
 		respuesta.status(400).end();
 		return;
 	}
 
-	const cookies = leerCookies(peticion);
-	const { visitante, cookie } = resolverVisitante(cookies);
-	const huella = huellaDelDia(peticion);
-
 	// Se acepta un evento suelto o un paquete de varios
 	const entrada = Array.isArray(datos.eventos) ? datos.eventos : [datos];
+	const llega = entrada.some((evento) => evento?.e === 'vista');
+	const { visitante, cookie } = resolverVisitante(leerCookies(peticion), llega);
+	const ahora = new Date();
 
 	const filas = [];
+	const formularios = [];
 	for (const evento of entrada.slice(0, MAX_EVENTOS)) {
 		if (!evento || typeof evento !== 'object') continue;
+
+		// Un formulario enviado no es una fila: solo suma uno en la cuenta de ese día. Con la hora, la
+		// página o la sesión bastaría mirar cuándo llegó el correo para saber quién hizo esa visita.
+		if (evento.e === 'conversion') {
+			if (FORMULARIOS.has(evento.k)) formularios.push(evento.k);
+			continue;
+		}
 
 		const tipo = limpiar(evento.e, 12);
 		if (!TIPOS.has(tipo)) continue;
 
 		const fila = {
 			tipo,
+			ts: ahora.toISOString(),
 			pagina: ruta(evento.p ?? '/'),
-			dispositivo: limpiar(evento.d, 10) || null,
-			origen: limpiar(evento.o, 24) || null,
-			sesion: limpiar(evento.s, 24) || null,
-			huella,
+			dispositivo: DISPOSITIVOS.has(evento.d) ? evento.d : null,
+			origen: procedencia(evento.o),
+			sesion: typeof evento.s === 'string' && /^[a-z0-9]{4,12}$/.test(evento.s) ? evento.s : null,
+			huella: null, // este y el de la sesión se calculan al guardar, con la sal del día
 			visitante: null,
 			visita_num: null,
 			dias_desde: null,
@@ -307,10 +424,11 @@ export default async function handler(peticion, respuesta) {
 		if (tipo === 'scroll') fila.valor = entero(evento.v, 0, 100);
 		if (tipo === 'salida') fila.valor = entero(evento.g, 0, 3600);
 		if (tipo === 'audio') fila.valor = entero(evento.v, 0, 100);
+		if (fila.valor === null && (tipo === 'scroll' || tipo === 'salida' || tipo === 'audio')) continue;
 
-		if (tipo === 'clic' || tipo === 'plataforma' || tipo === 'conversion' || tipo === 'audio') {
-			fila.etiqueta = limpiar(evento.k, 40) || null;
-		}
+		if (tipo === 'plataforma' && !PLATAFORMAS.has(evento.k)) continue;
+		if (tipo === 'clic' || tipo === 'plataforma') fila.etiqueta = limpiar(evento.k, 40) || null;
+		if (tipo === 'audio') fila.etiqueta = 'clip';
 
 		if (tipo === 'clic') {
 			fila.pos_x = decimal(evento.x, 0, 100);
@@ -327,20 +445,49 @@ export default async function handler(peticion, respuesta) {
 	// base va detrás de esta línea, a propósito.
 	respuesta.status(204).end();
 
-	if (filas.length === 0 || !sql) return;
+	const cuantas = filas.length + formularios.length;
+	if (cuantas === 0 || !sql || !caben(cuantas)) return;
 
 	waitUntil(
-		guardar(filas).catch((error) => {
-			// Que falle la medición nunca debe romper nada. Se deja constancia
-			// y se sigue.
-			console.error('[metricas] no se pudo guardar:', error?.message ?? error);
-		}),
+		guardar(filas, formularios, ip, navegador)
+			.catch((error) => {
+				cuentas.filas = Math.max(0, cuentas.filas - cuantas); // no han entrado: no gastan el tope
+				throw error;
+			})
+			.then(limpieza)
+			// Que falle la medición nunca debe romper nada. Se deja constancia y se sigue.
+			.catch((error) => console.error('[metricas] no se pudo guardar:', error?.message ?? error)),
 	);
 }
 
-/** Un solo INSERT con todas las filas: una ida y vuelta, no una por evento. */
-async function guardar(filas) {
+/** Una vez al día y por instancia, fuera lo que cumple dos años: es lo que dice la política de privacidad. */
+let limpiado = '';
+async function limpieza() {
+	if (limpiado === sal.dia) return;
+	limpiado = sal.dia;
+	await sql.query("delete from metricas.eventos where ts < now() - interval '2 years'");
+}
+
+async function guardar(filas, formularios, ip, navegador) {
+	const clave = await salDeHoy();
+
+	for (const formulario of formularios) {
+		await sql.query(
+			`insert into metricas.envios as e (dia, formulario, cuantos) values ((now() at time zone 'utc')::date, $1, 1)
+			on conflict (dia, formulario) do update set cuantos = e.cuantos + 1`,
+			[formulario],
+		);
+	}
+
+	if (filas.length === 0) return;
+	const huella = codigo(ip, navegador, clave);
+	for (const fila of filas) {
+		fila.huella = huella;
+		fila.sesion = fila.sesion && codigo(fila.sesion, clave);
+	}
+
 	const columnas = [
+		'ts',
 		'tipo',
 		'pagina',
 		'dispositivo',
@@ -366,6 +513,7 @@ async function guardar(filas) {
 		return `(${huecos.join(',')})`;
 	});
 
+	// Un solo INSERT con todas las filas: una ida y vuelta, no una por evento
 	await sql.query(
 		`insert into metricas.eventos (${columnas.join(',')}) values ${grupos.join(',')}`,
 		valores,

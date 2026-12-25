@@ -20,7 +20,7 @@ const GRUPOS = {
   'portada.css': ['index', 'panda', 'app'],
   'pagina.css': ['subpage', 'panda', 'app'],
 
-  'base.js': ['background', 'utils', 'formularios', 'app'],
+  'base.js': ['background', 'utils', 'formularios', 'app', 'medir'],
   'portada.js': ['carousel', 'waveform'],
   'invitados.js': ['guests'],
   'episodio.js': ['episodio'],
