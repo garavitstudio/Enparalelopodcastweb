@@ -21,6 +21,15 @@
 
 .hero-panel-inner {}
 
+/* El degradado se reparte por el ancho de la caja: ceñida al texto, el amarillo cae siempre en
+   la última palabra. Y solo pinta dentro de ella: sin ese margen de abajo, a la «g» le faltaba el pie. */
+.hero-title, .copy-title, .community-head h2, .story-text h2, .guest-text h2, .brands-head h2,
+.episodes-header h2, .waveform-header h2, .join-header h2 {
+  width: -moz-fit-content;
+  width: fit-content;
+  padding-bottom: 0.08em;
+}
+
 .hero-title {
   font-size: clamp(2.8rem, 7vw, 5.5rem);
   background: linear-gradient(135deg, #fff 60%, var(--neon-yellow) 100%);
@@ -145,7 +154,7 @@
 
 .copy-title {
   margin: 12px 0 32px;
-  background: linear-gradient(135deg, #fff 50%, rgba(255,237,74,0.8) 100%);
+  background: linear-gradient(135deg, #fff 50%, var(--neon-yellow) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -168,7 +177,8 @@
   font-weight: 500;
   border-left: 3px solid var(--neon-yellow);
   padding-left: 20px;
-  box-shadow: inset 3px 0 8px rgba(255,237,74,0.1);
+  /* El brillo sale solo de la raya: con una sombra interior se dibujaba el marco entero */
+  background: linear-gradient(90deg, rgba(255,237,74,0.08), rgba(255,237,74,0) 40%);
 }
 
 /* ========= COMMUNITY ========= */
@@ -291,7 +301,7 @@
 }
 
 .episodes-header h2 {
-  margin: 12px 0;
+  margin: 12px auto;
   background: linear-gradient(135deg, #fff 50%, var(--neon-yellow) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -746,7 +756,7 @@
 .waveform-header { margin-bottom: 40px; }
 
 .waveform-header h2 {
-  margin: 12px 0 8px;
+  margin: 12px auto 8px;
   background: linear-gradient(135deg, #fff 50%, var(--neon-yellow) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -820,19 +830,11 @@
 }
 
 .join-header h2 {
-  margin: 12px 0 6px;
+  margin: 12px auto 6px;
   background: linear-gradient(135deg, #fff 50%, var(--neon-yellow) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
-}
-
-.join-subtitle {
-  font-size: 1.1rem;
-  color: var(--neon-yellow);
-  font-family: var(--letra-rotulo);
-  font-weight: 600;
-  margin-bottom: 20px;
 }
 
 .join-header .neon-divider { margin: 0 auto 24px; }
@@ -840,6 +842,13 @@
 .join-header p {
   color: rgba(240,240,240,0.75);
   margin-bottom: 0;
+}
+
+.join-header .join-subtitle {
+  font-size: 1.1rem;
+  font-family: var(--letra-rotulo);
+  font-weight: 600;
+  margin-bottom: 18px;
 }
 
 .profiles-grid {

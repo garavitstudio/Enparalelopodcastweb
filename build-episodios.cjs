@@ -300,7 +300,7 @@ function paginaEpisodio(ep, i) {
     url, imagen: imagenDe(ep), jsonld: datosEpisodio(ep, url), js: ep.id ? ['episodio'] : [],
   }) + `
   <main id="app">
-    <section class="subpage-hero">
+    <section class="subpage-hero ep-hero">
       <div class="section-wrapper">
         <nav class="ep-breadcrumb" aria-label="Ruta">
           <a href="/">Inicio</a> <span aria-hidden="true">›</span>

@@ -61,6 +61,8 @@ h1, h2, h3, h4, h5, h6 {
   font-weight: 800;
   letter-spacing: -0.02em;
 }
+/* Ese apretado es para los titulares grandes: en los pequeños las letras se tocan */
+h3, h4, h5, h6 { letter-spacing: 0; }
 
 h1 { font-size: clamp(2.4rem, 6vw, 5rem); }
 /* Móviles estrechos (360 px es lo normal en los baratos): el titular cabe en sus dos líneas.
@@ -494,7 +496,8 @@ textarea.form-input {
    Titulares y frases cortas con las líneas repartidas, y párrafos que no acaban en una sola
    palabra. El navegador que no lo entiende lo ignora. */
 h1, h2, h3,
-.hero-subtitle, .subpage-subtitle, .dist-label,
+.hero-subtitle, .subpage-subtitle, .dist-label, .stat-label, .waveform-note,
+.ultimos a, .ep-card-meta, .ep-nav-item,
 .btn-primary, .btn-secondary { text-wrap: balance; }
 p { text-wrap: pretty; }
 
