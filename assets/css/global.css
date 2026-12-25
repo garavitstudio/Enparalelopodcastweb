@@ -125,6 +125,7 @@ picture { display: contents; }
 .btn-primary {
   display: inline-flex;
   align-items: center;
+  text-align: center; /* si el texto parte en dos líneas */
   gap: 10px;
   padding: 14px 32px;
   background: linear-gradient(135deg, rgba(255,237,74,0.15), rgba(255,237,74,0.05));
@@ -461,6 +462,19 @@ textarea.form-input {
 }
 
 .reveal.visible { transition: opacity 0.7s ease, transform 0.7s ease; }
+
+/* En un equipo modesto no se esconde nada: un bloque de varias pantallas apareciendo es una
+   capa enorme para su gráfica */
+.ligero .reveal.espera { opacity: 1; transform: none; }
+.ligero .reveal.visible { transition: none; }
+
+/* ===== SIN PALABRAS SUELTAS =====
+   Titulares y frases cortas con las líneas repartidas, y párrafos que no acaban en una sola
+   palabra. El navegador que no lo entiende lo ignora. */
+h1, h2, h3,
+.hero-subtitle, .subpage-subtitle, .dist-label,
+.btn-primary, .btn-secondary { text-wrap: balance; }
+p { text-wrap: pretty; }
 
 /* ===== DIVIDER ===== */
 .neon-divider {

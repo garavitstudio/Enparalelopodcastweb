@@ -86,6 +86,7 @@
       if (entry.isIntersecting) {
         observer.unobserve(el);
         if (!el.classList.contains('espera')) return; // ya se veía al llegar
+        if (entry.boundingClientRect.bottom < 0) { el.classList.remove('espera'); return; } // ya ha pasado
         setTimeout(() => {
           el.classList.add('visible');
           el.classList.remove('espera');
@@ -95,8 +96,11 @@
       }
     });
   }, {
-    threshold: 0.12,
-    rootMargin: '0px 0px -40px 0px'
+    // En cuanto asoma: esperando a que entrara un 12 %, los bloques altos dejaban media pantalla
+    // del móvil vacía. Y el margen de arriba cuenta como visto todo lo que ya ha pasado: bajando
+    // deprisa se saltaban bloques enteros y al volver a subir seguían escondidos.
+    threshold: 0,
+    rootMargin: '100000px 0px -40px 0px'
   });
 
   elements.forEach(el => observer.observe(el));

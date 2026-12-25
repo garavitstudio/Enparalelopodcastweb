@@ -784,7 +784,7 @@
   .three-cols { grid-template-columns: 1fr; }
   .community-split { grid-template-columns: 1fr; }
   .sponsor-grid { grid-template-columns: 1fr 1fr; }
-  .form-row { grid-template-columns: 1fr; }
+  .form-row { grid-template-columns: 1fr; row-gap: 0; } /* el hueco ya lo pone cada campo */
 }
 
 @media (max-width: 768px) {
