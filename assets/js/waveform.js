@@ -4,6 +4,7 @@
   const section = document.getElementById('waveform-section');
   const canvas = document.getElementById('waveform-canvas');
   const btn = document.getElementById('waveform-btn');
+  const nota = section && section.querySelector('.waveform-note');
   const audioSrc = '/assets/audio/clip.m4a';
 
   // Iconos propios en lugar de los símbolos de texto
@@ -189,6 +190,9 @@
     (analyser ? drawActiveWave : drawIdleWave)();
   }
 
+  // La nota promete que suena sola, y a quien solo ha bajado con la rueda o el dedo el navegador no le deja
+  function noSuenaSola() { if (nota) nota.textContent = 'dale al play, son 25 segundos'; }
+
   let peticion = 0; // la última vez que se le ha dado: lo que conteste una anterior ya no cuenta
 
   function togglePlay(loHaTocado) {
@@ -206,6 +210,7 @@
     audio.play().then(() => {
       if (esta === peticion) enMarcha();
     }, () => { // el navegador no deja, o no se ha podido descargar
+      noSuenaSola();
       if (esta === peticion) enReposo();
     });
     // El botón responde en cuanto se toca: con mala cobertura tardaba segundos en cambiar y parecía
@@ -238,6 +243,7 @@
 
   // Sin él (iPhone con iOS 12.1 o anterior) la onda se queda quieta y el botón suena igual
   if (!('IntersectionObserver' in window)) {
+    noSuenaSola();
     ajustar();
     ctx = canvas.getContext('2d');
     drawIdleWave();
@@ -253,7 +259,7 @@
         // Solo suena sola si ya ha habido algún toque en la página: sin él, el
         // navegador no deja, y montar el audio para nada cuesta un tirón.
         const toques = navigator.userActivation;
-        if (toques && !toques.hasBeenActive) return;
+        if (toques && !toques.hasBeenActive) { noSuenaSola(); return; }
         triggered = true;
         arranque = setTimeout(() => { if (enPantalla && !isPlaying) togglePlay(); }, 800);
       }

@@ -4,11 +4,11 @@ Sitio oficial de **EN PARALELO** (Enara Jiménez y José Luis "Selu").
 HTML estático, sin framework, con un paso de compilación propio desde el 2026-12-16
 (`npm run publicar`, ver «Compilación»). Vercel + dominio propio.
 
-> [!danger] A 2026-12-25, lo nuevo está en la rama `repaso-diciembre`, sin publicar
-> Rendimiento, 55 fichas de episodio, SEO y el lelo nuevo: todo commiteado ahí y repasado. `main`
-> local lleva solo `6c54dff`, la fase 1, **con fallos que arregla lo de después: no se sube suelto**.
-> Publicar es pasar la rama entera a `main` y hacer `push`, con el OK de Selu; después,
-> `npm run avisar`. Estado y pendientes: [`docs/rendimiento.md`](docs/rendimiento.md).
+> [!important] Lo nuevo está publicado desde el 2026-12-26: `main` es producción
+> Rendimiento, 55 fichas de episodio, SEO y el lelo nuevo. Para publicar algo más: `npm run publicar`,
+> commit, `git push origin main` con el OK de Selu y, si cambian textos, `npm run avisar`. Contar las
+> visitas sigue aparte, en `metricas-fase-2`: en cuanto entra en `main`, la web empieza a contar.
+> Estado y pendientes: [`docs/rendimiento.md`](docs/rendimiento.md).
 > **Nada de `git add -A`:** lo que salga sin commitear en este fichero y en `docs/` es de otras
 > sesiones y no se sube sin que Selu lo decida (el repo es público). `CLAUDE.md` va con `git add -p`.
 

@@ -17,7 +17,7 @@ const rutas = ['/', '/episodios', ...episodios.map(e => `/episodios/${e.slug}`),
   '/nosotros', '/comunidad', '/invitados', '/patrocinadores', '/privacidad', '/aviso-legal', '/cookies'];
 
 const registro = fs.existsSync(REGISTRO) ? JSON.parse(fs.readFileSync(REGISTRO, 'utf8')) : {};
-const hoy = new Date().toISOString().slice(0, 10);
+const hoy = new Date().toLocaleDateString('sv'); // AAAA-MM-DD de aquí: con toISOString, pasada la medianoche salía ayer
 const nuevo = {};
 
 for (const ruta of rutas) {

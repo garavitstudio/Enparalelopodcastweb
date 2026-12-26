@@ -47,29 +47,54 @@
                      (navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 2);
 
   // ===== MODO LIGERO =====
-  // Cuántas veces se le vuelve a dar una oportunidad al fondo después de apagarlo. A un equipo
-  // sobrado, siempre: si va a tirones es que está ocupado con otra cosa (montando un vídeo, por
-  // ejemplo) y se le pasará. A un ordenador justo, y a un móvil que no dice su memoria (los iPhone),
-  // una. A los demás móviles, ninguna. Se recuerda mientras dure la visita, para que la página
-  // siguiente ya nazca ligera.
+  // Cuántas veces seguidas se le vuelve a dar una oportunidad al fondo después de apagarlo. A un
+  // equipo que dice tener 8 GB, siempre: si va a tirones es que está ocupado con otra cosa
+  // (montando un vídeo, por ejemplo) y se le pasará. A un ordenador que no dice su memoria (Firefox
+  // y Safari), tres. A uno justo, y a un móvil que no la dice (los iPhone), una. A los demás
+  // móviles, ninguna.
   const dedo = window.matchMedia('(pointer: coarse)').matches;
   const memoria = navigator.deviceMemory || 0;
   const sobrado = memoria ? memoria >= 8 : !dedo;
-  const oportunidades = sobrado ? Infinity : dedo && memoria ? 0 : 1;
+  const oportunidades = memoria >= 8 ? Infinity : dedo ? (memoria ? 0 : 1) : (memoria ? 1 : 3);
 
+  // Los apagones seguidos se recuerdan mientras dure la visita: la página siguiente nace ligera y,
+  // si le queda alguna oportunidad, la gasta ella. En cuanto va bien con todo puesto, se olvidan.
   const raiz = document.documentElement;
   const CLAVE = 'ep:ligero2';
-  let ligero = muyModesto;
-  try { ligero = ligero || (!sobrado && sessionStorage.getItem(CLAVE) === '1'); } catch (e) { /* sin almacenamiento */ }
-  if (ligero) raiz.classList.add('ligero');
-
+  const seRecuerda = oportunidades !== Infinity;
   let apagones = 0;
-  let turno = 0; // cambia al apagar y al encender: lo que quedara a medias de antes ya no cuenta
+  function leer() {
+    if (!seRecuerda) return;
+    try { apagones = +sessionStorage.getItem(CLAVE) || 0; } catch (e) { /* sin almacenamiento */ }
+  }
+  leer();
+  // Con «atrás» la página vuelve tal como se dejó, y entretanto otra ha podido gastar la oportunidad
+  window.addEventListener('pageshow', (e) => { if (e.persisted) leer(); });
+  function apuntar() {
+    if (!seRecuerda) return;
+    try {
+      if (apagones) sessionStorage.setItem(CLAVE, apagones);
+      else sessionStorage.removeItem(CLAVE);
+    } catch (e) { /* sin almacenamiento */ }
+  }
+
+  let ligero = muyModesto || apagones > 0;
+  if (ligero) raiz.classList.add('ligero');
+  const sinVuelta = () => muyModesto || apagones > oportunidades;
+
+  // Cambia al apagar y al encender. Lo que se dejó para luego solo vale si sigue siendo el mismo:
+  // sin esto, una medida pedida antes de apagar contaba el mismo mal rato dos veces.
+  let turno = 0;
+  function luego(ms, fn) {
+    const mio = turno;
+    setTimeout(() => { if (mio === turno) fn(); }, ms);
+  }
 
   function aligerar() {
     ligero = true;
     turno++;
     apagones++;
+    apuntar();
     raiz.classList.remove('crt');
     raiz.classList.add('ligero');
     clearInterval(latidos);
@@ -80,21 +105,23 @@
       fantasma.removeAttribute('src');
       fantasma.load(); // suelta la memoria del vídeo
     }
-    if (apagones <= oportunidades) {
-      setTimeout(otraOportunidad, Math.min(apagones * apagones * 6000, 60000)); // 6 s, 24 s, 54 s y cada minuto
-      return;
-    }
-    try { sessionStorage.setItem(CLAVE, '1'); } catch (e) { /* sin almacenamiento */ }
+    esperarOtra();
   }
 
-  // Si ahora, sin adornos, la página va suelta, el fondo vuelve. Si sigue a tirones, se espera más
-  function otraOportunidad() {
-    enCalma(() => medir((bien) => {
-      if (!bien) { setTimeout(otraOportunidad, 6000); return; }
+  // Si dentro de un rato, sin adornos, la página va suelta, el fondo vuelve. Cada vez se espera más
+  // (6 s, 24 s, 54 s, 96 s…): encenderlo donde no se puede son tres segundos a tirones. El paso de
+  // la pantalla se mira otra vez: si al llegar había un atasco, no se vio que iba clavada a 30.
+  let esperas = 0;
+  function esperarOtra() {
+    if (sinVuelta()) return;
+    esperas++;
+    luego(esperas * esperas * 6000, () => enCalma(() => mirarElPaso(() => medir((bien) => {
+      if (!ligero || sinVuelta()) return;
+      if (!bien) { esperarOtra(); return; }
       raiz.classList.remove('ligero');
       ligero = false;
       encender();
-    }));
+    }))));
   }
 
   // Con la pestaña oculta no hay fotogramas, y al volver el hueco dura lo que se haya estado fuera:
@@ -121,7 +148,7 @@
       else inicio = t;
       antes = t;
       if (huecos.length < 90 && t - inicio < 1500) { requestAnimationFrame(mide); return; }
-      if (huecos.length < 5 && !(dedo && vacias)) { setTimeout(() => medir(fn, true), 2500); return; }
+      if (huecos.length < 3 && !(dedo && vacias)) { setTimeout(() => medir(fn, true), 2500); return; }
       huecos.sort((a, b) => a - b);
       const tope = aTreinta ? 42 : 25;
       const normales = huecos.slice(0, -3);
@@ -130,10 +157,18 @@
     });
   }
 
-  // Con todo en marcha. Si va a tirones, fuera adornos
-  function comprobarFluidez() {
+  // Con los adornos en marcha. Si va a tirones, fuera; si va bien con todo, lo de antes se olvida.
+  // Si el vídeo se ha ido antes de acabar (se escondió la pestaña), se mide con el siguiente.
+  function comprobarFluidez(conTodo) {
     const mio = turno;
-    medir((bien) => { if (mio === turno && !bien) aligerar(); });
+    medir((bien) => {
+      if (mio !== turno) return;
+      if (!bien) { aligerar(); return; }
+      if (!conTodo || (haSalido && !fantasma.classList.contains('se-ve'))) return;
+      medidoConVideo = haSalido;
+      apagones = esperas = 0;
+      apuntar();
+    });
   }
 
   // ===== CORTES DE SEÑAL =====
@@ -187,6 +222,7 @@
   // ===== VÍDEOS FANTASMA =====
   const VIDEOS = ['/assets/videos/glitch/fantasma-3.mp4', '/assets/videos/glitch/fantasma-4.mp4'];
   let fantasma = null;
+  let haSalido = false; // desde que se encendió el fondo
   let medidoConVideo = false;
 
   function crearVideo() {
@@ -205,10 +241,10 @@
   // En un equipo sobrado salen aunque se esté bajando; en los demás esperan a que la página pare
   function dentroDe(ms) {
     const mio = turno;
-    setTimeout(() => {
+    luego(ms, () => {
       const sale = () => { if (mio === turno) aparecer(); };
       if (sobrado && medidoConVideo) sale(); else enCalma(sale);
-    }, ms);
+    });
   }
 
   function siguiente() {
@@ -241,13 +277,13 @@
         if (mio !== turno) return;
         fantasma.classList.add('se-ve'); // corte seco, sin fundido
         // El vídeo es lo más caro del fondo: la primera vez se vuelve a medir con él
-        if (!medidoConVideo) { medidoConVideo = true; setTimeout(comprobarFluidez, 500); }
-        setTimeout(() => {
-          if (mio !== turno) return;
+        haSalido = true;
+        if (!medidoConVideo) luego(500, () => comprobarFluidez(true));
+        luego(Math.random() * 2000 + 4500, () => { // 4,5-6,5 s visible
           fantasma.classList.remove('se-ve');
           fantasma.pause();
           siguiente();
-        }, Math.random() * 2000 + 4500); // 4,5-6,5 s visible
+        });
       }).catch(() => { if (mio === turno) siguiente(); });
     };
 
@@ -266,45 +302,54 @@
   // por segundo. Eso no es un equipo ahogado: se mira antes de que se mueva nada, y tiene que ir
   // clavado, porque uno que va mal da huecos desiguales.
   let aTreinta = false;
-  function mirarElPaso() {
-    if (document.hidden) { cuandoVisible(mirarElPaso); return; }
+  function mirarElPaso(fn) {
+    if (document.hidden) { cuandoVisible(() => mirarElPaso(fn)); return; }
     const vista = ocultaciones;
     const huecos = [];
     let antes = 0;
     requestAnimationFrame(function mira(t) {
-      if (ocultaciones !== vista) { mirarElPaso(); return; }
+      if (ocultaciones !== vista) { mirarElPaso(fn); return; }
       if (antes) huecos.push(t - antes);
       antes = t;
       if (huecos.length < 12) { requestAnimationFrame(mira); return; }
       huecos.sort((a, b) => a - b);
       aTreinta = huecos[2] > 30 && huecos[9] < 37;
-      iniciar();
+      fn();
     });
   }
 
   // ===== ARRANQUE =====
   function iniciar() {
-    crearFranjas();
-    if (!redLenta()) crearVideo();
-    encender();
+    if (ligero) esperarOtra(); // viene apagado de la página anterior
+    else encender();
   }
 
   function encender() {
     turno++;
-    medidoConVideo = false;
+    haSalido = medidoConVideo = false;
+    if (!franjas.length) {
+      crearFranjas();
+      if (!redLenta()) crearVideo();
+    }
     raiz.classList.add('crt'); // todos los adornos arrancan en este mismo instante
     clearInterval(latidos);
     latidos = setInterval(latido, 100);
-    setTimeout(comprobarFluidez, 1500);
-    if (fantasma) dentroDe(Math.random() * 1500 + 1500); // la primera, enseguida: es la firma de la web
+    luego(1500, () => comprobarFluidez(!fantasma));
+    if (fantasma) {
+      dentroDe(Math.random() * 1500 + 1500); // la primera, enseguida: es la firma de la web
+      // Un iPhone en ahorro de batería no deja que salga, y con mala red puede no llegar: entonces lo
+      // que hay encendido ya es todo
+      luego(12000, () => { if (!haSalido) comprobarFluidez(true); });
+    }
   }
 
   function trasCargar() {
     setTimeout(() => {
-      if (reduceMotion || ligero) return;
+      if (reduceMotion || sinVuelta()) return;
       enCalma(() => {
-        if ('requestIdleCallback' in window) requestIdleCallback(mirarElPaso, { timeout: 1000 });
-        else mirarElPaso();
+        const empezar = () => mirarElPaso(iniciar);
+        if ('requestIdleCallback' in window) requestIdleCallback(empezar, { timeout: 1000 });
+        else empezar();
       });
     }, 1000);
   }

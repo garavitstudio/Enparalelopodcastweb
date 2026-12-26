@@ -36,7 +36,7 @@ const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(
 
 // ---------- AYUDAS ----------
 function duracionISO(s) { return `PT${Math.floor(s / 3600)}H${Math.floor((s % 3600) / 60)}M${Math.round(s % 60)}S`; }
-function duracionTexto(s) { return (s >= 3600 ? Math.floor(s / 3600) + 'h ' : '') + Math.floor((s % 3600) / 60) + 'min'; }
+function duracionTexto(s) { return (s >= 3600 ? Math.floor(s / 3600) + 'h\u00a0' : '') + Math.floor((s % 3600) / 60) + 'min'; }
 function minuto(s) {
   const dos = n => String(n).padStart(2, '0');
   return (s >= 3600 ? Math.floor(s / 3600) + ':' + dos(Math.floor((s % 3600) / 60)) : Math.floor(s / 60)) + ':' + dos(s % 60);

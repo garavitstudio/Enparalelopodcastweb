@@ -264,19 +264,20 @@
   pointer-events: auto;
 }
 
-/* Rabito del bocadillo (dos triángulos: borde + relleno) */
+/* Rabito del bocadillo (dos triángulos: borde + relleno). El relleno empieza donde acaba
+   el blanco del globo y pisa su borde; el oscuro, donde acaba el borde. */
 .lelo-bubble::before,
 .lelo-bubble::after {
   content: '';
   position: absolute;
-  bottom: -16px;
+  bottom: -12px;
   left: 26px;
   border: 9px solid transparent;
   border-top-color: #14120f;
   border-bottom: none;
 }
 .lelo-bubble::after {
-  bottom: -11px;
+  bottom: -7px;
   left: 28px;
   border-width: 7px;
   border-top-color: #fdfcf7;
@@ -289,12 +290,12 @@
 .lelo-bubble.below::before,
 .lelo-bubble.below::after {
   bottom: auto;
-  top: -16px;
+  top: -12px;
   border-top: none;
   border-bottom: 9px solid #14120f;
 }
 .lelo-bubble.below::after {
-  top: -11px;
+  top: -7px;
   border-bottom: 7px solid #fdfcf7;
 }
 
@@ -325,17 +326,17 @@
   }
 
   /* El rabito se encoge con el bocadillo, en las dos orientaciones */
-  .lelo-bubble::before { bottom: -13px; left: 20px; border-width: 7px; border-bottom: none; }
-  .lelo-bubble::after  { bottom: -9px;  left: 22px; border-width: 5px; border-bottom: none; }
+  .lelo-bubble::before { bottom: -9px; left: 20px; border-width: 7px; border-bottom: none; }
+  .lelo-bubble::after  { bottom: -5px; left: 22px; border-width: 5px; border-bottom: none; }
 
   .lelo-bubble.below::before {
-    top: -13px;
+    top: -9px;
     border-width: 7px;
     border-top: none;
     border-bottom: 7px solid #14120f;
   }
   .lelo-bubble.below::after {
-    top: -9px;
+    top: -5px;
     border-width: 5px;
     border-top: none;
     border-bottom: 5px solid #fdfcf7;

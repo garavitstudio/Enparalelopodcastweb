@@ -21,6 +21,7 @@ for (const p of paginas) {
 // ---------- REPASO ----------
 const fallos = [];
 const archivoDe = ruta => ruta === '/' ? 'index.html' : ruta.slice(1) + '.html';
+const nombres = new Map(); // de cada episodio en los datos para buscadores
 
 for (const [p, html] of textos) {
   // El mismo script o la misma hoja dos veces: pasó el 2026-12-07 y cada ficha de
@@ -43,6 +44,20 @@ for (const [p, html] of textos) {
   // Sin medidas la página da un salto al llegar la imagen; sin alt, no se puede leer
   for (const [img] of html.matchAll(/<img\b[^>]*>/g)) {
     if (!/ alt="/.test(img) || !/ width="/.test(img) || !/ height="/.test(img)) fallos.push(`${p}: imagen sin alt, width o height: ${img.slice(0, 110)}`);
+  }
+
+  // Un episodio con un nombre en la portada y otro en su ficha son dos episodios para un buscador
+  for (const [, json] of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+    try {
+      JSON.parse(json, (clave, v) => {
+        if (v && v.name && /#episodio$/.test(v['@id'])) {
+          const otro = nombres.get(v['@id']);
+          if (otro && otro.nombre !== v.name) fallos.push(`${p}: «${v.name}» se llama «${otro.nombre}» en ${otro.p}`);
+          nombres.set(v['@id'], { nombre: v.name, p });
+        }
+        return v;
+      });
+    } catch (e) { fallos.push(`${p}: datos para buscadores mal escritos: ${e.message}`); }
   }
 }
 

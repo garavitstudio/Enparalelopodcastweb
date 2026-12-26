@@ -3,7 +3,7 @@
 Repaso de fluidez, carga e indexación pedido el 2026-12-07: que la web vaya fluida en
 móviles de gama muy baja y con poca red, sin perder su estética (CRT, glitch, lelo).
 Trabajado el 2026-12-07 (commit `6c54dff`), el 2026-12-16 y 17 (`c5f11d4`) y el 2026-12-25, con una
-revisión adversarial de cinco revisores. Todo está en la rama `repaso-diciembre`, sin publicar.
+revisión adversarial de cinco revisores. **Publicado el 2026-12-26.**
 Lo que falta está al final.
 
 ## Decisiones
@@ -12,7 +12,9 @@ Lo que falta está al final.
 |---|---|
 | **Se queda en HTML estático sin framework** | Se valoró cambiar de base. No compensa: es la más rápida que hay. Lo caro era el decorado |
 | **El pulso:** todo lo decorativo cambia a la vez 12 veces por segundo (`steps()`, duraciones múltiplo de 1/12 s, solo `transform` y `opacity`), activado por la clase `.crt` en `<html>` | Una sola animación viva obliga a recomponer toda la pantalla en cada fotograma. Si todo cambia en el mismo instante, la pantalla se recompone 12 veces por segundo en vez de 60 o 120 |
-| **Modo `.ligero`:** sin `.crt` si `deviceMemory <= 2`, `hardwareConcurrency <= 2` o la mediana de 90 fotogramas pasa de 25 ms (se recuerda en `sessionStorage`, `ep:ligero`). Con movimiento reducido, igual | El equipo que no puede con el decorado se queda con la web quieta, no con la web a tirones |
+| **Modo `.ligero`:** sin `.crt` si `deviceMemory <= 2`, `hardwareConcurrency <= 2` o la mediana de 90 fotogramas pasa de 25 ms. Desde el 2026-12-26 no es para siempre en quien puede con el decorado: al rato se mide sin adornos y, si va suelta, vuelven (a los 6, 24, 54, 96 s…). Oportunidades seguidas: con 8 GB o más, todas; un ordenador que no dice su memoria (Firefox, Safari), tres; uno justo o un iPhone, una; los demás móviles, ninguna. Los apagones seguidos se guardan en `sessionStorage` (`ep:ligero2`): la página siguiente nace ligera y gasta ella la oportunidad que quede; si va bien con todo puesto (o lleva 12 s sin que el vídeo haya podido salir), se borran. Con movimiento reducido, igual | El equipo que no puede con el decorado se queda con la web quieta, no con la web a tirones. Pero el glitch es la firma de la web: un ordenador de 24 núcleos lo perdió toda la visita por un mal segundo |
+| **Un fotograma por segundo no es ir lento** (2026-12-26): con menos de 3 huecos en segundo y medio se vuelve a medir más tarde (en un móvil, a la segunda sí cuenta) | Chrome da un fotograma por segundo a una ventana tapada por otra, sin decir que esté oculta |
+| **Los vídeos del fondo, a 0,9 de opacidad (1 en móvil)** (2026-12-26) | Oscurecidos de origen y a 0,6, las escenas claras perdían un 35 % de luz respecto a la web de antes y el glitch no se notaba. A 0,9 se ven como antes y ningún texto baja de 4,5:1 (el peor, 5,04). Para comparar: `fondo-antes-ahora.mjs`, en el banco de pruebas |
 | **Ir a 30 fps no es ir mal** (2026-12-25): antes de encender el decorado se miran 12 fotogramas, y si ya salían a 30 el límite sube de 25 a 42 ms | Un iPhone en modo de bajo consumo, o Chrome con el ahorro de energía, van clavados a 30 fps. Antes se les quitaba el decorado sin que les costara nada |
 | **En táctil, sin `backdrop-filter` ni sombras exteriores** (tintes más opacos, `--glass-shadow` solo con un filo interior sin desenfoque) | El desenfoque y cualquier sombra con difuminado, incluso `inset 0 1px 1px`, van por la vía lenta de la GPU. En una GPU floja eran la mayor parte del trabajo |
 | **El fondo, sin canvas:** grano en `body::before` con `grano.png` de 128 px, líneas fijas, barrido a saltos | Estrenar un `<canvas>` bloqueaba el hilo ~150 ms reales al arrancar (×4 en Lighthouse) |
@@ -177,8 +179,28 @@ paneles en el scroll del móvil · versiones que no llegaban dentro del CSS y el
 bloqueando el primer pintado · miniaturas siempre a 1280 px. En indexación no vio nada roto: robots,
 sitemap, canonical, `lang`, un `h1`, `noindex` solo en COMHIS, JSON-LD y Open Graph.
 
+## Trampa: lo que se deja para luego (2026-12-26)
+
+En `background.js`, todo temporizador va con `luego(ms, fn)`, que no hace nada si entretanto el fondo se ha apagado o
+encendido. Con `setTimeout` a secas, la medida pedida al salir el primer vídeo se hacía ya apagado y contaba el mismo mal
+rato dos veces: uno de cada tres iPhone con cinco segundos malos perdía el glitch toda la visita. Lo vigilan las partes
+«glitch real» de `prueba-ultima.mjs`, que van a tiempo real: con el reloj inventado no se veía.
+
+Otros cuatro casos que ya tienen su prueba ahí, por si se toca:
+
+- **El paso de la pantalla se mira antes de cada reintento**, no solo al cargar: un portátil a 30 por ahorro de energía que
+  llega ocupado no se reconocía, y el fondo no volvía.
+- **Un iPhone en ahorro de batería no deja salir el vídeo:** si a los 12 s no ha salido ninguno, se mide con lo que hay.
+- **Una medida que acaba sin el vídeo delante no vale** (la pestaña se escondió justo entonces): se mide con el siguiente.
+- **«Atrás» devuelve la página tal como se dejó**, con la cuenta vieja: en `pageshow` se vuelve a leer `sessionStorage`.
+
+Lo que no cubre, a propósito: pasada la medida del primer vídeo ya no se mide más, y quien cambia de página antes de unos
+5 segundos no llega a contar.
+
 ## Pendiente
 
-1. **Publicar** (decisión de Selu) y después `npm run avisar`, que manda las direcciones a Bing por IndexNow.
-2. Probar en un móvil viejo y en un iPhone: lelo, el teclado, «atrás» y las fuentes.
+1. Con Search Console en marcha, mirar el informe de vídeos: en las fichas el vídeo no se carga hasta pulsar (es lo que
+   promete la página de cookies) y Google pide que esté sin pulsar nada. Si los descarta, o se carga de entrada y se
+   cambia esa página, o se deja así.
+2. Probar en un móvil viejo y en un iPhone: lelo, el glitch del fondo, el teclado, «atrás» y las fuentes.
 3. Transcripciones enteras en las fichas: ya están las 55 sacadas (fuera del repo). Falta limpiarlas y decidir si se publican.

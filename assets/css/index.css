@@ -390,14 +390,15 @@
 .episode-card:hover .episode-play-btn { opacity: 1; }
 .episode-thumb:focus-visible .episode-play-btn { opacity: 1; }
 
-/* Con el dedo no hay "pasar por encima": el botón se ve siempre, pequeño y en una
-   esquina, para que se sepa que la miniatura se toca sin taparla. */
+/* Con el dedo no hay "pasar por encima": el botón se ve siempre, pequeño y en la
+   esquina de arriba a la derecha, la única libre: abajo a la izquierda va escrito el
+   nombre del invitado y arriba a la izquierda el del podcast. */
 @media (hover: none) {
   .episode-play-btn {
-    top: auto;
-    right: auto;
-    bottom: 12px;
-    left: 12px;
+    top: 12px;
+    right: 12px;
+    bottom: auto;
+    left: auto;
     width: 44px;
     height: 44px;
     padding-left: 3px;
