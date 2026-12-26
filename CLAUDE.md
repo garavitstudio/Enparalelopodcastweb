@@ -6,8 +6,9 @@ HTML estático, sin framework, con un paso de compilación propio desde el 2026-
 
 > [!important] Lo nuevo está publicado desde el 2026-12-26: `main` es producción
 > Rendimiento, 55 fichas de episodio, SEO y el lelo nuevo. Para publicar algo más: `npm run publicar`,
-> commit, `git push origin main` con el OK de Selu y, si cambian textos, `npm run avisar`. Contar las
-> visitas sigue aparte, en `metricas-fase-2`: en cuanto entra en `main`, la web empieza a contar.
+> commit, `git push origin main` con el OK de Selu y, si cambian textos, `npm run avisar`.
+> **La web cuenta visitas desde ese día** (sin Google; ver «Sistema de métricas»). Si sigue viva lo dice
+> `/api/registrar`: el último día con alguna visita. Para probar en producción, entrar con `?de=prueba`.
 > Estado y pendientes: [`docs/rendimiento.md`](docs/rendimiento.md).
 > **Nada de `git add -A`:** lo que salga sin commitear en este fichero y en `docs/` es de otras
 > sesiones y no se sube sin que Selu lo decida (el repo es público). `CLAUDE.md` va con `git add -p`.
@@ -76,11 +77,11 @@ Esto es solo el estado.
 |---|---|---|
 | 0 | Preparación: mover el repo, acceso a Vercel, decidir almacenamiento | ✅ **Hecha** |
 | 1 | Cimientos: esquema, recolector, región, CSP | ✅ **Hecha y verificada en producción** |
-| 2 | Medición en el cliente (`assets/js/medir.js`) en las 17 páginas | ⬜ Siguiente |
+| 2 | Medición en el cliente (`assets/js/medir.js`, dentro de `base.js`) en todas las páginas | ✅ **Contando desde el 2026-12-26** |
 | 3 | Consentimiento en toda la web + reescribir `cookies.html` | ⬜ |
-| 4 | Eventos propios del podcast (plataformas, audio, formularios) | ⬜ |
+| 4 | Eventos propios del podcast (episodios, plataformas, audio, formularios) | ✅ **Contando desde el 2026-12-26** |
 | 5 | Panel: esqueleto y autenticación | ⬜ |
-| 6 | Panel: el informe | ⬜ |
+| 6 | Panel: el informe | ⬜ Las consultas ya están, en `api/_numeros.mjs`; falta la pantalla |
 | 7 | Mapa de calor | ⬜ |
 | 8 | Verificación y cierre | ⬜ |
 
