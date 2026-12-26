@@ -205,10 +205,10 @@ dl{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px} dt{color
 small,.nota,.vacio{overflow-wrap:anywhere;word-break:break-word;color:#a6a6a6;font-size:14px;line-height:1.4;display:block} .nota{margin-top:4px} .vacio{margin-top:14px}
 ol{list-style:none;padding:0;margin-top:16px;display:grid;gap:14px} ol [hidden]{display:none}
 .linea{display:flex;justify-content:space-between;gap:16px;align-items:baseline} .linea span{overflow-wrap:anywhere;font-size:15px;line-height:1.4} .linea b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
-li i{display:block;height:6px;border-radius:0 4px 4px 0;background:#ffed4a;margin:6px 0 4px}
+li{overflow:hidden} li i{display:block;height:6px;border-radius:0 4px 4px 0;background:#ffed4a;margin:6px 0 4px}
 .mas{margin-top:16px}
 .dice{margin-top:10px;color:#b8b8b8;font-size:15px} .dice b{color:#f4f4f4;font-weight:600}
-.columnas{touch-action:pan-y;display:flex;align-items:flex-end;gap:2px;height:140px;margin-top:14px;border-bottom:1px solid #333}
+.columnas{touch-action:pan-y pinch-zoom;display:flex;align-items:flex-end;gap:2px;height:140px;margin-top:14px;border-bottom:1px solid #333}
 .columna{flex:1 1 0;min-width:0;height:100%;background:none;border:0;padding:0;display:flex;align-items:flex-end;justify-content:center}
 .columna i{display:block;width:100%;max-width:24px;background:#8d8433;border-radius:4px 4px 0 0} .columna.es i{background:#ffed4a}
 .pie{display:flex;justify-content:space-between;color:#a6a6a6;font-size:13px;margin-top:6px}
