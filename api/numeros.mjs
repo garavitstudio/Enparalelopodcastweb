@@ -10,6 +10,7 @@
  * acuerda un año. La pone el servidor y no la pantalla porque Safari borra a los siete días lo que guarda el JavaScript.
  */
 import { createHash, timingSafeEqual } from 'node:crypto';
+import { setTimeout as esperar } from 'node:timers/promises';
 import { sql } from './_db.mjs';
 import { ESTRENO, leer } from './_numeros.mjs';
 import { HTML, JS } from './_pantalla.mjs';
@@ -31,6 +32,19 @@ function clave(peticion) {
 	return [peticion.headers['x-clave'], guardada].find(claveBuena);
 }
 
+/** Sin visitas, la base se duerme a los cinco minutos y la primera pregunta al despertar puede fallar. Aquí solo se lee: repetir no estropea nada. */
+async function preguntar(consulta, valores) {
+	for (const espera of [400, 1500]) {
+		try {
+			return await sql.query(consulta, valores);
+		} catch (error) {
+			console.warn('[numeros] otra vez:', error?.message ?? error);
+			await esperar(espera);
+		}
+	}
+	return sql.query(consulta, valores);
+}
+
 export default async function handler(peticion, respuesta) {
 	respuesta.setHeader('X-Robots-Tag', 'noindex, nofollow');
 	respuesta.setHeader('Referrer-Policy', 'no-referrer');
@@ -50,7 +64,7 @@ export default async function handler(peticion, respuesta) {
 	try {
 		const { desde, hasta } = typeof peticion.body === 'string' ? JSON.parse(peticion.body) : (peticion.body ?? {});
 		if (!DIA.test(desde) || !DIA.test(hasta) || desde > hasta) return respuesta.status(400).json({ error: 'días' });
-		respuesta.status(200).json(await leer((consulta, valores) => sql.query(consulta, valores), desde < ESTRENO ? ESTRENO : desde, hasta));
+		respuesta.status(200).json(await leer(preguntar, desde < ESTRENO ? ESTRENO : desde, hasta));
 	} catch (error) {
 		console.error('[numeros]', error?.message ?? error);
 		respuesta.status(503).json({ error: 'base' });

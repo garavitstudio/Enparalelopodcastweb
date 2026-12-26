@@ -111,11 +111,13 @@ function pantalla() {
 		zona.textContent = '';
 		const r = d.resumen[0], visitas = r.visitas, personas = d.dias.reduce((s, x) => s + x.personas, 0);
 		// Solo el día: con la hora se podría saber qué visita es de quién mandó un formulario
-		const ultima = d.salud[0].ultima, hace = ultima ? Math.round((Date.parse(enMadrid(new Date())) - Date.parse(ultima)) / 864e5) : 0;
-		const cuando = ultima && new Date(ultima + 'T12:00:00Z').toLocaleDateString('es-ES', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+		const ultima = d.salud[0].ultima, desdeCuando = ultima || d.estreno, hace = Math.round((Date.parse(enMadrid(new Date())) - Date.parse(desdeCuando)) / 864e5);
+		const cuando = new Date(desdeCuando + 'T12:00:00Z').toLocaleDateString('es-ES', { day: 'numeric', month: 'long', timeZone: 'UTC' });
 		const cuantos = (Date.parse(d.hasta) - Date.parse(d.desde)) / 864e5 + 1, alDia = visitas / cuantos, sobra = cuantos > 6 && alDia > 100;
-		aviso.className = hace > 2 || sobra ? 'mal' : ''; aviso.textContent = !ultima ? 'Todavía no ha llegado ninguna visita.' : hace > 2 ? `Ojo: puede estar parado. La última visita es del ${cuando}.` : `Contando. Última visita: ${['hoy', 'ayer', 'anteayer'][Math.max(hace, 0)]}.`;
+		aviso.className = hace > 2 || sobra ? 'mal' : ''; aviso.textContent = hace > 2 ? `Ojo: puede estar parado. ${ultima ? 'La última visita es del' : 'No llega ninguna visita desde el'} ${cuando}.` : !ultima ? 'Todavía no ha entrado nadie.' : `Contando. Última visita: ${['hoy', 'ayer', 'anteayer'][Math.max(hace, 0)]}.`;
 		if (sobra) aviso.textContent += ` Vais por ${n(Math.round(alDia))} visitas al día: toca pasar el contador a su propia base de datos. Díselo a Claude.`;
+
+		if (!visitas) { bloque('Ninguna visita en estos días', `Se cuentan desde el ${new Date(d.estreno + 'T12:00:00Z').toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}. En cuanto entre alguien, aquí verás qué mira, de dónde viene y hasta dónde baja.`).classList.add('todo'); return; }
 
 		const cabeza = $('section', 'todo'), grande = $('div', 'grande'), otras = $('dl');
 		grande.append($('b', '', n(visitas)), $('span', '', visitas === 1 ? 'visita' : 'visitas'));
