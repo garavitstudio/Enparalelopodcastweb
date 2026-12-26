@@ -32,17 +32,20 @@ function clave(peticion) {
 	return [peticion.headers['x-clave'], guardada].find(claveBuena);
 }
 
+/** El controlador de Neon no tiene tope: si la base no contesta, esperaría hasta que Vercel cortara, a los cinco minutos. */
+const una = (consulta, valores) => sql.query(consulta, valores, { fetchOptions: { signal: AbortSignal.timeout(15_000) } });
+
 /** Sin visitas, la base se duerme a los cinco minutos y la primera pregunta al despertar puede fallar. Aquí solo se lee: repetir no estropea nada. */
 async function preguntar(consulta, valores) {
 	for (const espera of [400, 1500]) {
 		try {
-			return await sql.query(consulta, valores);
+			return await una(consulta, valores);
 		} catch (error) {
 			console.warn('[numeros] otra vez:', error?.message ?? error);
 			await esperar(espera);
 		}
 	}
-	return sql.query(consulta, valores);
+	return una(consulta, valores);
 }
 
 export default async function handler(peticion, respuesta) {

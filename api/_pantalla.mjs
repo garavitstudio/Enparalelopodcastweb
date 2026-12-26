@@ -90,11 +90,11 @@ function pantalla() {
 	function grafica(d) {
 		const por = {}, dias = []; d.dias.forEach((x) => { por[x.dia] = x; });
 		for (let x = d.desde < d.estreno ? d.estreno : d.desde; x <= d.hasta; x = mas(x, 1)) dias.push(por[x] || { dia: x, visitas: 0, personas: 0 });
-		const paso = dias.length > 35 ? 7 : 1, tramos = [];
-		// De hoy hacia atrás, para que la última semana esté entera. La que se queda a medias es la primera, y se dice
+		const paso = dias.length > 371 ? 28 : dias.length > 35 ? 7 : 1, tramos = [];
+		// De hoy hacia atrás, para que la última barra esté entera. La que se queda a medias es la primera, y se dice
 		for (let i = dias.length; i > 0; i -= paso) { const t = dias.slice(Math.max(0, i - paso), i); tramos.unshift({ de: t[0].dia, a: t[t.length - 1].dia, visitas: t.reduce((s, x) => s + x.visitas, 0), personas: t.reduce((s, x) => s + x.personas, 0) }); }
 		if (tramos.length < 2) return;
-		const s = bloque(paso > 1 ? 'Visitas, semana a semana' : 'Visitas, día a día', dias.length % paso ? 'La primera barra no llega a una semana: son los primeros días.' : ''); s.classList.add('todo');
+		const s = bloque(`Visitas, ${paso > 7 ? 'cada cuatro semanas' : paso > 1 ? 'semana a semana' : 'día a día'}`, dias.length % paso ? `La primera barra no llega a ${paso > 7 ? 'cuatro semanas' : 'una semana'}: son los primeros días.` : ''); s.classList.add('todo');
 		const dice = $('p', 'dice'), caja = $('div', 'columnas'), mayor = Math.max(1, ...tramos.map((t) => t.visitas));
 		const cuales = (t) => (t.de === t.a ? corto(t.a) : `del ${corto(t.de)} al ${corto(t.a)}`);
 		const marcar = (t, c) => {
