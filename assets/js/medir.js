@@ -97,22 +97,36 @@
     };
     const HITOS = [25, 50, 75, 100];
     let cola = [], desde = 0, delante = 0, contado = 0, fondo = 0, visto = 0, dia = '', escondida = 0, llegada = 0;
-    let clip = null, oido = 0, oidoContado = 0, puestos = {}, seccion = '';
+    let clip = null, oido = 0, oidoContado = 0, puestos = {}, seccion = '', callada = false, fallos = 0;
 
     const hoy = () => new Date().toISOString().slice(0, 10); // en hora universal, como el recolector
 
+    // Si pulsa «No contar este aparato» con la página abierta, esta ya no apunta más, aunque luego se arrepienta
+    const calla = () => callada || (callada = fuera());
+
     const apuntar = (evento) => {
+      if (calla()) return;
+      medianoche();
       cola.push(Object.assign({}, comun, evento));
-      if (cola.length >= 18) enviar(); // el recolector admite 20 de una vez
+      if (cola.length >= 18) enviar();
     };
 
-    function enviar() {
-      if (!cola.length) return;
-      const cuerpo = JSON.stringify({ eventos: cola });
+    function enviar(alIrse) {
+      if (calla()) cola = [];
+      const van = cola;
       cola = [];
+      for (let i = 0; i < van.length; i += 18) mandar(van.slice(i, i + 18), alIrse); // el recolector admite 20 de una vez
+    }
+
+    // Con la página delante, lo que no llega vuelve a la cola y sale con lo siguiente: sin su vista, la visita no
+    // existiría. Al irse ya no hay siguiente, y sendBeacon termina aunque la página se cierre
+    function mandar(eventos, alIrse) {
+      const cuerpo = JSON.stringify({ eventos: eventos });
       // Como texto a secas: con otro tipo, los Chrome de hace años rechazan sendBeacon
-      if (navigator.sendBeacon && navigator.sendBeacon(DESTINO, cuerpo)) return;
-      fetch(DESTINO, { method: 'POST', body: cuerpo, headers: { 'Content-Type': 'text/plain' }, keepalive: true }).catch(() => {});
+      if (alIrse && navigator.sendBeacon && navigator.sendBeacon(DESTINO, cuerpo)) return;
+      fetch(DESTINO, { method: 'POST', body: cuerpo, headers: { 'Content-Type': 'text/plain' }, keepalive: true })
+        .then((r) => { if (r.status > 499) throw r; })
+        .catch(() => { if (++fallos < 9) cola = eventos.concat(cola); });
     }
 
     // Lo que más importa no espera: al abrirse la app de Spotify, el móvil puede congelar la página
@@ -143,16 +157,18 @@
       dia = hoy();
       if (cola.some((e) => e.e === 'vista')) return; // aún no había salido nada: va toda con la de hoy
       desde = new Date().setUTCHours(0, 0, 0, 0);
-      delante = visto = 0;
+      delante = visto = fondo = 0; // lo que bajó ayer no lo ha visto hoy
+      bajar();
       contado = -1;
       seccion = '';
-      cola.unshift(Object.assign({}, comun, { e: 'vista', o: 'interno' }));
+      comun.o = 'interno';
+      cola.unshift(Object.assign({}, comun, { e: 'vista' }));
     }
 
     const oir = () => { if (oido > oidoContado) { oidoContado = oido; apuntar({ e: 'audio', k: 'clip', v: oido }); } };
 
     // Lo que lleva visto hasta ahora
-    function resumir() {
+    function resumir(alIrse) {
       medianoche();
       if (desde) { delante += Date.now() - desde; desde = Date.now(); }
       const parte = fondo / (document.documentElement.scrollHeight || 1) * 100;
@@ -165,11 +181,11 @@
       oir();
       const s = Math.round(delante / 1000);
       if (s > contado) { contado = s; apuntar({ e: 'salida', g: s }); }
-      enviar();
+      enviar(alIrse);
     }
 
     function irse() {
-      resumir();
+      resumir(true);
       if (desde) { desde = 0; escondida = Date.now(); }
     }
 
@@ -200,13 +216,14 @@
         y: Math.round((e.clientY + window.pageYOffset) / document.documentElement.scrollHeight * 1000) / 10,
       } : {};
       apuntar(Object.assign({ e: 'clic', k: nombre.slice(0, 40), f: fijo ? 1 : 0 }, punto));
-      // Los botones de una ficha van a su episodio; «EN VIVO» y los del pie, al programa. El canal de un invitado no cuenta
-      const sitio = b && b.tagName === 'A' && b.host !== location.host && !/youtube\.com\/@(?!enparalelo)/.test(b.href) && /(youtube|spotify|apple|amazon|instagram)\./.exec(b.host);
+      // Los botones de una ficha van a su episodio; «EN VIVO» y los del pie, al programa. El canal o el Instagram de un invitado no cuentan
+      const sitio = b && b.tagName === 'A' && b.host !== location.host && !/(youtube\.com\/@|instagram\.com\/)(?!enparalelo)/.test(b.href) && /(youtube|spotify|apple|amazon|instagram)\./.exec(b.host);
       if (sitio) yaMismo({ e: 'plataforma', k: sitio[1] + (sitio[1] === 'instagram' || /\/episodes?\/|[?&](v|i)=/.test(b.href) ? '' : '-programa') });
     }, { capture: true, passive: true });
 
     document.addEventListener('ep:video', (e) => { if (!puestos[e.detail]) { puestos[e.detail] = 1; yaMismo({ e: 'video', k: e.detail }); } });
-    document.addEventListener('ep:enviado', (e) => apuntar({ e: 'conversion', k: e.detail }));
+    // Al momento y en un envío suyo: con los demás iría la visita y la hora en que llegó el correo
+    document.addEventListener('ep:enviado', (e) => { if (!calla()) mandar([{ e: 'conversion', k: e.detail }]); });
     document.addEventListener('ep:audio', (e) => {
       if (clip) return;
       clip = e.detail;

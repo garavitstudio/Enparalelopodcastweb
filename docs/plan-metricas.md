@@ -4,9 +4,15 @@ Replicar en enparalelopodcast.com lo que ya funciona en Divéniz: medición prop
 mapa de calor y panel privado. Sin Google Analytics, sin terceros, sin vender nada
 a nadie.
 
-**Estado (2026-12-25):** las fases 1, 2 y 4 están hechas y probadas en la rama `metricas-fase-2`: **en cuanto se
-publique, la web empieza a contar visitas**. En `main` el recolector está apagado. Quedan la 3 (quién vuelve, con su
-aviso de cookies) y el panel (fases 5 a 7), que ya no se hace en esta web: va en el admin del podcast, que entra con Google.
+**Estado (2026-12-26): la web cuenta visitas**, con el sí de Selu. Fases 1, 2 y 4 hechas y publicadas. Quedan la 3
+(quién vuelve, con su aviso de cookies) y la pantalla para leer las cifras (fases 5 a 7).
+
+**¿Sigue contando?** <https://enparalelopodcast.com/api/registrar> dice el último día con alguna visita (la respuesta se
+guarda una hora). Si no es hoy ni ayer, se ha parado: los fallos solo quedan una hora en los registros de Vercel.
+
+**Que no nos cuente:** el botón «No contar este aparato» de <https://enparalelopodcast.com/privacidad#visitas>, una vez en
+cada navegador, también dentro de Instagram. Para probar en producción, entrar con `?de=prueba`: esas no salen en las cifras.
+
 Plan escrito el 2026-09-14: donde hable de «17 páginas» o de «sin build», hoy son 67 y se compila con
 `npm run publicar`; lo común a todas se pone una vez en `piezas.cjs`.
 
@@ -301,25 +307,55 @@ Pequeñas y numeradas, para retomar sesión a sesión. El estado se mantiene en 
 | Cookie falsificada | ✅ se rechaza y se emite una nueva |
 | Evento inventado y ruta `javascript:` | ✅ filtrados en el servidor |
 
-> Quedaron 8 eventos de prueba en `/prueba-claude` y `/desconocida`. Se borran
-> desde el panel en la Fase 5.
+> Quedaron 8 eventos de prueba en `/prueba-claude` y `/desconocida`. No estorban: las cifras
+> empiezan el 2026-12-26 (`ESTRENO`, en `api/_numeros.mjs`).
 
-### Fase 2 · Medición en el cliente — hecha (2026-12-25), sin publicar
+### Fase 2 · Medición en el cliente — hecha (2026-12-25) y publicada (2026-12-26)
 
 `assets/js/medir.js`, dentro de `base.js`: está en todas las páginas menos en las dos del COMHIS. Lo que cambia
 respecto a Divéniz y al plan de abajo:
 
-- **Casi siempre dos envíos por página**, uno al llegar y otro al irse, y el scroll no despierta a nadie: es un
-  móvil modesto el que lo paga. Van como texto a secas, porque los Chrome de hace años rechazan `sendBeacon` con JSON.
+- **Entre dos y seis envíos por página:** al llegar, a los 10, 45 y 180 segundos, y al irse. El scroll no despierta a
+  nadie: es un móvil modesto el que lo paga. Van como texto a secas, porque los Chrome de hace años rechazan `sendBeacon` con JSON.
 - **`salida` puede salir varias veces** en la misma página (se va a otra pestaña y vuelve): son los segundos que la
   ha tenido delante, acumulados. El panel tiene que quedarse con la mayor de cada `sesion`.
 - **`sesion` es una página abierta, no una visita entera:** sin guardar nada en el navegador no se puede unir una
   página con la siguiente. Las páginas de una misma persona se juntan por `huella`, que dura un día.
 - Volver con «atrás» cuenta como otra vista. `scroll` es hasta dónde ha **visto** la página, no el borde de arriba.
 - **Los chats de IA salen con su nombre** (chatgpt, perplexity, gemini, copilot, claude).
-- No mide a robots, ni dentro del panel, ni fuera del dominio, ni a quien pide que no le sigan (DNT o GPC).
+- No mide a robots (la lista larga, solo en el recolector), ni dentro del panel, ni fuera del dominio, ni a quien pide que no le sigan (DNT o GPC).
 - `privacidad.html` y `cookies.html` ya lo cuentan, punto por punto. **Si se apunta algo nuevo, va antes ahí.**
-- Se prueba con `prueba-medir.mjs`, en el banco: 94 comprobaciones con el recolector de verdad y un Postgres de usar y tirar.
+- Se prueba con `prueba-medir.mjs`, en el banco: más de 160 comprobaciones con el recolector de verdad y un Postgres de
+  usar y tirar.
+
+**Lo que se cambió al encenderlo (2026-12-26),** buscando lo que hizo mentir a Divéniz. Cuatro revisores, cada uno con su
+escéptico, y después Codex y Gemini:
+
+- **Qué episodio se pone** (`video`, con el código de YouTube) en la portada, en /invitados y en las fichas. Antes solo «un vídeo».
+- **Irse a un episodio no es irse al programa:** el botón de Spotify de una ficha es `spotify`; «EN VIVO» y los iconos del
+  pie, `spotify-programa`. Apple y Amazon van siempre al programa. También cuenta Instagram.
+- **Recargar, o volver con «atrás», repetía el origen:** una persona de Instagram salía como tres. Ahora es `interno`.
+- **De dónde vienen, mejor:** Facebook nuevo (`MetaIAB`), Threads, LinkedIn, WhatsApp y el correo tienen nombre, y un enlace
+  abierto desde Gmail ya no cuenta como búsqueda en Google. `google` es solo el buscador.
+- **Una pestaña que nadie mira no cuenta.** Quien se va enseguida deja un cero: sin `salida` es «no se sabe», no cero.
+- **El iPhone no siempre avisa al cerrar** (fallo 199854 de WebKit): por eso los envíos del medio.
+- **En la portada, hasta qué sección se llega** (`scroll` con etiqueta), que dice más que un porcentaje.
+- **Robots con navegador entero** (GoogleOther, ChatGPT-User, medidores de velocidad): fuera. Los móviles CUBOT, dentro.
+- **Si la base tropieza se insiste dos veces**, y hay un tope por red además del de todos.
+- **«No contar este aparato»**, con la cookie `ep_no_contar`: la pone el recolector porque Safari borra a los siete días las que
+  escribe una página.
+- **Los formularios se suman por el día de Madrid**, y también se borran a los dos años.
+
+**Para leerlo sin mentir** están las consultas en `api/_numeros.mjs`, comprobadas contra un caso resuelto a mano
+(`prueba-numeros.mjs`, en el banco). Sus reglas, en la cabecera de ese fichero.
+
+**La base es la misma que la de `horarios-zuaina`, y Neon gratis da 400 horas al mes por proyecto.** Con decenas de visitas al
+día sobra; hacia las 250 diarias todo el mes se agotaría y **dejaría sin servicio a la app del cliente**. Lo suyo es una
+base aparte antes de llegar ahí: Neon nuevo en `eu-central-1` con prefijo `Metricas_`, `process.env.Metricas_DATABASE_URL ??`
+delante en `_db.mjs`, desplegar, y llamar a `/api/migrar`. Falta el sí de Selu.
+
+**«Directo» nunca es solo directo:** WhatsApp, y las apps de Spotify y YouTube, no dicen de dónde vienen. Se arregla sin
+código, poniendo marca en los enlaces nuestros: `?de=spotify`, `?de=youtube`, `?de=instagram`, `?de=whatsapp`, `?de=boletin`.
 
 **Lo que se cerró tras las dos revisiones de Codex y Gemini (2026-12-25).** El recolector de la fase 1 cumplía menos de lo que
 dice la política de privacidad:
@@ -337,7 +373,7 @@ dice la política de privacidad:
   «enviar» no se apunta. Con la hora, la página o la sesión bastaba mirar cuándo llegó el correo para saber quién hizo
   esa visita. A cambio, **no se sabe de qué red vienen los que se apuntan**.
 - **Nada con pinta de teléfono entra en ningún campo**, y plataformas y formularios salen de una lista cerrada.
-- **Topes contra un bucle:** 60 envíos por minuto y persona, y 20.000 filas por día e instancia. No sustituyen a una
+- **Topes contra un bucle:** 120 envíos por minuto y red, 2.000 filas al día por red y 20.000 en total, por instancia. No sustituyen a una
   regla en el cortafuegos de Vercel si algún día alguien va en serio.
 - **Con la página delante a medianoche** empieza otra visita, solo con los segundos de hoy. Una pestaña que se retoma
   pasada media hora también cuenta como otra, sin perder lo que sonó del audio mientras tanto.
@@ -359,11 +395,11 @@ Lo que decía el plan:
   `privacidad.html`.
 - Enlace en el pie para cambiar de opinión después.
 
-### Fase 4 · Eventos propios del podcast — hecha con la 2, sin publicar
+### Fase 4 · Eventos propios del podcast — hecha con la 2
 
-`plataforma` (spotify, youtube, apple, amazon, o `video` si lo pone aquí), `audio` (% del clip de la portada) y
-`conversion` (cualquiera de los formularios, por su `origen`; el del COMHIS no), que va a la tabla `envios`. El episodio
-es la propia página.
+`plataforma` (se va a un sitio), `video` (lo pone aquí, y cuál), `audio` (% del clip de la portada, que **suena solo** al llegar
+a su sección: para saber si le dan al botón, el clic «Reproducir») y `conversion` (cualquiera de los formularios, por su
+`origen`; el del COMHIS no), que va a la tabla `envios`.
 
 
 - Clic a Spotify / YouTube / Apple, etiquetado con el episodio.

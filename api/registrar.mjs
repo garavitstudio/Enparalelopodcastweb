@@ -198,7 +198,7 @@ async function salDeHoy() {
 		returning dia::text as dia, valor`,
 		[nueva],
 	);
-	estrenada = sal.valor === nueva;
+	if (sal.valor === nueva) estrenada = true; // otra petición a la vez, con la sal ya hecha, no la quita
 	return sal.valor;
 }
 
@@ -343,17 +343,17 @@ async function estado(respuesta) {
 
 /**
  * La base se duerme a los cinco minutos sin uso, y al despertar puede tropezar. Se insiste dos veces antes
- * de dar los datos por perdidos.
+ * de dar los datos por perdidos. Quien lo usa recibe si ya se había intentado.
  */
 async function insistir(hacer) {
-	for (const pausa of [500, 3000]) {
+	for (const [vez, pausa] of [500, 3000].entries()) {
 		try {
-			return await hacer();
+			return await hacer(vez > 0);
 		} catch {
 			await esperar(pausa);
 		}
 	}
-	return hacer();
+	return hacer(true);
 }
 
 // ---------------------------------------------------------------------------
@@ -378,7 +378,8 @@ export default async function handler(peticion, respuesta) {
 
 	// Los navegadores de hoy dicen además desde dónde se pide, y eso no lo puede fingir otra web
 	const sitio = peticion.headers['sec-fetch-site'];
-	if (sitio && sitio !== 'same-origin') {
+	const aMano = peticion.method === 'GET' && sitio === 'none'; // escrita en la barra, para ver si sigue contando
+	if (sitio && sitio !== 'same-origin' && !aMano) {
 		respuesta.status(403).end();
 		return;
 	}
@@ -498,8 +499,8 @@ export default async function handler(peticion, respuesta) {
 
 		if (tipo === 'plataforma' && !PLATAFORMAS.has(evento.k)) continue;
 		if (tipo === 'video') {
-			if (typeof evento.k !== 'string' || !/^[\w-]{11}$/.test(evento.k)) continue;
-			fila.etiqueta = evento.k; // el del vídeo en YouTube: a qué episodio corresponde lo dice contenido/episodios.json
+			fila.etiqueta = limpiar(evento.k, 12);
+			if (!/^[\w-]{11}$/.test(fila.etiqueta)) continue; // el del vídeo en YouTube: a qué episodio corresponde lo dice contenido/episodios.json
 		}
 		if (tipo === 'clic' || tipo === 'plataforma') fila.etiqueta = limpiar(evento.k, 40) || null;
 		if (tipo === 'audio') fila.etiqueta = 'clip';
@@ -546,17 +547,26 @@ async function limpieza() {
 
 async function guardar(filas, formularios, ip, navegador) {
 	const clave = await insistir(salDeHoy);
+	// Cada cosa por su lado: que falle una no se lleva la otra
+	const hechas = await Promise.allSettled([sumar(formularios), apuntar(filas, codigo(ip, navegador, clave), clave)]);
+	const mal = hechas.find((x) => x.status === 'rejected');
+	if (mal) throw mal.reason;
+}
 
+/** Sumar uno no se puede repetir sin arriesgarse a sumar dos: primero se despierta la base, y se suma una vez. */
+async function sumar(formularios) {
 	for (const formulario of formularios) {
+		await insistir(() => sql.query('select 1'));
 		await sql.query(
 			`insert into metricas.envios as e (dia, formulario, cuantos) values ((now() at time zone 'Europe/Madrid')::date, $1, 1)
 			on conflict (dia, formulario) do update set cuantos = e.cuantos + 1`,
 			[formulario],
 		);
 	}
+}
 
+async function apuntar(filas, huella, clave) {
 	if (filas.length === 0) return;
-	const huella = codigo(ip, navegador, clave);
 	for (const fila of filas) {
 		fila.huella = huella;
 		fila.sesion = fila.sesion && codigo(fila.sesion, clave);
@@ -589,7 +599,13 @@ async function guardar(filas, formularios, ip, navegador) {
 		return `(${huecos.join(',')})`;
 	});
 
-	// Un solo INSERT con todas las filas: una ida y vuelta, no una por evento. Si al insistir entrara dos
-	// veces, no engaña: las páginas vistas se cuentan por sesiones distintas
-	await insistir(() => sql.query(`insert into metricas.eventos (${columnas.join(',')}) values ${grupos.join(',')}`, valores));
+	// Un solo INSERT con todas las filas: una ida y vuelta, no una por evento. Al insistir se mira antes si ya
+	// entraron: pudo perderse solo la respuesta, y saldrían dos clics donde hubo uno
+	await insistir(async (otraVez) => {
+		if (otraVez) {
+			const [ya] = await sql.query('select 1 as ya from metricas.eventos where ts = $1 and huella = $2 limit 1', [filas[0].ts, huella]);
+			if (ya) return;
+		}
+		await sql.query(`insert into metricas.eventos (${columnas.join(',')}) values ${grupos.join(',')}`, valores);
+	});
 }
