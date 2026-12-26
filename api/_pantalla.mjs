@@ -39,7 +39,7 @@ function pantalla() {
 
 	// Los títulos se leen de la propia web: así nunca se quedan viejos
 	const leer = (ruta) => fetch(ruta).then((r) => r.text()).catch(() => '').then((t) => new DOMParser().parseFromString(t, 'text/html'));
-	const titulos = Promise.all([leer('/'), leer('/episodios')]).then(([portada, todos]) => {
+	const pedirTitulos = () => Promise.all([leer('/'), leer('/episodios')]).then(([portada, todos]) => {
 		const porFicha = {}, porVideo = { __proto__: null };
 		// En el carrusel de la portada puede haber un vídeo que no tenga ficha
 		portada.querySelectorAll('.episode-card[data-ytid]').forEach((c) => {
@@ -54,6 +54,7 @@ function pantalla() {
 		});
 		return { porFicha, porVideo };
 	});
+	let titulos = pedirTitulos();
 
 	function bloque(titulo, nota) {
 		const s = $('section', 'bloque');
@@ -63,24 +64,25 @@ function pantalla() {
 		return s;
 	}
 
+	const abiertas = new Set(); // las que se han desplegado siguen así cuando la pantalla se pone al día sola
 	/** Una lista con su barra. Cada fila: [nombre, número, lo que se lee, detalle]. La barra más larga es la mayor, o «tope» si se da. */
 	function lista(titulo, filas, nota, tope) {
 		const s = bloque(titulo, nota);
 		if (!filas.length) { s.append($('p', 'vacio', 'Todavía nada en estos días.')); return; }
-		const mayor = tope || Math.max(...filas.map((f) => f[1])), ol = $('ol');
+		const mayor = tope || Math.max(...filas.map((f) => f[1])), ol = $('ol'), corta = filas.length > 8 && !abiertas.has(titulo);
 		filas.forEach(([nombre, valor, lee, detalle], i) => {
 			const li = $('li'), linea = $('div', 'linea'), barra = $('i');
 			linea.append($('span', '', nombre), $('b', '', lee || n(valor)));
 			barra.style.width = `${Math.max(valor / mayor * 100, valor ? 1 : 0)}%`;
 			li.append(linea, barra);
 			if (detalle) li.append($('small', '', detalle));
-			if (i > 7) li.hidden = true;
+			if (i > 7 && corta) li.hidden = true;
 			ol.append(li);
 		});
 		s.append(ol);
-		if (filas.length > 8) {
+		if (corta) {
 			const b = $('button', 'mas', `Ver las ${filas.length}`);
-			b.onclick = () => { ol.querySelectorAll('[hidden]').forEach((x) => { x.hidden = false; }); b.remove(); };
+			b.onclick = () => { abiertas.add(titulo); ol.querySelectorAll('[hidden]').forEach((x) => { x.hidden = false; }); b.remove(); };
 			s.append(b);
 		}
 	}
@@ -94,18 +96,21 @@ function pantalla() {
 		if (tramos.length < 2) return;
 		const s = bloque(paso > 1 ? 'Visitas, semana a semana' : 'Visitas, día a día', dias.length % paso ? 'La primera barra no llega a una semana: son los primeros días.' : ''); s.classList.add('todo');
 		const dice = $('p', 'dice'), caja = $('div', 'columnas'), mayor = Math.max(1, ...tramos.map((t) => t.visitas));
+		const cuales = (t) => (t.de === t.a ? corto(t.a) : `del ${corto(t.de)} al ${corto(t.a)}`);
 		const marcar = (t, c) => {
 			caja.querySelectorAll('.es').forEach((x) => x.classList.remove('es')); c.classList.add('es');
 			dice.textContent = '';
-			dice.append($('b', '', plural(t.visitas, 'visita', 'visitas')), ` · ${plural(t.personas, 'persona', 'personas')} · ${t.de === t.a ? corto(t.a) : `del ${corto(t.de)} al ${corto(t.a)}`}`);
+			dice.append($('b', '', plural(t.visitas, 'visita', 'visitas')), ` · ${plural(t.personas, 'persona', 'personas')} · ${cuales(t)}`);
 		};
 		tramos.forEach((t) => {
 			const c = $('button', 'columna'), barra = $('i');
-			c.setAttribute('aria-label', `${corto(t.a)}: ${plural(t.visitas, 'visita', 'visitas')}`);
+			c.setAttribute('aria-label', `${cuales(t)}: ${plural(t.visitas, 'visita', 'visitas')}`);
 			barra.style.height = `${t.visitas / mayor * 100}%`; c.append(barra);
 			['pointerenter', 'focus', 'click'].forEach((e) => c.addEventListener(e, () => marcar(t, c)));
 			caja.append(c);
 		});
+		// En «28 días» una barra es más fina que el dedo: arrastrándolo se pasa de una a otra
+		caja.addEventListener('pointermove', (e) => { const c = document.elementFromPoint(e.clientX, e.clientY), i = c ? [...caja.children].indexOf(c.closest('.columna')) : -1; if (i >= 0) marcar(tramos[i], caja.children[i]); });
 		const pie = $('div', 'pie'); pie.append($('span', '', corto(tramos[0].de)), $('span', '', d.hasta === enMadrid(new Date()) ? 'hoy' : corto(d.hasta)));
 		s.append(dice, caja, pie); marcar(tramos[tramos.length - 1], caja.lastChild);
 	}
@@ -152,26 +157,31 @@ function pantalla() {
 		const este = ++turno, hasta = enMadrid(new Date());
 		filtro.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', String(i === cual)));
 		zona.classList.add('esperando');
+		const preguntar = () => fetch('/cifras', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'x-clave': clave }, body: JSON.stringify({ desde: DIAS[cual][1] ? mas(hasta, -DIAS[cual][1]) : '2026-12-26', hasta }) });
 		try {
-			const r = await fetch('/cifras', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'x-clave': clave }, body: JSON.stringify({ desde: DIAS[cual][1] ? mas(hasta, -DIAS[cual][1]) : '2026-12-26', hasta }) });
+			// Al volver a la pantalla, el móvil puede tardar un momento en tener red
+			const r = await preguntar().catch(() => new Promise((ya) => setTimeout(ya, 2000)).then(preguntar));
 			if (este !== turno) return;
 			if (r.status === 403) { aviso.className = 'mal'; aviso.textContent = 'Falta la clave o ya no vale. Escanea otra vez el código o abre el enlace entero.'; zona.textContent = ''; return; }
 			if (!r.ok) throw r;
 			if (clave && !matchMedia('(pointer: coarse)').matches) history.replaceState(null, '', location.pathname);
-			const d = await r.json(), t = await titulos; if (este === turno) pintar(d, t);
-		} catch (error) { if (este === turno) { aviso.className = 'mal'; aviso.textContent = 'No se han podido leer las cifras. Prueba otra vez en un minuto.'; zona.textContent = ''; } } finally { if (este === turno) zona.classList.remove('esperando'); }
+			const d = await r.json(); let t = await titulos;
+			if (!Object.keys(t.porFicha).length) t = await (titulos = pedirTitulos()); // al abrir no llegaron
+			if (este === turno) pintar(d, t);
+		} catch (error) { if (este === turno) { pedido = 0; aviso.className = 'mal'; aviso.textContent = 'No se han podido leer las cifras. Prueba otra vez en un minuto.'; zona.textContent = ''; } } finally { if (este === turno) zona.classList.remove('esperando'); }
 	}
 	DIAS.forEach(([que], i) => { const b = $('button', '', que); b.type = 'button'; b.onclick = () => pedir(i); filtro.append(b); });
 	pedir(0);
 	// Una pestaña que lleva abierta un rato no debe seguir enseñando lo de antes como si fuera de ahora
 	document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - pedido > 3e5) pedir(elegido); });
+	addEventListener('online', () => { if (!pedido) pedir(elegido); }); // la última vez falló
 }
 
 export const JS = `(${pantalla.toString()})();`;
 
 export const HTML = `<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#080808"><title>Cifras · En Paralelo</title>
+<meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#080808"><meta name="color-scheme" content="dark"><title>Cifras · En Paralelo</title>
 <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml"><link rel="icon" href="/assets/images/favicon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Cifras"><script src="/cifras?js" defer></script>
 <style>
@@ -183,7 +193,7 @@ main{max-width:1080px;margin:auto}
 h1,h2{font-family:Outfit,system-ui,sans-serif;font-weight:700;line-height:1.15;text-wrap:balance}
 h1{font-size:clamp(28px,7vw,40px)} h2{font-size:19px}
 #aviso{color:#b8b8b8;margin-top:8px;min-height:24px;font-size:15px} #aviso.mal{color:#ffb4a8}
-#dias{display:flex;gap:8px;margin:20px 0} #dias+.nota{margin:-8px 0 18px}
+#dias{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0} #dias+.nota{margin:-8px 0 18px}
 button{font:inherit;color:inherit;cursor:pointer}
 #dias button,.mas{background:none;border:1px solid #3a3a3a;border-radius:99px;padding:9px 16px;font-size:15px;min-height:44px}
 #dias button[aria-pressed=true]{background:#ffed4a;border-color:#ffed4a;color:#111;font-weight:600}
@@ -198,7 +208,7 @@ ol{list-style:none;padding:0;margin-top:16px;display:grid;gap:14px} ol [hidden]{
 li i{display:block;height:6px;border-radius:0 4px 4px 0;background:#ffed4a;margin:6px 0 4px}
 .mas{margin-top:16px}
 .dice{margin-top:10px;color:#b8b8b8;font-size:15px} .dice b{color:#f4f4f4;font-weight:600}
-.columnas{display:flex;align-items:flex-end;gap:2px;height:140px;margin-top:14px;border-bottom:1px solid #333}
+.columnas{touch-action:pan-y;display:flex;align-items:flex-end;gap:2px;height:140px;margin-top:14px;border-bottom:1px solid #333}
 .columna{flex:1 1 0;min-width:0;height:100%;background:none;border:0;padding:0;display:flex;align-items:flex-end;justify-content:center}
 .columna i{display:block;width:100%;max-width:24px;background:#8d8433;border-radius:4px 4px 0 0} .columna.es i{background:#ffed4a}
 .pie{display:flex;justify-content:space-between;color:#a6a6a6;font-size:13px;margin-top:6px}
