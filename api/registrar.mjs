@@ -376,10 +376,10 @@ export default async function handler(peticion, respuesta) {
 		}
 	}
 
-	// Los navegadores de hoy dicen además desde dónde se pide, y eso no lo puede fingir otra web
+	// Los navegadores de hoy dicen además desde dónde se pide, y eso no lo puede fingir otra web. Mirar si sigue
+	// contando se puede desde cualquier sitio: solo dice un día
 	const sitio = peticion.headers['sec-fetch-site'];
-	const aMano = peticion.method === 'GET' && sitio === 'none'; // escrita en la barra, para ver si sigue contando
-	if (sitio && sitio !== 'same-origin' && !aMano) {
+	if (sitio && sitio !== 'same-origin' && peticion.method !== 'GET') {
 		respuesta.status(403).end();
 		return;
 	}
