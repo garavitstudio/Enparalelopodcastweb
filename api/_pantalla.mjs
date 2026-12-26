@@ -200,7 +200,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:2px solid #ffed4a;outline-offset:2px}
 #cifras{transition:opacity .2s} #cifras.esperando{opacity:.45}
 section{background:#121212;border:1px solid #232323;border-radius:16px;padding:18px;margin-bottom:14px;break-inside:avoid}
-.grande b{font:700 60px/1 Outfit,system-ui,sans-serif} .grande span{color:#b8b8b8;margin-left:10px;font-size:18px}
+.grande{display:flex;flex-wrap:wrap;align-items:baseline} .grande b{font:700 60px/1 Outfit,system-ui,sans-serif;margin-right:10px} .grande span{color:#b8b8b8;font-size:18px}
 dl{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px} dt{color:#b8b8b8;font-size:14px} dd{font:600 24px/1.25 Outfit,system-ui,sans-serif}
 small,.nota,.vacio{overflow-wrap:anywhere;word-break:break-word;color:#a6a6a6;font-size:14px;line-height:1.4;display:block} .nota{margin-top:4px} .vacio{margin-top:14px}
 ol{list-style:none;padding:0;margin-top:16px;display:grid;gap:14px} ol [hidden]{display:none}
