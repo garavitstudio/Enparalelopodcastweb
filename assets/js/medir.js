@@ -33,7 +33,8 @@
         pintar();
         if (fuera() === antes) boton.nextElementSibling.textContent = 'No ha podido ser: puede que tu navegador no deje guardar cookies.';
       };
-      fetch(DESTINO, { method: 'POST', body: JSON.stringify({ contar: antes }) }).then(fin, fin);
+      // Lo de credentials, por los navegadores de antes de 2018: sin eso no guardan la cookie que les llega
+      fetch(DESTINO, { method: 'POST', credentials: 'same-origin', body: JSON.stringify({ contar: antes }) }).then(fin, fin);
     });
   }
   if (fuera()) return;
@@ -125,7 +126,7 @@
       const cuerpo = JSON.stringify({ eventos: eventos });
       // Como texto a secas: con otro tipo, los Chrome de hace años rechazan sendBeacon
       if (alIrse && navigator.sendBeacon && navigator.sendBeacon(DESTINO, cuerpo)) return;
-      fetch(DESTINO, { method: 'POST', body: cuerpo, headers: { 'Content-Type': 'text/plain' }, keepalive: true })
+      fetch(DESTINO, { method: 'POST', credentials: 'same-origin', body: cuerpo, headers: { 'Content-Type': 'text/plain' }, keepalive: true })
         .then((r) => {
           if (r.status > 499) throw r;
           if (eventos.indexOf(falta) >= 0) falta = null;
@@ -147,7 +148,7 @@
       llegada = Date.now();
       dia = hoy();
       comun.s = Math.random().toString(36).slice(2, 10);
-      desde = document.visibilityState === 'hidden' ? 0 : Date.now();
+      desde = Date.now(); // aquí solo se llega con la página a la vista, diga lo que diga el navegador de la app
       delante = fondo = visto = oido = oidoContado = 0;
       contado = -1; // quien se va enseguida deja un cero, que no es lo mismo que no saberlo
       puestos = {};

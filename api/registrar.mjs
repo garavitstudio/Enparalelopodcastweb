@@ -330,8 +330,8 @@ function resolverVisitante(cookies, llega) {
  */
 async function estado(respuesta) {
 	try {
-		const [fila] = await sql.query(
-			"select (max(ts) at time zone 'Europe/Madrid')::date::text as dia from metricas.eventos where tipo = 'vista' and borrado_en is null",
+		const [fila] = await insistir(() =>
+			sql.query("select (max(ts) at time zone 'Europe/Madrid')::date::text as dia from metricas.eventos where tipo = 'vista' and borrado_en is null"),
 		);
 		respuesta.setHeader('Vercel-CDN-Cache-Control', 'max-age=3600');
 		respuesta.status(200).json({ ultimo_dia: fila?.dia ?? null });

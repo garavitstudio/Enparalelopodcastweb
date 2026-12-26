@@ -325,11 +325,11 @@ respecto a Divéniz y al plan de abajo:
 - **Los chats de IA salen con su nombre** (chatgpt, perplexity, gemini, copilot, claude).
 - No mide a robots (la lista larga, solo en el recolector), ni dentro del panel, ni fuera del dominio, ni a quien pide que no le sigan (DNT o GPC).
 - `privacidad.html` y `cookies.html` ya lo cuentan, punto por punto. **Si se apunta algo nuevo, va antes ahí.**
-- Se prueba con `prueba-medir.mjs`, en el banco: más de 170 comprobaciones con el recolector de verdad y un Postgres de
+- Se prueba con `prueba-medir.mjs` y, en el motor de Safari y con red de verdad, con `prueba-medir-safari.mjs`. En el banco: más de 180 comprobaciones con el recolector de verdad y un Postgres de
   usar y tirar.
 
 **Lo que se cambió al encenderlo (2026-12-26),** buscando lo que hizo mentir a Divéniz. Cuatro revisores, cada uno con su
-escéptico, después Codex, y otros dos sobre los arreglos:
+escéptico, después Codex y Gemini, y otros dos sobre los arreglos:
 
 - **Qué episodio se pone** (`video`, con el código de YouTube) en la portada, en /invitados y en las fichas. Antes solo «un vídeo».
 - **Irse a un episodio no es irse al programa:** el botón de Spotify de una ficha es `spotify`; «EN VIVO» y los iconos del
