@@ -11,10 +11,7 @@ function pantalla() {
 
 	// La clave viene detrás de la almohadilla y se queda en este navegador: la próxima vez basta con la dirección
 	let clave = location.hash.slice(1);
-	try {
-		if (clave) localStorage.setItem('ep:numeros', clave);
-		else clave = localStorage.getItem('ep:numeros') || '';
-	} catch { /* sin permiso para guardar: vale para esta vez */ }
+	try { if (!clave) clave = localStorage.getItem('ep:numeros') || ''; } catch { /* sin permiso para leer: habrá que abrir siempre el enlace entero */ }
 	if (location.hash) history.replaceState(null, '', location.pathname);
 
 	const ORIGENES = {
@@ -37,16 +34,22 @@ function pantalla() {
 	const corto = (dia) => new Date(dia + 'T12:00:00Z').toLocaleDateString('es-ES', { day: 'numeric', month: 'short', timeZone: 'UTC' }).replace('.', '');
 
 	// Los títulos se leen de la propia web: así nunca se quedan viejos
-	const titulos = fetch('/episodios').then((r) => r.text()).then((t) => {
+	const leer = (ruta) => fetch(ruta).then((r) => r.text()).catch(() => '').then((t) => new DOMParser().parseFromString(t, 'text/html'));
+	const titulos = Promise.all([leer('/'), leer('/episodios')]).then(([portada, todos]) => {
 		const porFicha = {}, porVideo = {};
-		new DOMParser().parseFromString(t, 'text/html').querySelectorAll('.ep-card').forEach((c) => {
+		// En el carrusel de la portada puede haber un vídeo que no tenga ficha
+		portada.querySelectorAll('.episode-card[data-ytid]').forEach((c) => {
+			const titulo = c.querySelector('.episode-title');
+			if (titulo) porVideo[c.getAttribute('data-ytid')] = titulo.textContent.trim();
+		});
+		todos.querySelectorAll('.ep-card').forEach((c) => {
 			const ficha = c.querySelector('a[href^="/episodios/"]'), titulo = c.querySelector('.ep-card-title'), foto = /images\/episodios\/([\w-]{11})-\d/.exec(c.innerHTML);
 			if (!ficha || !titulo) return;
 			porFicha[ficha.getAttribute('href')] = titulo.textContent.trim();
 			if (foto) porVideo[foto[1]] = titulo.textContent.trim();
 		});
 		return { porFicha, porVideo };
-	}).catch(() => ({ porFicha: {}, porVideo: {} }));
+	});
 
 	function bloque(titulo, nota) {
 		const s = $('section', 'bloque');
@@ -88,7 +91,8 @@ function pantalla() {
 		const dice = $('p', 'dice'), caja = $('div', 'columnas'), mayor = Math.max(1, ...tramos.map((t) => t.visitas));
 		const marcar = (t, c) => {
 			caja.querySelectorAll('.es').forEach((x) => x.classList.remove('es')); c.classList.add('es');
-			dice.replaceChildren($('b', '', plural(t.visitas, 'visita', 'visitas')), ` · ${plural(t.personas, 'persona', 'personas')} · ${t.de === t.a ? corto(t.a) : `del ${corto(t.de)} al ${corto(t.a)}`}`);
+			dice.textContent = '';
+			dice.append($('b', '', plural(t.visitas, 'visita', 'visitas')), ` · ${plural(t.personas, 'persona', 'personas')} · ${t.de === t.a ? corto(t.a) : `del ${corto(t.de)} al ${corto(t.a)}`}`);
 		};
 		tramos.forEach((t) => {
 			const c = $('button', 'columna'), barra = $('i');
@@ -102,12 +106,12 @@ function pantalla() {
 	}
 
 	function pintar(d, t) {
-		zona.replaceChildren();
-		const r = d.resumen[0], salud = d.salud[0], visitas = r.visitas, personas = d.dias.reduce((s, x) => s + x.personas, 0);
-		const ultima = salud.ultima ? new Date(salud.ultima.replace(' ', 'T').slice(0, 19) + 'Z') : null; // la hora ya viene en la de Madrid
-		const ahora = new Date(new Date().toLocaleString('sv-SE', { timeZone: 'Europe/Madrid' }).replace(' ', 'T') + 'Z'), horas = ultima ? (ahora - ultima) / 36e5 : Infinity;
-		const cuando = ultima && ultima.toLocaleString('es-ES', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' });
-		aviso.className = horas > 48 ? 'mal' : ''; aviso.textContent = !ultima ? 'Todavía no ha llegado ninguna visita.' : horas > 48 ? `Ojo: puede estar parado. La última visita es del ${cuando}.` : `Contando. Última visita: ${cuando}.`;
+		zona.textContent = '';
+		const r = d.resumen[0], visitas = r.visitas, personas = d.dias.reduce((s, x) => s + x.personas, 0);
+		// Solo el día: con la hora se podría saber qué visita es de quién mandó un formulario
+		const ultima = d.salud[0].ultima, hace = ultima ? Math.round((Date.parse(enMadrid(new Date())) - Date.parse(ultima)) / 864e5) : 0;
+		const cuando = ultima && new Date(ultima + 'T12:00:00Z').toLocaleDateString('es-ES', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+		aviso.className = hace > 2 ? 'mal' : ''; aviso.textContent = !ultima ? 'Todavía no ha llegado ninguna visita.' : hace > 2 ? `Ojo: puede estar parado. La última visita es del ${cuando}.` : `Contando. Última visita: ${['hoy', 'ayer', 'anteayer'][Math.max(hace, 0)]}.`;
 
 		const cabeza = $('section', 'todo'), grande = $('div', 'grande'), otras = $('dl');
 		grande.append($('b', '', n(visitas)), $('span', '', visitas === 1 ? 'visita' : 'visitas'));
@@ -123,7 +127,7 @@ function pantalla() {
 		lista('De dónde vienen', d.origenes.map((x) => [ORIGENES[x.origen] || x.origen, x.visitas, `${Math.round(x.visitas / visitas * 100)} %`, plural(x.visitas, 'visita', 'visitas')]), 'WhatsApp, Spotify y YouTube no lo dicen casi nunca, y caen en «No se sabe».', visitas || 1);
 		lista('A dónde se van', d.salidas.map((x) => [DESTINOS[x.adonde] || x.adonde, x.personas]), 'Personas que pulsan un enlace a otra plataforma.');
 		const total = d.secciones.reduce((s, x) => s + x.aqui, 0), en = Object.fromEntries(d.secciones.map((x) => [x.seccion, x.aqui]));
-		lista('Hasta dónde bajan en la portada', total ? SECCIONES.map(([id, que], i) => { const llegan = SECCIONES.slice(i).reduce((s, [x]) => s + (en[x] || 0), 0); return [que, llegan, `${Math.round(llegan / total * 100)} %`]; }).slice(1) : [], 'De cada cien que abren la portada, cuántos llegan a cada parte.', total || 1);
+		lista('Hasta dónde bajan en la portada', total ? SECCIONES.map(([id, que], i) => { const llegan = SECCIONES.slice(i).reduce((s, [x]) => s + (en[x] || 0), 0); return [que, llegan, `${Math.round(llegan / total * 100)} %`]; }).slice(1) : [], total ? `Se sabe hasta dónde bajaron en ${plural(total, 'apertura', 'aperturas')} de la portada: cuántas llegan a cada parte.` : '', total || 1);
 		lista('Las demás páginas', d.paginas.filter((x) => !/^\/episodios\//.test(x.pagina)).map((x) => [nombre(x.pagina), x.personas, '', `Se quedan ${tiempo(x.segundos)}`]), 'Personas que las abren.');
 		lista('Lo que más pulsan', d.pulsan.map((x) => [x.que, x.personas, '', `En ${nombre(x.pagina)}`]), 'Personas, no clics.');
 		lista('Formularios enviados', d.formularios.map((x) => [x.formulario, x.enviados]));
@@ -131,21 +135,25 @@ function pantalla() {
 	}
 
 	const DIAS = [['7 días', 6], ['28 días', 27], ['Todo', 0]], filtro = document.getElementById('dias');
-	let turno = 0;
+	let turno = 0, elegido = 0, pedido = 0;
 	async function pedir(cual) {
+		elegido = cual; pedido = Date.now();
 		const este = ++turno, hasta = enMadrid(new Date());
 		filtro.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', String(i === cual)));
 		zona.classList.add('esperando');
 		try {
 			const r = await fetch(location.pathname, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-clave': clave }, body: JSON.stringify({ desde: DIAS[cual][1] ? mas(hasta, -DIAS[cual][1]) : '2026-12-26', hasta }) });
 			if (este !== turno) return;
-			if (r.status === 403) { aviso.className = 'mal'; aviso.textContent = 'Falta la clave o ya no vale. Abre el enlace entero, el que lleva la almohadilla (#).'; zona.replaceChildren(); return; }
+			if (r.status === 403) { aviso.className = 'mal'; aviso.textContent = 'Falta la clave o ya no vale. Abre el enlace entero, el que lleva la almohadilla (#).'; zona.textContent = ''; return; }
 			if (!r.ok) throw r;
+			try { localStorage.setItem('ep:numeros', clave); } catch { /* sin permiso para guardar: vale para esta vez */ }
 			const d = await r.json(), t = await titulos; if (este === turno) pintar(d, t);
-		} catch { if (este === turno) { aviso.className = 'mal'; aviso.textContent = 'No se han podido leer las cifras. Prueba otra vez en un minuto.'; } } finally { if (este === turno) zona.classList.remove('esperando'); }
+		} catch { if (este === turno) { aviso.className = 'mal'; aviso.textContent = 'No se han podido leer las cifras. Prueba otra vez en un minuto.'; zona.textContent = ''; } } finally { if (este === turno) zona.classList.remove('esperando'); }
 	}
 	DIAS.forEach(([que], i) => { const b = $('button', '', que); b.type = 'button'; b.onclick = () => pedir(i); filtro.append(b); });
 	pedir(0);
+	// Una pestaña que lleva abierta un rato no debe seguir enseñando lo de antes como si fuera de ahora
+	document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - pedido > 3e5) pedir(elegido); });
 }
 
 export const JS = `(${pantalla.toString()})();`;
@@ -163,7 +171,7 @@ main{max-width:1080px;margin:auto}
 h1,h2{font-family:Outfit,system-ui,sans-serif;font-weight:700;line-height:1.15;text-wrap:balance}
 h1{font-size:clamp(28px,7vw,40px)} h2{font-size:19px}
 #aviso{color:#b8b8b8;margin-top:8px;min-height:24px;font-size:15px} #aviso.mal{color:#ffb4a8}
-#dias{display:flex;gap:8px;margin:20px 0}
+#dias{display:flex;gap:8px;margin:20px 0} #dias+.nota{margin:-8px 0 18px}
 button{font:inherit;color:inherit;cursor:pointer}
 #dias button,.mas{background:none;border:1px solid #3a3a3a;border-radius:99px;padding:9px 16px;font-size:15px;min-height:44px}
 #dias button[aria-pressed=true]{background:#ffed4a;border-color:#ffed4a;color:#111;font-weight:600}
@@ -186,5 +194,5 @@ section>p:not([class]){margin-top:10px}
 @media(min-width:760px){body{padding:48px 32px 80px} #cifras{columns:2;column-gap:14px} .todo{column-span:all} dl{grid-template-columns:repeat(4,1fr)}}
 @media(prefers-reduced-motion:reduce){#cifras{transition:none}}
 </style></head>
-<body><main><h1>Lo que mira la gente</h1><p id="aviso" role="status">Leyendo las cifras…</p><div id="dias" role="group" aria-label="Qué días"></div><div id="cifras"></div>
+<body><main><h1>Lo que mira la gente</h1><p id="aviso" role="status">Leyendo las cifras…</p><div id="dias" role="group" aria-label="Qué días"></div><p class="nota">Quien vuelve otro día cuenta otra vez como persona.</p><div id="cifras"></div>
 <noscript><p>Para ver las cifras hace falta JavaScript.</p></noscript></main></body></html>`;

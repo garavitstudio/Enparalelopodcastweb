@@ -90,14 +90,14 @@ export const PREGUNTAS = {
   from metricas.eventos e join p using (sesion)
   where e.tipo = 'clic' and e.borrado_en is null and e.etiqueta is not null and e.etiqueta <> 'fondo' group by 1, 2 order by 3 desc, 4 desc, 1, 2 limit 40`,
 
-	audio: `${PAGINAS} select count(*)::int as les_suena, count(*) filter (where pulsa)::int as le_dan, round(percentile_cont(0.5) within group (order by oido))::int as oyen
-  from (select p.oido, exists (select 1 from metricas.eventos e where e.sesion = p.sesion and e.tipo = 'clic' and e.etiqueta = 'Reproducir' and e.borrado_en is null) as pulsa
+	audio: `${PAGINAS} select count(distinct visita)::int as les_suena, count(distinct visita) filter (where pulsa)::int as le_dan, round(percentile_cont(0.5) within group (order by oido))::int as oyen
+  from (select p.visita, p.oido, exists (select 1 from metricas.eventos e where e.sesion = p.sesion and e.tipo = 'clic' and e.etiqueta = 'Reproducir' and e.borrado_en is null) as pulsa
     from p where p.oido is not null and p.pagina = '/') x`,
 
 	formularios: `select formulario, sum(cuantos)::int as enviados from metricas.envios
   where dia between $1::date and $2::date and dia >= date '${ESTRENO}' group by 1 order by 2 desc, 1`,
 
-	salud: `${PAGINAS} select (select (max(ts) at time zone 'Europe/Madrid')::text from metricas.eventos where tipo = 'vista' and borrado_en is null) as ultima,
+	salud: `${PAGINAS} select (select (max(ts) at time zone 'Europe/Madrid')::date::text from metricas.eventos where tipo = 'vista' and borrado_en is null) as ultima,
     count(*) filter (where bajada is null)::int as sin_final, count(*)::int as paginas from p`,
 };
 
