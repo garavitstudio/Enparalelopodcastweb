@@ -100,9 +100,10 @@ export const PREGUNTAS = {
 	formularios: `select formulario, sum(cuantos)::int as enviados from metricas.envios
   where dia between $1::date and $2::date and dia >= date '${ESTRENO}' group by 1 order by 2 desc, 1`,
 
-	salud: `select (select (max(ts) at time zone 'Europe/Madrid')::date::text from metricas.eventos
-      where tipo = 'vista' and borrado_en is null and origen is distinct from 'prueba' and pagina <> '/desconocida'
-        and ts >= timestamp '${ESTRENO}' at time zone 'Europe/Madrid') as ultima,
+	// La última visita de estos días y, si no hay, la de antes: solo de ahí para atrás, que lo de estos días ya está mirado y puede ser una prueba nuestra
+	salud: `select coalesce((select max(dia) from todas), (select (max(ts) at time zone 'Europe/Madrid')::date from metricas.eventos
+      where tipo = 'vista' and borrado_en is null and origen is distinct from 'prueba' and pagina <> '/desconocida' and ts >= timestamp '${ESTRENO}' at time zone 'Europe/Madrid'
+        and ts < greatest(timestamp '${ESTRENO}', $1::date - interval '2 days') at time zone 'Europe/Madrid'))::text as ultima,
     count(*) filter (where bajada is null)::int as sin_final, count(*)::int as paginas from p`,
 };
 
