@@ -20,7 +20,7 @@
   <link rel="preload" href="/assets/fonts/inter.woff2?v=119ebcb6" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/assets/dist/comun.css?v=1cc405be" />
   <link rel="stylesheet" href="/assets/dist/pagina.css?v=7975ef1d" />
-  <script defer src="/assets/dist/base.js?v=7ef68668"></script>
+  <script defer src="/assets/dist/base.js?v=56462411"></script>
   <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/api/*"}},{"not":{"href_matches":"/assets/*"}}]},"eagerness":"moderate"}]}</script>
   <!--[/carga]-->
 </head>
@@ -110,14 +110,16 @@
           <h2 id="visitas">8. Cómo contamos las visitas</h2>
           <p>Queremos saber qué episodios interesan y por dónde nos encontráis, y eso lo medimos nosotros: sin Google, sin cookies y sin guardar nada en tu navegador. De cada página que abres apuntamos:</p>
           <ul>
-            <li>Qué página es, a qué hora la abres y desde qué web o aplicación llegas</li>
+            <li>Qué página es, a qué hora la abres y desde qué web, aplicación o enlace nuestro llegas</li>
             <li>Si usas móvil, tableta u ordenador</li>
             <li>Hasta dónde bajas, qué pulsas y en qué punto de la página, y cuántos segundos la tienes delante</li>
-            <li>Si pones un vídeo, si te vas a Spotify o a otra plataforma y cuánto escuchas del audio de la portada</li>
+            <li>Qué episodio pones aquí, si te vas a Spotify, a Instagram o a otra plataforma y cuánto escuchas del audio de la portada</li>
           </ul>
           <p>No guardamos tu IP ni nada que diga quién eres. La IP se usa solo en el momento, para frenar a quien hace demasiados envíos seguidos y para calcular, junto con el navegador, un código que nos deja no contar dos veces a la misma persona. Cada página abierta lleva otro, para saber qué clics y qué segundos son de la misma visita. Los dos valen un solo día: la clave con la que se hacen se cambia con la primera visita de cada día y la anterior se pierde, así que no se puede volver atrás ni juntar un día con otro.</p>
           <p>Los formularios los contamos aparte: cuántos se envían cada día y de cuáles, sin la hora, sin lo que ponen y sin juntarlos con tu visita.</p>
-          <p>Lo hacemos por interés legítimo en saber cómo se usa la web (art. 6.1.f RGPD). Los datos están en la Unión Europea, en Neon, y se borran a los dos años. Si tu navegador pide que no le sigan (Do Not Track o Global Privacy Control), no medimos nada; y puedes oponerte escribiéndonos.</p>
+          <p>Lo hacemos por interés legítimo en saber cómo se usa la web (art. 6.1.f RGPD). La web está alojada en Vercel, que es quien recibe la petición, y los datos se guardan en la Unión Europea, en Neon. Se borran a los dos años. Si tu navegador pide que no le sigan (Do Not Track o Global Privacy Control), no medimos nada.</p>
+          <p>Y si prefieres que no contemos tus visitas, pulsa este botón. Para acordarnos guardamos en este navegador una cookie, ep_no_contar, que solo dice eso y dura un año.</p>
+          <p><button type="button" id="no-contar" class="btn-secondary" hidden>No contar este aparato</button> <span role="status"></span></p>
 
         </div>
 

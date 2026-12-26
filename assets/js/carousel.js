@@ -118,7 +118,7 @@
   function abrir(id, titulo, boton) {
     if (abierta()) return;
     quienAbrio = boton;
-    document.dispatchEvent(new Event('ep:video')); // para el audio de la portada (waveform.js)
+    document.dispatchEvent(new CustomEvent('ep:video', { detail: id })); // para medir.js y el audio de la portada
     const f = document.createElement('iframe');
     f.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
     f.title = titulo;

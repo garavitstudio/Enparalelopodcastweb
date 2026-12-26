@@ -36,6 +36,7 @@
  */
 
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import { setTimeout as esperar } from 'node:timers/promises';
 import { waitUntil } from '@vercel/functions';
 import { sql } from './_db.mjs';
 
@@ -51,10 +52,12 @@ const TIPOS = new Set([
 	'scroll',
 	'clic',
 	'salida',
-	'plataforma', // clic a Spotify / YouTube / Apple
+	'plataforma', // se va a Spotify, YouTube, Apple, Amazon o Instagram
+	'video', // pone un episodio en la web
 	'audio', // el clip de la portada
 ]);
-const PLATAFORMAS = new Set(['youtube', 'spotify', 'apple', 'amazon', 'video']);
+/** A un episodio, o al programa entero: el icono de Spotify del pie no es irse a oír el episodio de esa página. */
+const PLATAFORMAS = new Set(['instagram', ...['youtube', 'spotify', 'apple', 'amazon'].flatMap((p) => [p, `${p}-programa`])]);
 
 /** Los formularios, por el campo «origen» que llevan dentro. Uno que no esté aquí no se cuenta. */
 const FORMULARIOS = new Set([
@@ -68,6 +71,8 @@ const FORMULARIOS = new Set([
 
 const COOKIE_DECISION = 'ep_c';
 const COOKIE_VISITANTE = 'ep_v';
+/** La única que se pone hoy, y solo a quien pulsa «No contar este aparato» en la política de privacidad. */
+const COOKIE_FUERA = 'ep_no_contar';
 
 /** Media hora sin actividad y la siguiente página cuenta como otra visita. */
 const MINUTOS_DE_VISITA = 30;
@@ -80,15 +85,22 @@ const MAX_CUERPO = 8192;
 /**
  * Topes contra un bucle: la base es la misma que usa la app de horarios de Zuaina. Van en la memoria de
  * cada instancia, así que no paran a quien venga con muchas máquinas; para eso está el cortafuegos de
- * Vercel. Una página normal son dos o tres envíos.
+ * Vercel. Una página normal son entre dos y seis envíos.
  */
-const ENVIOS_POR_MINUTO = 60;
+const ENVIOS_POR_MINUTO = 120;
 const FILAS_POR_DIA = 20000;
+/** Y por red, para que uno solo no gaste el tope de todos. */
+const FILAS_POR_RED = 2000;
 
 const DISPOSITIVOS = new Set(['movil', 'tableta', 'ordenador']);
 
-/** Lo que no es una persona con un navegador. El resto lo filtra medir.js */
-const ROBOT = /bot|crawl|spider|lighthouse|headless|preview|curl|wget|python|axios|\bnode|go-http|java\//i;
+/**
+ * Lo que no es una persona, por su nombre. Muchos llevan un navegador entero y ejecutan medir.js: los de
+ * Google, los chats de IA, los que miden la velocidad. Lo raro de «bot» es por los móviles CUBOT, que son de
+ * gente. No añadir «google», «facebook» ni «whatsapp» a secas: también los dicen los navegadores de sus apps.
+ */
+const ROBOT =
+	/(^|[^u]|[^c]u)bot|crawl|spider|lighthouse|headless|preview|compatible;|google-|-google|googleother|google favicon|externalhit|meta-(external|web)|ptst|gtmetrix|pingdom|checkly|synthetic|prerender|playwright|selenium|manus-user|devin\/|curl|wget|python|axios|\bnode|go-http|java\//i;
 
 /**
  * Secreto para firmar la cookie del visitante (fase 3).
@@ -168,8 +180,10 @@ const hoy = () => new Date().toISOString().slice(0, 10);
  * medianoche no puede volver a crear la de ayer. Las tablas, en sql/002-sal.sql.
  */
 let sal = { dia: '', valor: '' };
+let estrenada = false; // la ha creado esta instancia: le toca la limpieza del día
 async function salDeHoy() {
 	if (sal.dia === hoy()) return sal.valor;
+	const nueva = randomBytes(24).toString('hex');
 	await sql.query(
 		'create table if not exists metricas.sal (unica boolean primary key check (unica), dia date not null, valor text not null)',
 	);
@@ -182,8 +196,9 @@ async function salDeHoy() {
 			valor = case when s.dia < excluded.dia then excluded.valor else s.valor end,
 			dia = greatest(s.dia, excluded.dia)
 		returning dia::text as dia, valor`,
-		[randomBytes(24).toString('hex')],
+		[nueva],
 	);
+	estrenada = sal.valor === nueva;
 	return sal.valor;
 }
 
@@ -194,7 +209,7 @@ async function salDeHoy() {
  */
 const codigo = (...partes) => createHash('sha256').update(partes.join('|')).digest('hex').slice(0, 12);
 
-const cuentas = { minuto: 0, porIp: new Map(), dia: '', filas: 0 };
+const cuentas = { minuto: 0, porIp: new Map(), dia: '', filas: 0, porRed: new Map() };
 
 /** Se ha pasado del tope de este minuto. Las IP viven aquí, en memoria, un minuto. */
 function vaEnBucle(ip) {
@@ -208,14 +223,20 @@ function vaEnBucle(ip) {
 	return envios > ENVIOS_POR_MINUTO;
 }
 
-/** Caben estas filas en el tope de hoy. Si caben, las apunta. */
-function caben(cuantas) {
+/** Caben estas filas en los topes de hoy. Si caben, las apunta. La red, con un código que solo vale en esta instancia. */
+function caben(cuantas, red) {
 	if (cuentas.dia !== hoy()) {
 		cuentas.dia = hoy();
 		cuentas.filas = 0;
+		cuentas.porRed.clear();
 	}
-	if (cuentas.filas + cuantas > FILAS_POR_DIA) return false;
+	const suyas = (cuentas.porRed.get(red) ?? 0) + cuantas;
+	if (cuentas.filas + cuantas > FILAS_POR_DIA || suyas > FILAS_POR_RED) {
+		console.warn('[metricas] tope del día alcanzado');
+		return false;
+	}
 	cuentas.filas += cuantas;
+	cuentas.porRed.set(red, suyas);
 	return true;
 }
 
@@ -227,7 +248,7 @@ function leerCookies(peticion) {
 		if (i < 1) continue;
 		const nombre = trozo.slice(0, i).trim();
 		// Solo las nuestras: una ajena con un «%» suelto hacía fallar la petición entera
-		if (nombre !== COOKIE_DECISION && nombre !== COOKIE_VISITANTE) continue;
+		if (nombre !== COOKIE_DECISION && nombre !== COOKIE_VISITANTE && nombre !== COOKIE_FUERA) continue;
 		salida[nombre] = trozo.slice(i + 1).trim();
 	}
 	return salida;
@@ -302,6 +323,39 @@ function resolverVisitante(cookies, llega) {
 	};
 }
 
+/**
+ * ¿Sigue contando? GET /api/registrar dice el último día con alguna visita, y nada más: ni cuántas ni de
+ * quién. Sin esto, una medición que deja de funcionar es igual que una web sin visitas. La red de Vercel
+ * guarda la respuesta una hora, para no despertar la base cada vez que alguien lo mire.
+ */
+async function estado(respuesta) {
+	try {
+		const [fila] = await sql.query(
+			"select (max(ts) at time zone 'Europe/Madrid')::date::text as dia from metricas.eventos where tipo = 'vista' and borrado_en is null",
+		);
+		respuesta.setHeader('Vercel-CDN-Cache-Control', 'max-age=3600');
+		respuesta.status(200).json({ ultimo_dia: fila?.dia ?? null });
+	} catch (error) {
+		console.error('[metricas] no se pudo leer:', error?.message ?? error);
+		respuesta.status(503).json({ ultimo_dia: null });
+	}
+}
+
+/**
+ * La base se duerme a los cinco minutos sin uso, y al despertar puede tropezar. Se insiste dos veces antes
+ * de dar los datos por perdidos.
+ */
+async function insistir(hacer) {
+	for (const pausa of [500, 3000]) {
+		try {
+			return await hacer();
+		} catch {
+			await esperar(pausa);
+		}
+	}
+	return hacer();
+}
+
 // ---------------------------------------------------------------------------
 
 export default async function handler(peticion, respuesta) {
@@ -329,23 +383,19 @@ export default async function handler(peticion, respuesta) {
 		return;
 	}
 
-	if (peticion.method !== 'POST') {
+	if (peticion.method !== 'POST' && peticion.method !== 'GET') {
 		respuesta.status(405).end();
-		return;
-	}
-
-	// Quien pide que no le sigan no se mide. Lo mira medir.js, y aquí otra vez: hay extensiones que solo
-	// ponen la cabecera
-	const navegador = peticion.headers['user-agent'] ?? '';
-	const seOpone = peticion.headers.dnt === '1' || peticion.headers['sec-gpc'] === '1';
-	if (seOpone || !navegador || ROBOT.test(navegador)) {
-		respuesta.status(204).end();
 		return;
 	}
 
 	const ip = (peticion.headers['x-forwarded-for'] ?? '').split(',')[0].trim();
 	if (vaEnBucle(ip)) {
 		respuesta.status(429).end();
+		return;
+	}
+
+	if (peticion.method === 'GET') {
+		await estado(respuesta);
 		return;
 	}
 
@@ -372,10 +422,27 @@ export default async function handler(peticion, respuesta) {
 		return;
 	}
 
+	// «No contar este aparato», o volver a contarlo. Solo pone o quita la cookie: aquí no se guarda nada
+	if (typeof datos.contar === 'boolean') {
+		respuesta.setHeader('Set-Cookie', `${COOKIE_FUERA}=1; Max-Age=${datos.contar ? 0 : DIAS_COOKIE * 86400}; Path=/; SameSite=Lax; Secure`);
+		respuesta.status(204).end();
+		return;
+	}
+
+	// Quien pide que no le sigan no se mide. Lo mira medir.js, y aquí otra vez: hay extensiones que solo
+	// ponen la cabecera
+	const navegador = peticion.headers['user-agent'] ?? '';
+	const cookies = leerCookies(peticion);
+	const seOpone = peticion.headers.dnt === '1' || peticion.headers['sec-gpc'] === '1' || cookies[COOKIE_FUERA] === '1';
+	if (seOpone || !navegador || ROBOT.test(navegador)) {
+		respuesta.status(204).end();
+		return;
+	}
+
 	// Se acepta un evento suelto o un paquete de varios
 	const entrada = Array.isArray(datos.eventos) ? datos.eventos : [datos];
 	const llega = entrada.some((evento) => evento?.e === 'vista');
-	const { visitante, cookie } = resolverVisitante(leerCookies(peticion), llega);
+	const { visitante, cookie } = resolverVisitante(cookies, llega);
 	const ahora = new Date();
 
 	const filas = [];
@@ -421,12 +488,19 @@ export default async function handler(peticion, respuesta) {
 			}
 		}
 
-		if (tipo === 'scroll') fila.valor = entero(evento.v, 0, 100);
-		if (tipo === 'salida') fila.valor = entero(evento.g, 0, 3600);
+		if (tipo === 'scroll') {
+			fila.valor = entero(evento.v, 0, 100);
+			fila.etiqueta = typeof evento.k === 'string' && /^[a-z][a-z-]{0,39}$/.test(evento.k) ? evento.k : null; // la sección de la portada
+		}
+		if (tipo === 'salida') fila.valor = entero(evento.g, 0, 6 * 3600); // hay episodios de casi dos horas
 		if (tipo === 'audio') fila.valor = entero(evento.v, 0, 100);
 		if (fila.valor === null && (tipo === 'scroll' || tipo === 'salida' || tipo === 'audio')) continue;
 
 		if (tipo === 'plataforma' && !PLATAFORMAS.has(evento.k)) continue;
+		if (tipo === 'video') {
+			if (typeof evento.k !== 'string' || !/^[\w-]{11}$/.test(evento.k)) continue;
+			fila.etiqueta = evento.k; // el del vídeo en YouTube: a qué episodio corresponde lo dice contenido/episodios.json
+		}
 		if (tipo === 'clic' || tipo === 'plataforma') fila.etiqueta = limpiar(evento.k, 40) || null;
 		if (tipo === 'audio') fila.etiqueta = 'clip';
 
@@ -446,12 +520,14 @@ export default async function handler(peticion, respuesta) {
 	respuesta.status(204).end();
 
 	const cuantas = filas.length + formularios.length;
-	if (cuantas === 0 || !sql || !caben(cuantas)) return;
+	const red = codigo(ip, SECRETO);
+	if (cuantas === 0 || !sql || !caben(cuantas, red)) return;
 
 	waitUntil(
 		guardar(filas, formularios, ip, navegador)
 			.catch((error) => {
-				cuentas.filas = Math.max(0, cuentas.filas - cuantas); // no han entrado: no gastan el tope
+				cuentas.filas = Math.max(0, cuentas.filas - cuantas); // no han entrado: no gastan los topes
+				cuentas.porRed.set(red, Math.max(0, (cuentas.porRed.get(red) ?? 0) - cuantas));
 				throw error;
 			})
 			.then(limpieza)
@@ -460,20 +536,20 @@ export default async function handler(peticion, respuesta) {
 	);
 }
 
-/** Una vez al día y por instancia, fuera lo que cumple dos años: es lo que dice la política de privacidad. */
-let limpiado = '';
+/** Una vez al día, fuera lo que cumple dos años: es lo que dice la política de privacidad. */
 async function limpieza() {
-	if (limpiado === sal.dia) return;
-	limpiado = sal.dia;
+	if (!estrenada) return;
+	estrenada = false;
 	await sql.query("delete from metricas.eventos where ts < now() - interval '2 years'");
+	await sql.query("delete from metricas.envios where dia < current_date - interval '2 years'");
 }
 
 async function guardar(filas, formularios, ip, navegador) {
-	const clave = await salDeHoy();
+	const clave = await insistir(salDeHoy);
 
 	for (const formulario of formularios) {
 		await sql.query(
-			`insert into metricas.envios as e (dia, formulario, cuantos) values ((now() at time zone 'utc')::date, $1, 1)
+			`insert into metricas.envios as e (dia, formulario, cuantos) values ((now() at time zone 'Europe/Madrid')::date, $1, 1)
 			on conflict (dia, formulario) do update set cuantos = e.cuantos + 1`,
 			[formulario],
 		);
@@ -513,9 +589,7 @@ async function guardar(filas, formularios, ip, navegador) {
 		return `(${huecos.join(',')})`;
 	});
 
-	// Un solo INSERT con todas las filas: una ida y vuelta, no una por evento
-	await sql.query(
-		`insert into metricas.eventos (${columnas.join(',')}) values ${grupos.join(',')}`,
-		valores,
-	);
+	// Un solo INSERT con todas las filas: una ida y vuelta, no una por evento. Si al insistir entrara dos
+	// veces, no engaña: las páginas vistas se cuentan por sesiones distintas
+	await insistir(() => sql.query(`insert into metricas.eventos (${columnas.join(',')}) values ${grupos.join(',')}`, valores));
 }
