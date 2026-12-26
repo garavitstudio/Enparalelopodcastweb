@@ -49,7 +49,8 @@ export const PREGUNTAS = {
   select dia::text, sum(persona)::int as personas, sum(visita)::int as visitas, sum(pagina)::int as paginas
   from a where dia between $1::date and $2::date group by dia order by dia`,
 
-	resumen: `${PAGINAS}, visitas as (select visita, count(*)::int as paginas, max(dispositivo) as aparato, sum(segundos)::int as segundos, bool_or(bajada > 25 or segundos >= 5) as hace_algo from p group by visita)
+	resumen: `${PAGINAS}, visitas as (select visita, count(*)::int as paginas, max(dispositivo) as aparato, sum(segundos)::int as segundos, bool_or(bajada > 25 or segundos >= 5) as hace_algo
+    from todas group by visita having min(dia) between $1::date and $2::date)
   select count(*)::int as visitas,
     round(percentile_cont(0.5) within group (order by segundos))::int as segundos,
     round(avg(paginas), 1)::float as paginas_por_visita,

@@ -325,11 +325,11 @@ respecto a Divéniz y al plan de abajo:
 - **Los chats de IA salen con su nombre** (chatgpt, perplexity, gemini, copilot, claude).
 - No mide a robots (la lista larga, solo en el recolector), ni dentro del panel, ni fuera del dominio, ni a quien pide que no le sigan (DNT o GPC).
 - `privacidad.html` y `cookies.html` ya lo cuentan, punto por punto. **Si se apunta algo nuevo, va antes ahí.**
-- Se prueba con `prueba-medir.mjs`, en el banco: más de 160 comprobaciones con el recolector de verdad y un Postgres de
+- Se prueba con `prueba-medir.mjs`, en el banco: más de 170 comprobaciones con el recolector de verdad y un Postgres de
   usar y tirar.
 
 **Lo que se cambió al encenderlo (2026-12-26),** buscando lo que hizo mentir a Divéniz. Cuatro revisores, cada uno con su
-escéptico, y después Codex y Gemini:
+escéptico, después Codex, y otros dos sobre los arreglos:
 
 - **Qué episodio se pone** (`video`, con el código de YouTube) en la portada, en /invitados y en las fichas. Antes solo «un vídeo».
 - **Irse a un episodio no es irse al programa:** el botón de Spotify de una ficha es `spotify`; «EN VIVO» y los iconos del
@@ -344,7 +344,13 @@ escéptico, y después Codex y Gemini:
 - **Si la base tropieza se insiste dos veces**, y hay un tope por red además del de todos.
 - **«No contar este aparato»**, con la cookie `ep_no_contar`: la pone el recolector porque Safari borra a los siete días las que
   escribe una página.
-- **Los formularios se suman por el día de Madrid**, y también se borran a los dos años.
+  Calla también la página que ya estaba abierta.
+- **Los formularios se suman por el día de Madrid**, y también se borran a los dos años. Cada uno sale al momento y en un envío
+  suyo: esperando al siguiente, en un iPhone podía no salir nunca, y junto a los demás iría con la visita.
+- **Sin cobertura al llegar, la visita se perdía** y quedaban sus clics sueltos. Con la página delante se manda por `fetch`, que
+  sí sabe si ha llegado, y lo que falla sale con lo siguiente; al irse, por `sendBeacon`, que termina aunque la página se cierre.
+- **Insistir no guarda dos veces:** antes mira si ya había entrado. Si falla la suma de un formulario, lo demás se guarda igual.
+- **El Instagram de un invitado no es el del podcast**, igual que ya pasaba con su canal de YouTube.
 
 **Para leerlo sin mentir** están las consultas en `api/_numeros.mjs`, comprobadas contra un caso resuelto a mano
 (`prueba-numeros.mjs`, en el banco). Sus reglas, en la cabecera de ese fichero.

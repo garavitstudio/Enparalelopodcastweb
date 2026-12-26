@@ -98,6 +98,7 @@
     const HITOS = [25, 50, 75, 100];
     let cola = [], desde = 0, delante = 0, contado = 0, fondo = 0, visto = 0, dia = '', escondida = 0, llegada = 0;
     let clip = null, oido = 0, oidoContado = 0, puestos = {}, seccion = '', callada = false, fallos = 0;
+    let falta = null; // la vista, mientras no se sepa que ha llegado: sin ella, esa visita no existiría
 
     const hoy = () => new Date().toISOString().slice(0, 10); // en hora universal, como el recolector
 
@@ -118,15 +119,22 @@
       for (let i = 0; i < van.length; i += 18) mandar(van.slice(i, i + 18), alIrse); // el recolector admite 20 de una vez
     }
 
-    // Con la página delante, lo que no llega vuelve a la cola y sale con lo siguiente: sin su vista, la visita no
-    // existiría. Al irse ya no hay siguiente, y sendBeacon termina aunque la página se cierre
+    // Con la página delante, lo que no llega vuelve a la cola y sale con lo siguiente. Al irse puede que no haya
+    // siguiente, y sendBeacon termina aunque la página se cierre, pero no dice si ha llegado
     function mandar(eventos, alIrse) {
       const cuerpo = JSON.stringify({ eventos: eventos });
       // Como texto a secas: con otro tipo, los Chrome de hace años rechazan sendBeacon
       if (alIrse && navigator.sendBeacon && navigator.sendBeacon(DESTINO, cuerpo)) return;
       fetch(DESTINO, { method: 'POST', body: cuerpo, headers: { 'Content-Type': 'text/plain' }, keepalive: true })
-        .then((r) => { if (r.status > 499) throw r; })
-        .catch(() => { if (++fallos < 9) cola = eventos.concat(cola); });
+        .then((r) => {
+          if (r.status > 499) throw r;
+          if (eventos.indexOf(falta) >= 0) falta = null;
+        })
+        .catch(() => {
+          if (++fallos > 8) return;
+          if (eventos[0].e === 'conversion') setTimeout(() => mandar(eventos), 5000); // siempre sola
+          else cola = eventos.concat(cola);
+        });
     }
 
     // Lo que más importa no espera: al abrirse la app de Spotify, el móvil puede congelar la página
@@ -147,6 +155,7 @@
       escondida = 0; // al volver con «atrás», la página avisa dos veces de que se ve
       bajar();
       apuntar({ e: 'vista' });
+      falta = cola[cola.length - 1];
       [10, 45, 180].forEach((s) => setTimeout(() => { if (desde) resumir(); }, s * 1000));
     }
 
@@ -162,7 +171,7 @@
       contado = -1;
       seccion = '';
       comun.o = 'interno';
-      cola.unshift(Object.assign({}, comun, { e: 'vista' }));
+      cola.unshift(falta = Object.assign({}, comun, { e: 'vista' }));
     }
 
     const oir = () => { if (oido > oidoContado) { oidoContado = oido; apuntar({ e: 'audio', k: 'clip', v: oido }); } };
@@ -196,6 +205,7 @@
         oir(); // lo que ha sonado con la página escondida, antes de contar otra visita
         // La pestaña que se dejó abierta: pasada media hora, o al día siguiente, es otra visita
         if (escondida && (hoy() !== dia || Date.now() - escondida > 18e5)) { llegar('interno'); enviar(); }
+        else if (falta && cola.indexOf(falta) < 0) cola.unshift(falta); // se fue sin red: repetida no cuenta dos veces
         desde = Date.now();
       }
     });
