@@ -9,6 +9,7 @@ HTML estático, sin framework, con un paso de compilación propio desde el 2026-
 > commit, `git push origin main` con el OK de Selu y, si cambian textos, `npm run avisar`.
 > **La web cuenta visitas desde ese día** (sin Google; ver «Sistema de métricas»). Si sigue viva lo dice
 > `/api/registrar`: el último día con alguna visita. Para probar en producción, entrar con `?de=prueba`.
+> Las cifras se ven en `/cifras`, con una clave que no está en el repo (ver `docs/plan-metricas.md`).
 > Estado y pendientes: [`docs/rendimiento.md`](docs/rendimiento.md).
 > **Nada de `git add -A`:** lo que salga sin commitear en este fichero y en `docs/` es de otras
 > sesiones y no se sube sin que Selu lo decida (el repo es público). `CLAUDE.md` va con `git add -p`.
@@ -80,8 +81,8 @@ Esto es solo el estado.
 | 2 | Medición en el cliente (`assets/js/medir.js`, dentro de `base.js`) en todas las páginas | ✅ **Contando desde el 2026-12-26** |
 | 3 | Consentimiento en toda la web + reescribir `cookies.html` | ⬜ |
 | 4 | Eventos propios del podcast (episodios, plataformas, audio, formularios) | ✅ **Contando desde el 2026-12-26** |
-| 5 | Panel: esqueleto y autenticación | ⬜ |
-| 6 | Panel: el informe | ⬜ Las consultas ya están, en `api/_numeros.mjs`; falta la pantalla |
+| 5 | Panel: esqueleto y autenticación | ✅ **Publicado el 2026-12-26:** una pantalla con clave, `/cifras` |
+| 6 | Panel: el informe | ✅ `api/numeros.mjs` (la puerta), `api/_pantalla.mjs` (lo que se ve) y `api/_numeros.mjs` (las consultas) |
 | 7 | Mapa de calor | ⬜ |
 | 8 | Verificación y cierre | ⬜ |
 
