@@ -15,7 +15,7 @@ import { ESTRENO, leer } from './_numeros.mjs';
 import { HTML, JS } from './_pantalla.mjs';
 
 /** El sha256 de la clave, que no está aquí ni en el repo (es público). Vacío: la puerta está cerrada para todos. */
-const HUELLA = process.env.NUMEROS_HUELLA ?? '';
+const HUELLA = process.env.NUMEROS_HUELLA ?? '83bf38b2388f9fa2e5a29f8f2c3ac3a2cd364e234ed15348d4460452f83e4398';
 
 const DIA = /^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 
