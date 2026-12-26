@@ -94,7 +94,8 @@
     const suya = document.querySelector('link[rel="canonical"]');
     const comun = {
       p: suya ? new URL(suya.href).pathname.replace(/\/$/, '') || '/' : '/404',
-      d: window.innerWidth <= 768 ? 'movil' : window.matchMedia('(pointer: coarse)').matches ? 'tableta' : 'ordenador',
+      // Por el aparato y no por la ventana: un ordenador a media pantalla no es un móvil, ni un móvil tumbado una tableta
+      d: !window.matchMedia('(pointer: coarse)').matches ? 'ordenador' : Math.min(screen.width, screen.height) < 600 ? 'movil' : 'tableta',
     };
     const HITOS = [25, 50, 75, 100];
     let cola = [], desde = 0, delante = 0, contado = 0, fondo = 0, visto = 0, dia = '', escondida = 0, llegada = 0;

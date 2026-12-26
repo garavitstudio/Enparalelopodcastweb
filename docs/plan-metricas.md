@@ -17,7 +17,12 @@ enlace lleva la clave detrás de la almohadilla y el repo solo tiene su huella: 
 guarda una hora). Si no es hoy ni ayer, se ha parado: los fallos solo quedan una hora en los registros de Vercel.
 
 **Que no nos cuente:** el botón «No contar este aparato» de <https://enparalelopodcast.com/privacidad#visitas>, una vez en
-cada navegador, también dentro de Instagram. Para probar en producción, entrar con `?de=prueba`: esas no salen en las cifras.
+cada navegador, también dentro de Instagram. Para probar en producción, entrar con `?de=prueba`: esa visita
+no sale en las cifras, aunque luego se pulse o se recargue.
+
+**Lo que las cifras no pueden saber:** dos iPhone (o dos Android) en la misma wifi pueden contar como una persona. De quien
+cierra en el iPhone antes de diez segundos no se sabe cuánto estuvo, y la pantalla dice en cuántas visitas sí. Y el recolector
+es público: cualquiera puede mandarle datos falsos. Salen solo como texto, sin enlaces, y cada lista tiene un tope de filas.
 
 Plan escrito el 2026-09-14: donde hable de «17 páginas» o de «sin build», hoy son 67 y se compila con
 `npm run publicar`; lo común a todas se pone una vez en `piezas.cjs`.

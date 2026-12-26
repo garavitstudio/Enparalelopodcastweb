@@ -10,7 +10,8 @@
  * - De dónde viene una visita lo dice su primera página. «interno» en esa primera es alguien que seguía de antes.
  * - Los segundos, siempre la mediana: una media la dispara uno que se dejó la página abierta.
  * - Todo en hora de Madrid. Los días que se piden, los dos incluidos.
- * - Fuera lo de antes del estreno (pruebas de septiembre) y lo que se abre con ?de=prueba.
+ * - Fuera lo de antes del estreno (pruebas de septiembre) y las visitas en las que alguna página se abre con ?de=prueba.
+ * - Las listas tienen tope: unas miles de direcciones inventadas harían la respuesta tan grande que Vercel la cortaría.
  * - Todo se pide de una vez, en una sola consulta: así las cifras son del mismo instante y cuadran entre ellas, y la
  *   base, que es la misma de otra app, trabaja una vez y no once.
  */
@@ -39,11 +40,11 @@ with e as (
     case when r.segundos is null and r.bajada is null then null else coalesce(r.bajada, 0) end as bajada,
     max(r.fin) over (partition by v.huella order by v.ts, v.sesion rows between unbounded preceding and 1 preceding) as antes
   from v join r using (sesion)
-  where v.origen <> 'prueba'
-), todas as (
+), t as (
   select sesion, huella, pagina, dispositivo, origen, ts, dia, segundos, bajada, oido,
     huella || '-' || count(*) filter (where antes is null or ts > antes + interval '30 minutes') over (partition by huella order by ts, sesion) as visita
   from j
+), todas as (select * from t where visita not in (select visita from t where origen = 'prueba')
 ), p as (select * from todas where dia between $1::date and $2::date)
 `;
 
@@ -55,7 +56,7 @@ export const PREGUNTAS = {
   where dia between $1::date and $2::date group by dia order by dia`,
 
 	resumen: `select count(*)::int as visitas,
-    round(percentile_cont(0.5) within group (order by segundos))::int as segundos,
+    round(percentile_cont(0.5) within group (order by segundos))::int as segundos, count(segundos)::int as se_sabe,
     round(avg(paginas), 1)::float as paginas_por_visita,
     count(*) filter (where aparato = 'movil')::int as movil, count(*) filter (where aparato = 'tableta')::int as tableta,
     count(*) filter (where aparato = 'ordenador')::int as ordenador, count(*) filter (where hace_algo)::int as con_senal
@@ -64,23 +65,24 @@ export const PREGUNTAS = {
 
 	origenes: `select origen, count(*)::int as visitas
   from (select distinct on (visita) visita, origen, dia from todas order by visita, ts, sesion) a
-  where dia between $1::date and $2::date group by origen order by visitas desc, origen`,
+  where dia between $1::date and $2::date group by origen order by visitas desc, origen limit 200`,
 
+	// Irse a oírlo: los iconos del pie (YouTube y Spotify, al programa) no lo son. Los de Apple y Amazon de una ficha también van al programa, y sí lo son
 	episodios: `select pagina, count(distinct huella)::int as personas, count(*)::int as veces,
     count(distinct huella) filter (where pone)::int as lo_ponen, count(distinct huella) filter (where va)::int as se_van_a_oirlo,
     round(percentile_cont(0.5) within group (order by segundos))::int as segundos
   from p left join (
-    select sesion, bool_or(tipo = 'video') as pone, bool_or(tipo = 'plataforma' and etiqueta <> 'instagram' and etiqueta not like '%-programa') as va
+    select sesion, bool_or(tipo = 'video') as pone, bool_or(tipo = 'plataforma' and etiqueta not in ('instagram', 'youtube-programa', 'spotify-programa')) as va
     from e where tipo in ('video', 'plataforma') group by sesion) a using (sesion)
-  where pagina like '/episodios/%' group by pagina order by personas desc, veces desc, pagina`,
+  where pagina like '/episodios/%' group by pagina order by personas desc, veces desc, pagina limit 200`,
 
 	videos: `select e.etiqueta as video, count(distinct p.huella)::int as personas
-  from e join p using (sesion) where e.tipo = 'video' group by 1 order by 2 desc, 1`,
+  from e join p using (sesion) where e.tipo = 'video' group by 1 order by 2 desc, 1 limit 200`,
 
 	paginas: `select pagina, count(distinct huella)::int as personas, count(*)::int as veces,
     round(percentile_cont(0.5) within group (order by segundos))::int as segundos, count(bajada)::int as con_final,
     count(*) filter (where bajada >= 50)::int as mitad, count(*) filter (where bajada >= 100)::int as entera
-  from p group by pagina order by personas desc, veces desc, pagina`,
+  from p group by pagina order by personas desc, veces desc, pagina limit 200`,
 
 	secciones: `select seccion, count(*)::int as aqui
   from (select (array_agg(e.etiqueta order by e.valor desc, e.id desc))[1] as seccion from e join p using (sesion)

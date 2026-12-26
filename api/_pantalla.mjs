@@ -10,14 +10,15 @@ function pantalla() {
 	const zona = document.getElementById('cifras'), aviso = document.getElementById('aviso');
 
 	// La clave viene detrás de la almohadilla, y quien se acuerda de ella es el servidor, con una cookie. En el móvil se deja en la
-	// dirección, para que el icono de la pantalla de inicio la lleve dentro; en el ordenador se quita, que la barra se ve entera.
+	// dirección, para que el icono de la pantalla de inicio la lleve dentro; en el ordenador se quita, que la barra se ve entera,
+	// pero cuando el servidor ya ha contestado: si no, recargar mientras la base se despierta dejaba sin clave a quien la traía.
 	const clave = location.hash.slice(1);
-	if (clave && !matchMedia('(pointer: coarse)').matches) history.replaceState(null, '', location.pathname);
 	// Pegar el enlace entero en una pestaña que ya está aquí solo cambia la almohadilla, y el navegador no recarga
 	addEventListener('hashchange', () => location.reload());
 
+	// Sin lo que todo objeto trae de serie: con ?de=constructor salía una función escrita en la pantalla
 	const ORIGENES = {
-		directo: 'No se sabe (directo)', interno: 'Volvieron a una pestaña abierta', google: 'Google, el buscador', 'google-news': 'Google Noticias', 'google-otros': 'Google, otros',
+		__proto__: null, directo: 'No se sabe (directo)', interno: 'Volvieron a una pestaña abierta', google: 'Google, el buscador', 'google-news': 'Google Noticias', 'google-otros': 'Google, otros',
 		instagram: 'Instagram', facebook: 'Facebook', meta: 'Facebook o Instagram', whatsapp: 'WhatsApp', telegram: 'Telegram', tiktok: 'TikTok', youtube: 'YouTube', spotify: 'Spotify', twitter: 'X (Twitter)',
 		linkedin: 'LinkedIn', threads: 'Threads', correo: 'Un correo', bing: 'Bing', duckduckgo: 'DuckDuckGo', chatgpt: 'ChatGPT', gemini: 'Gemini', perplexity: 'Perplexity', copilot: 'Copilot', claude: 'Claude', otro: 'Otros',
 	};
@@ -33,12 +34,13 @@ function pantalla() {
 	const tiempo = (s) => (s == null ? '—' : s < 60 ? `${s} s` : `${Math.floor(s / 60)} min${s % 60 ? ` ${s % 60} s` : ''}`);
 	const enMadrid = (d) => d.toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
 	const mas = (dia, cuantos) => { const d = new Date(dia + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + cuantos); return d.toISOString().slice(0, 10); };
-	const corto = (dia) => new Date(dia + 'T12:00:00Z').toLocaleDateString('es-ES', { day: 'numeric', month: 'short', timeZone: 'UTC' }).replace('.', '');
+	const fecha = (dia, como) => new Date(dia + 'T12:00:00Z').toLocaleDateString('es-ES', Object.assign({ day: 'numeric', month: 'long', timeZone: 'UTC' }, como));
+	const corto = (dia) => fecha(dia, { month: 'short' }).replace('.', '');
 
 	// Los títulos se leen de la propia web: así nunca se quedan viejos
 	const leer = (ruta) => fetch(ruta).then((r) => r.text()).catch(() => '').then((t) => new DOMParser().parseFromString(t, 'text/html'));
 	const titulos = Promise.all([leer('/'), leer('/episodios')]).then(([portada, todos]) => {
-		const porFicha = {}, porVideo = {};
+		const porFicha = {}, porVideo = { __proto__: null };
 		// En el carrusel de la portada puede haber un vídeo que no tenga ficha
 		portada.querySelectorAll('.episode-card[data-ytid]').forEach((c) => {
 			const titulo = c.querySelector('.episode-title');
@@ -87,7 +89,8 @@ function pantalla() {
 		const por = {}, dias = []; d.dias.forEach((x) => { por[x.dia] = x; });
 		for (let x = d.desde < d.estreno ? d.estreno : d.desde; x <= d.hasta; x = mas(x, 1)) dias.push(por[x] || { dia: x, visitas: 0, personas: 0 });
 		const paso = dias.length > 35 ? 7 : 1, tramos = [];
-		for (let i = dias.length; i > 0; i -= paso) { const t = dias.slice(Math.max(0, i - paso), i); tramos.unshift({ de: t[0].dia, a: t[t.length - 1].dia, visitas: t.reduce((s, x) => s + x.visitas, 0), personas: t.reduce((s, x) => s + x.personas, 0) }); }
+		// Semanas enteras, contando desde hoy hacia atrás: los días que sobran del principio parecerían una semana floja
+		for (let i = dias.length; i >= paso; i -= paso) { const t = dias.slice(i - paso, i); tramos.unshift({ de: t[0].dia, a: t[t.length - 1].dia, visitas: t.reduce((s, x) => s + x.visitas, 0), personas: t.reduce((s, x) => s + x.personas, 0) }); }
 		if (tramos.length < 2) return;
 		const s = bloque(paso > 1 ? 'Visitas, semana a semana' : 'Visitas, día a día'); s.classList.add('todo');
 		const dice = $('p', 'dice'), caja = $('div', 'columnas'), mayor = Math.max(1, ...tramos.map((t) => t.visitas));
@@ -112,16 +115,18 @@ function pantalla() {
 		const r = d.resumen[0], visitas = r.visitas, personas = d.dias.reduce((s, x) => s + x.personas, 0);
 		// Solo el día: con la hora se podría saber qué visita es de quién mandó un formulario
 		const ultima = d.salud[0].ultima, desdeCuando = ultima || d.estreno, hace = Math.round((Date.parse(enMadrid(new Date())) - Date.parse(desdeCuando)) / 864e5);
-		const cuando = new Date(desdeCuando + 'T12:00:00Z').toLocaleDateString('es-ES', { day: 'numeric', month: 'long', timeZone: 'UTC' });
-		const cuantos = (Date.parse(d.hasta) - Date.parse(d.desde)) / 864e5 + 1, alDia = visitas / cuantos, sobra = cuantos > 6 && alDia > 100;
-		aviso.className = hace > 2 || sobra ? 'mal' : ''; aviso.textContent = hace > 2 ? `Ojo: puede estar parado. ${ultima ? 'La última visita es del' : 'No llega ninguna visita desde el'} ${cuando}.` : !ultima ? 'Todavía no ha entrado nadie.' : `Contando. Última visita: ${['hoy', 'ayer', 'anteayer'][Math.max(hace, 0)]}.`;
+		// Lo de ahora: los últimos siete días, se mire lo que se mire
+		const alDia = d.dias.filter((x) => x.dia > mas(d.hasta, -7)).reduce((s, x) => s + x.visitas, 0) / 7, sobra = d.hasta >= mas(d.estreno, 6) && alDia > 100;
+		aviso.className = hace > 2 || sobra ? 'mal' : ''; aviso.textContent = hace > 2 ? `Ojo: puede estar parado. ${ultima ? 'La última visita es del' : 'No llega ninguna visita desde el'} ${fecha(desdeCuando)}.` : !ultima ? 'Todavía no ha entrado nadie.' : `Contando. Última visita: ${['hoy', 'ayer', 'anteayer'][Math.max(hace, 0)]}.`;
+		if (visitas && d.desde === d.estreno) aviso.textContent += ` Se cuenta desde el ${fecha(d.estreno)}.`;
 		if (sobra) aviso.textContent += ` Vais por ${n(Math.round(alDia))} visitas al día: toca pasar el contador a su propia base de datos. Díselo a Claude.`;
 
-		if (!visitas) { bloque('Ninguna visita en estos días', `Se cuentan desde el ${new Date(d.estreno + 'T12:00:00Z').toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}. En cuanto entre alguien, aquí verás qué mira, de dónde viene y hasta dónde baja.`).classList.add('todo'); return; }
+		if (!visitas) { bloque('Ninguna visita en estos días', `Se cuentan desde el ${fecha(d.estreno, { year: 'numeric' })}. En cuanto entre alguien, aquí verás qué mira, de dónde viene y hasta dónde baja.`).classList.add('todo'); return; }
 
-		const cabeza = $('section', 'todo'), grande = $('div', 'grande'), otras = $('dl');
+		// Al cerrar una pestaña el iPhone no avisa, y de quien se va antes de diez segundos no se sabe nada. Y con dos datos, uno raro manda
+		const cabeza = $('section', 'todo'), grande = $('div', 'grande'), otras = $('dl'), pocas = r.se_sabe < 5;
 		grande.append($('b', '', n(visitas)), $('span', '', visitas === 1 ? 'visita' : 'visitas'));
-		[['Personas', n(personas), 'Sumando las de cada día'], ['Se quedan', tiempo(r.segundos), 'La mitad está más, la otra mitad menos'], ['Desde el móvil', visitas ? `${Math.round(r.movil / visitas * 100)} %` : '—', `${n(r.ordenador)} con ordenador`], ['Páginas por visita', visitas ? n(r.paginas_por_visita) : '—', '']].forEach(([que, cuanto, nota]) => {
+		[['Personas', n(personas), 'Sumando las de cada día'], ['Se quedan', pocas ? '—' : tiempo(r.segundos), pocas ? 'Aún son pocas visitas para saberlo' : r.se_sabe < visitas ? `La mitad más y la mitad menos, en las ${n(r.se_sabe)} visitas en que se sabe` : 'La mitad está más, la otra mitad menos'], ['Desde el móvil', `${Math.round(r.movil / visitas * 100)} %`, `${n(r.ordenador)} con ordenador${r.tableta ? ` y ${n(r.tableta)} con tableta` : ''}`], ['Páginas por visita', n(r.paginas_por_visita), '']].forEach(([que, cuanto, nota]) => {
 			const c = $('div'); c.append($('dt', '', que), $('dd', '', cuanto)); if (nota) c.append($('small', '', nota)); otras.append(c);
 		});
 		cabeza.append(grande, otras); zona.append(cabeza);
@@ -137,7 +142,7 @@ function pantalla() {
 		lista('Las demás páginas', d.paginas.filter((x) => !/^\/episodios\//.test(x.pagina)).map((x) => [nombre(x.pagina), x.personas, '', `Se quedan ${tiempo(x.segundos)}`]), 'Personas que las abren.');
 		lista('Lo que más pulsan', d.pulsan.map((x) => [x.que, x.personas, '', `En ${nombre(x.pagina)}`]), 'Personas, no clics.');
 		lista('Formularios enviados', d.formularios.map((x) => [x.formulario, x.enviados]));
-		const a = d.audio[0]; if (a.les_suena) { const s = bloque('El audio de la portada'); s.append($('p', '', `Le ha sonado a ${plural(a.les_suena, 'visita', 'visitas')}; ${plural(a.le_dan, 'le dio', 'le dieron')} al botón. Lo normal es oír el ${a.oyen} %.`)); }
+		const a = d.audio[0]; if (a.les_suena) { const s = bloque('El audio de la portada'); s.append($('p', '', `Le ha sonado a ${plural(a.les_suena, 'visita', 'visitas')}; ${plural(a.le_dan, 'le dio', 'le dieron')} al play. Lo normal es oír el ${a.oyen} %.`)); }
 	}
 
 	const DIAS = [['7 días', 6], ['28 días', 27], ['Todo', 0]], filtro = document.getElementById('dias');
@@ -152,6 +157,7 @@ function pantalla() {
 			if (este !== turno) return;
 			if (r.status === 403) { aviso.className = 'mal'; aviso.textContent = 'Falta la clave o ya no vale. Escanea otra vez el código o abre el enlace entero.'; zona.textContent = ''; return; }
 			if (!r.ok) throw r;
+			if (clave && !matchMedia('(pointer: coarse)').matches) history.replaceState(null, '', location.pathname);
 			const d = await r.json(), t = await titulos; if (este === turno) pintar(d, t);
 		} catch (error) { if (este === turno) { aviso.className = 'mal'; aviso.textContent = 'No se han podido leer las cifras. Prueba otra vez en un minuto.'; zona.textContent = ''; } } finally { if (este === turno) zona.classList.remove('esperando'); }
 	}
@@ -186,7 +192,7 @@ button:focus-visible{outline:2px solid #ffed4a;outline-offset:2px}
 section{background:#121212;border:1px solid #232323;border-radius:16px;padding:18px;margin-bottom:14px;break-inside:avoid}
 .grande b{font:700 60px/1 Outfit,system-ui,sans-serif} .grande span{color:#b8b8b8;margin-left:10px;font-size:18px}
 dl{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px} dt{color:#b8b8b8;font-size:14px} dd{font:600 24px/1.25 Outfit,system-ui,sans-serif}
-small,.nota,.vacio{color:#a6a6a6;font-size:14px;line-height:1.4;display:block} .nota{margin-top:4px} .vacio{margin-top:14px}
+small,.nota,.vacio{overflow-wrap:anywhere;word-break:break-word;color:#a6a6a6;font-size:14px;line-height:1.4;display:block} .nota{margin-top:4px} .vacio{margin-top:14px}
 ol{list-style:none;padding:0;margin-top:16px;display:grid;gap:14px} ol [hidden]{display:none}
 .linea{display:flex;justify-content:space-between;gap:16px;align-items:baseline} .linea span{overflow-wrap:anywhere;font-size:15px;line-height:1.4} .linea b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 li i{display:block;height:6px;border-radius:0 4px 4px 0;background:#ffed4a;margin:6px 0 4px}
@@ -200,5 +206,5 @@ section>p:not([class]){margin-top:10px}
 @media(min-width:760px){body{padding:48px 32px 80px} #cifras{columns:2;column-gap:14px} .todo{column-span:all} dl{grid-template-columns:repeat(4,1fr)}}
 @media(prefers-reduced-motion:reduce){#cifras{transition:none}}
 </style></head>
-<body><main><h1>Lo que mira la gente</h1><p id="aviso" role="status">Leyendo las cifras…</p><div id="dias" role="group" aria-label="Qué días"></div><p class="nota">Quien vuelve otro día cuenta otra vez como persona.</p><div id="cifras"></div>
+<body><main><h1>Lo que mira la gente</h1><p id="aviso" role="status">Leyendo las cifras…</p><div id="dias" role="group" aria-label="Qué días"></div><p class="nota">Quien vuelve otro día cuenta otra vez como persona, y dos iPhone (o dos Android) en la misma wifi pueden contar como una.</p><div id="cifras"></div>
 <noscript><p>Para ver las cifras hace falta JavaScript.</p></noscript></main></body></html>`;
