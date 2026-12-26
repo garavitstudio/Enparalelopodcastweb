@@ -13,6 +13,8 @@ function pantalla() {
 	// dirección, para que el icono de la pantalla de inicio la lleve dentro; en el ordenador se quita, que la barra se ve entera.
 	const clave = location.hash.slice(1);
 	if (clave && !matchMedia('(pointer: coarse)').matches) history.replaceState(null, '', location.pathname);
+	// Pegar el enlace entero en una pestaña que ya está aquí solo cambia la almohadilla, y el navegador no recarga
+	addEventListener('hashchange', () => location.reload());
 
 	const ORIGENES = {
 		directo: 'No se sabe (directo)', interno: 'Volvieron a una pestaña abierta', google: 'Google, el buscador', 'google-news': 'Google Noticias', 'google-otros': 'Google, otros',
@@ -82,8 +84,8 @@ function pantalla() {
 	}
 
 	function grafica(d) {
-		const por = Object.fromEntries(d.dias.map((x) => [x.dia, x])), dias = [];
-		for (let x = d.desde < d.estreno ? d.estreno : d.desde; x <= d.hasta; x = mas(x, 1)) dias.push({ dia: x, visitas: 0, personas: 0, ...por[x] });
+		const por = {}, dias = []; d.dias.forEach((x) => { por[x.dia] = x; });
+		for (let x = d.desde < d.estreno ? d.estreno : d.desde; x <= d.hasta; x = mas(x, 1)) dias.push(por[x] || { dia: x, visitas: 0, personas: 0 });
 		const paso = dias.length > 35 ? 7 : 1, tramos = [];
 		for (let i = dias.length; i > 0; i -= paso) { const t = dias.slice(Math.max(0, i - paso), i); tramos.unshift({ de: t[0].dia, a: t[t.length - 1].dia, visitas: t.reduce((s, x) => s + x.visitas, 0), personas: t.reduce((s, x) => s + x.personas, 0) }); }
 		if (tramos.length < 2) return;
@@ -111,7 +113,7 @@ function pantalla() {
 		// Solo el día: con la hora se podría saber qué visita es de quién mandó un formulario
 		const ultima = d.salud[0].ultima, hace = ultima ? Math.round((Date.parse(enMadrid(new Date())) - Date.parse(ultima)) / 864e5) : 0;
 		const cuando = ultima && new Date(ultima + 'T12:00:00Z').toLocaleDateString('es-ES', { day: 'numeric', month: 'long', timeZone: 'UTC' });
-		const alDia = visitas / ((Date.parse(d.hasta) - Date.parse(d.desde)) / 864e5 + 1), sobra = d.dias.length > 6 && alDia > 100;
+		const cuantos = (Date.parse(d.hasta) - Date.parse(d.desde)) / 864e5 + 1, alDia = visitas / cuantos, sobra = cuantos > 6 && alDia > 100;
 		aviso.className = hace > 2 || sobra ? 'mal' : ''; aviso.textContent = !ultima ? 'Todavía no ha llegado ninguna visita.' : hace > 2 ? `Ojo: puede estar parado. La última visita es del ${cuando}.` : `Contando. Última visita: ${['hoy', 'ayer', 'anteayer'][Math.max(hace, 0)]}.`;
 		if (sobra) aviso.textContent += ` Vais por ${n(Math.round(alDia))} visitas al día: toca pasar el contador a su propia base de datos. Díselo a Claude.`;
 
@@ -128,7 +130,7 @@ function pantalla() {
 		lista('Los episodios que más se ponen', d.videos.map((x) => [t.porVideo[x.video] || `Vídeo ${x.video}`, x.personas]), 'Personas que le dan a reproducir en cualquier sitio de la web.');
 		lista('De dónde vienen', d.origenes.map((x) => [ORIGENES[x.origen] || x.origen, x.visitas, `${Math.round(x.visitas / visitas * 100)} %`, plural(x.visitas, 'visita', 'visitas')]), 'WhatsApp, Spotify y YouTube no lo dicen casi nunca, y caen en «No se sabe».', visitas || 1);
 		lista('A dónde se van', d.salidas.map((x) => [DESTINOS[x.adonde] || x.adonde, x.personas]), 'Personas que pulsan un enlace a otra plataforma.');
-		const total = d.secciones.reduce((s, x) => s + x.aqui, 0), en = Object.fromEntries(d.secciones.map((x) => [x.seccion, x.aqui]));
+		const total = d.secciones.reduce((s, x) => s + x.aqui, 0), en = {}; d.secciones.forEach((x) => { en[x.seccion] = x.aqui; });
 		lista('Hasta dónde bajan en la portada', total ? SECCIONES.map(([id, que], i) => { const llegan = SECCIONES.slice(i).reduce((s, [x]) => s + (en[x] || 0), 0); return [que, llegan, `${Math.round(llegan / total * 100)} %`]; }).slice(1) : [], total ? `Se sabe hasta dónde bajaron en ${plural(total, 'apertura', 'aperturas')} de la portada: cuántas llegan a cada parte.` : '', total || 1);
 		lista('Las demás páginas', d.paginas.filter((x) => !/^\/episodios\//.test(x.pagina)).map((x) => [nombre(x.pagina), x.personas, '', `Se quedan ${tiempo(x.segundos)}`]), 'Personas que las abren.');
 		lista('Lo que más pulsan', d.pulsan.map((x) => [x.que, x.personas, '', `En ${nombre(x.pagina)}`]), 'Personas, no clics.');
@@ -149,7 +151,7 @@ function pantalla() {
 			if (r.status === 403) { aviso.className = 'mal'; aviso.textContent = 'Falta la clave o ya no vale. Escanea otra vez el código o abre el enlace entero.'; zona.textContent = ''; return; }
 			if (!r.ok) throw r;
 			const d = await r.json(), t = await titulos; if (este === turno) pintar(d, t);
-		} catch { if (este === turno) { aviso.className = 'mal'; aviso.textContent = 'No se han podido leer las cifras. Prueba otra vez en un minuto.'; zona.textContent = ''; } } finally { if (este === turno) zona.classList.remove('esperando'); }
+		} catch (error) { if (este === turno) { aviso.className = 'mal'; aviso.textContent = 'No se han podido leer las cifras. Prueba otra vez en un minuto.'; zona.textContent = ''; } } finally { if (este === turno) zona.classList.remove('esperando'); }
 	}
 	DIAS.forEach(([que], i) => { const b = $('button', '', que); b.type = 'button'; b.onclick = () => pedir(i); filtro.append(b); });
 	pedir(0);

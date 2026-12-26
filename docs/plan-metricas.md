@@ -4,8 +4,14 @@ Replicar en enparalelopodcast.com lo que ya funciona en Divéniz: medición prop
 mapa de calor y panel privado. Sin Google Analytics, sin terceros, sin vender nada
 a nadie.
 
-**Estado (2026-12-26): la web cuenta visitas**, con el sí de Selu. Fases 1, 2 y 4 hechas y publicadas. Quedan la 3
-(quién vuelve, con su aviso de cookies) y la pantalla para leer las cifras (fases 5 a 7).
+**Estado (2026-12-26): la web cuenta visitas y se leen en `/cifras`**, con el sí de Selu. Hechas y publicadas las fases 1, 2 y
+4, y de la 5 y la 6 lo que hacía falta: una pantalla con clave. Quedan la 3 (quién vuelve, con su aviso de cookies) y el mapa
+de calor (la 7).
+
+**La pantalla** es `api/numeros.mjs` (la puerta), `api/_pantalla.mjs` (lo que se ve) y `api/_numeros.mjs` (las consultas). El
+enlace lleva la clave detrás de la almohadilla y el repo solo tiene su huella: está en el cerebro, en `Privado`. Para cambiarla,
+`clave-cifras.mjs` del banco de pruebas y publicar. Al tocar la pantalla: `prueba-pantalla.mjs` en `chrome` y en `webkit`,
+`prueba-numeros.mjs` y, ya publicada, `prueba-cifras-viva.mjs`.
 
 **¿Sigue contando?** <https://enparalelopodcast.com/api/registrar> dice el último día con alguna visita (la respuesta se
 guarda una hora). Si no es hoy ni ayer, se ha parado: los fallos solo quedan una hora en los registros de Vercel.
