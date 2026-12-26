@@ -3,6 +3,7 @@
   "buildCommand": null,
   "outputDirectory": ".",
   "regions": ["fra1"],
+  "rewrites": [{ "source": "/cifras", "destination": "/api/numeros" }],
   "headers": [
     {
       "source": "/assets/images/(.*)",
@@ -56,6 +57,12 @@
       "source": "/((?!assets/|api/).*)",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=300, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/cifras",
+      "headers": [
+        { "key": "Cache-Control", "value": "private, no-store" }
       ]
     },
     {

@@ -1,12 +1,13 @@
 /**
  * Las cifras del contador, solo para quien tenga el enlace privado.
  *
- * GET  /api/numeros      la pantalla, sin un solo dato dentro
- * GET  /api/numeros?js   su código (la CSP no deja ponerlo dentro de la página)
- * POST /api/numeros      los datos, con la clave en la cabecera x-clave
+ * GET  /cifras      la pantalla, sin un solo dato dentro
+ * GET  /cifras?js   su código (la CSP no deja ponerlo dentro de la página)
+ * POST /cifras      los datos, con la clave en la cabecera x-clave o en la cookie
  *
- * El enlace es /api/numeros#CLAVE. Lo de detrás de la almohadilla no viaja al servidor, así que no queda en ningún
- * registro: lo lee la pantalla, se lo guarda en ese navegador y lo manda en la cabecera.
+ * El enlace es /cifras#CLAVE (vercel.json trae /cifras hasta aquí). Lo de detrás de la almohadilla no viaja en la dirección,
+ * así que no queda en ningún registro: lo lee la pantalla y lo manda en la cabecera. Si vale, aquí se pone una cookie que se
+ * acuerda un año. La pone el servidor y no la pantalla porque Safari borra a los siete días lo que guarda el JavaScript.
  */
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { sql } from './_db.mjs';
@@ -24,9 +25,16 @@ function claveBuena(dada) {
 	return timingSafeEqual(createHash('sha256').update(dada).digest(), buena);
 }
 
+/** La clave que valga: la del enlace o la de la cookie. Un enlace cortado no estropea lo que ya estaba guardado. */
+function clave(peticion) {
+	const guardada = /(?:^|;\s*)ep_cifras=([\w-]+)/.exec(peticion.headers.cookie ?? '')?.[1];
+	return [peticion.headers['x-clave'], guardada].find(claveBuena);
+}
+
 export default async function handler(peticion, respuesta) {
 	respuesta.setHeader('X-Robots-Tag', 'noindex, nofollow');
 	respuesta.setHeader('Referrer-Policy', 'no-referrer');
+	respuesta.setHeader('Cache-Control', 'private, no-store');
 
 	if (peticion.method === 'GET') {
 		const codigo = 'js' in (peticion.query ?? {});
@@ -35,9 +43,10 @@ export default async function handler(peticion, respuesta) {
 		return;
 	}
 	if (peticion.method !== 'POST') return respuesta.status(405).end();
-	if (!claveBuena(peticion.headers['x-clave'])) return respuesta.status(403).json({ error: 'clave' });
+	const buena = clave(peticion);
+	if (!buena) return respuesta.status(403).json({ error: 'clave' });
 
-	respuesta.setHeader('Cache-Control', 'private, no-store');
+	respuesta.setHeader('Set-Cookie', `ep_cifras=${buena}; Max-Age=31536000; Path=/cifras; HttpOnly; Secure; SameSite=Strict`);
 	try {
 		const { desde, hasta } = typeof peticion.body === 'string' ? JSON.parse(peticion.body) : (peticion.body ?? {});
 		if (!DIA.test(desde) || !DIA.test(hasta) || desde > hasta) return respuesta.status(400).json({ error: 'días' });

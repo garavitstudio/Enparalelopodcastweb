@@ -9,10 +9,10 @@ function pantalla() {
 	};
 	const zona = document.getElementById('cifras'), aviso = document.getElementById('aviso');
 
-	// La clave viene detrás de la almohadilla y se queda en este navegador: la próxima vez basta con la dirección
-	let clave = location.hash.slice(1);
-	try { if (!clave) clave = localStorage.getItem('ep:numeros') || ''; } catch { /* sin permiso para leer: habrá que abrir siempre el enlace entero */ }
-	if (location.hash) history.replaceState(null, '', location.pathname);
+	// La clave viene detrás de la almohadilla, y quien se acuerda de ella es el servidor, con una cookie. En el móvil se deja en la
+	// dirección, para que el icono de la pantalla de inicio la lleve dentro; en el ordenador se quita, que la barra se ve entera.
+	const clave = location.hash.slice(1);
+	if (clave && !matchMedia('(pointer: coarse)').matches) history.replaceState(null, '', location.pathname);
 
 	const ORIGENES = {
 		directo: 'No se sabe (directo)', interno: 'Volvieron a una pestaña abierta', google: 'Google, el buscador', 'google-news': 'Google Noticias', 'google-otros': 'Google, otros',
@@ -111,7 +111,9 @@ function pantalla() {
 		// Solo el día: con la hora se podría saber qué visita es de quién mandó un formulario
 		const ultima = d.salud[0].ultima, hace = ultima ? Math.round((Date.parse(enMadrid(new Date())) - Date.parse(ultima)) / 864e5) : 0;
 		const cuando = ultima && new Date(ultima + 'T12:00:00Z').toLocaleDateString('es-ES', { day: 'numeric', month: 'long', timeZone: 'UTC' });
-		aviso.className = hace > 2 ? 'mal' : ''; aviso.textContent = !ultima ? 'Todavía no ha llegado ninguna visita.' : hace > 2 ? `Ojo: puede estar parado. La última visita es del ${cuando}.` : `Contando. Última visita: ${['hoy', 'ayer', 'anteayer'][Math.max(hace, 0)]}.`;
+		const alDia = visitas / ((Date.parse(d.hasta) - Date.parse(d.desde)) / 864e5 + 1), sobra = d.dias.length > 6 && alDia > 100;
+		aviso.className = hace > 2 || sobra ? 'mal' : ''; aviso.textContent = !ultima ? 'Todavía no ha llegado ninguna visita.' : hace > 2 ? `Ojo: puede estar parado. La última visita es del ${cuando}.` : `Contando. Última visita: ${['hoy', 'ayer', 'anteayer'][Math.max(hace, 0)]}.`;
+		if (sobra) aviso.textContent += ` Vais por ${n(Math.round(alDia))} visitas al día: toca pasar el contador a su propia base de datos. Díselo a Claude.`;
 
 		const cabeza = $('section', 'todo'), grande = $('div', 'grande'), otras = $('dl');
 		grande.append($('b', '', n(visitas)), $('span', '', visitas === 1 ? 'visita' : 'visitas'));
@@ -142,11 +144,10 @@ function pantalla() {
 		filtro.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', String(i === cual)));
 		zona.classList.add('esperando');
 		try {
-			const r = await fetch(location.pathname, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-clave': clave }, body: JSON.stringify({ desde: DIAS[cual][1] ? mas(hasta, -DIAS[cual][1]) : '2026-12-26', hasta }) });
+			const r = await fetch('/cifras', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'x-clave': clave }, body: JSON.stringify({ desde: DIAS[cual][1] ? mas(hasta, -DIAS[cual][1]) : '2026-12-26', hasta }) });
 			if (este !== turno) return;
-			if (r.status === 403) { aviso.className = 'mal'; aviso.textContent = 'Falta la clave o ya no vale. Abre el enlace entero, el que lleva la almohadilla (#).'; zona.textContent = ''; return; }
+			if (r.status === 403) { aviso.className = 'mal'; aviso.textContent = 'Falta la clave o ya no vale. Escanea otra vez el código o abre el enlace entero.'; zona.textContent = ''; return; }
 			if (!r.ok) throw r;
-			try { localStorage.setItem('ep:numeros', clave); } catch { /* sin permiso para guardar: vale para esta vez */ }
 			const d = await r.json(), t = await titulos; if (este === turno) pintar(d, t);
 		} catch { if (este === turno) { aviso.className = 'mal'; aviso.textContent = 'No se han podido leer las cifras. Prueba otra vez en un minuto.'; zona.textContent = ''; } } finally { if (este === turno) zona.classList.remove('esperando'); }
 	}
@@ -161,7 +162,8 @@ export const JS = `(${pantalla.toString()})();`;
 export const HTML = `<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#080808"><title>Cifras · En Paralelo</title>
-<link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml"><script src="?js" defer></script>
+<link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml"><link rel="icon" href="/assets/images/favicon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Cifras"><script src="/cifras?js" defer></script>
 <style>
 @font-face{font-family:Outfit;font-weight:300 900;font-display:swap;src:url(/assets/fonts/outfit.woff2) format("woff2")}
 @font-face{font-family:Inter;font-weight:300 600;font-display:swap;src:url(/assets/fonts/inter.woff2) format("woff2")}
