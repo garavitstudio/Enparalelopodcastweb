@@ -14,6 +14,8 @@
  * - Las listas tienen tope: unas miles de direcciones inventadas harían la respuesta tan grande que Vercel la cortaría.
  * - Todo se pide de una vez, en una sola consulta: así las cifras son del mismo instante y cuadran entre ellas, y la
  *   base, que es la misma de otra app, trabaja una vez y no once.
+ * - Lo de cada página abierta se junta en una fila, de una pasada, y no se vuelve a cruzar con los eventos. Postgres no
+ *   sabe cuántas filas salen de un «with» y, si hay cruces, los hace comparando todo con todo: un mes tardaba nueve segundos.
  */
 
 export const ESTRENO = '2026-12-26';
@@ -21,27 +23,30 @@ export const ESTRENO = '2026-12-26';
 /** Desde dos días antes de lo que se pide: el código de una persona dura un día, y una visita no puede venir de más atrás. */
 const PAGINAS = `
 with e as (
-  select id, ts, tipo, pagina, dispositivo, origen, sesion, huella, valor, etiqueta
+  select id, ts, tipo, pagina, dispositivo, coalesce(origen, 'directo') as origen, sesion, huella, valor, etiqueta,
+    tipo = 'vista' and huella is not null and pagina <> '/desconocida' as abre
   from metricas.eventos
   where borrado_en is null and sesion is not null
     and ts >= greatest(timestamp '${ESTRENO}', $1::date - interval '2 days') at time zone 'Europe/Madrid'
-), v as (
-  select distinct on (sesion) sesion, huella, pagina, dispositivo, coalesce(origen, 'directo') as origen, ts
-  from e where tipo = 'vista' and huella is not null and pagina <> '/desconocida'
-  order by sesion, ts, id
 ), r as (
-  select sesion, max(ts) as fin,
+  select sesion, max(ts) as fin, min(ts) filter (where abre) as ts,
+    (array_agg(huella order by ts, id) filter (where abre))[1] as huella, (array_agg(pagina order by ts, id) filter (where abre))[1] as pagina,
+    (array_agg(dispositivo order by ts, id) filter (where abre))[1] as dispositivo, (array_agg(origen order by ts, id) filter (where abre))[1] as origen,
     max(valor) filter (where tipo = 'salida') as segundos,
     max(valor) filter (where tipo = 'scroll') as bajada,
-    max(valor) filter (where tipo = 'audio') as oido
-  from e group by sesion
+    max(valor) filter (where tipo = 'audio') as oido,
+    array_agg(etiqueta) filter (where tipo = 'video') as videos,
+    array_agg(etiqueta) filter (where tipo = 'plataforma') as salidas,
+    array_agg(etiqueta) filter (where tipo = 'clic' and etiqueta <> 'fondo') as clics,
+    (array_agg(etiqueta order by valor desc, id desc) filter (where tipo = 'scroll' and etiqueta is not null))[1] as hasta
+  from e group by sesion having bool_or(abre)
 ), j as (
-  select v.*, (v.ts at time zone 'Europe/Madrid')::date as dia, r.segundos, r.oido,
-    case when r.segundos is null and r.bajada is null then null else coalesce(r.bajada, 0) end as bajada,
-    max(r.fin) over (partition by v.huella order by v.ts, v.sesion rows between unbounded preceding and 1 preceding) as antes
-  from v join r using (sesion)
+  select sesion, huella, pagina, dispositivo, origen, ts, (ts at time zone 'Europe/Madrid')::date as dia, segundos, oido, videos, salidas, clics, hasta,
+    case when segundos is null and bajada is null then null else coalesce(bajada, 0) end as bajada,
+    max(fin) over (partition by huella order by ts, sesion rows between unbounded preceding and 1 preceding) as antes
+  from r
 ), t as (
-  select sesion, huella, pagina, dispositivo, origen, ts, dia, segundos, bajada, oido,
+  select sesion, huella, pagina, dispositivo, origen, ts, dia, segundos, bajada, oido, videos, salidas, clics, hasta,
     huella || '-' || count(*) filter (where antes is null or ts > antes + interval '30 minutes') over (partition by huella order by ts, sesion) as visita
   from j
 ), todas as (select * from t where visita not in (select visita from t where origen = 'prueba')
@@ -69,35 +74,27 @@ export const PREGUNTAS = {
 
 	// Irse a oírlo: los iconos del pie (YouTube y Spotify, al programa) no lo son. Los de Apple y Amazon de una ficha también van al programa, y sí lo son
 	episodios: `select pagina, count(distinct huella)::int as personas, count(*)::int as veces,
-    count(distinct huella) filter (where pone)::int as lo_ponen, count(distinct huella) filter (where va)::int as se_van_a_oirlo,
+    count(distinct huella) filter (where videos is not null)::int as lo_ponen,
+    count(distinct huella) filter (where salidas && array['spotify', 'youtube', 'apple', 'apple-programa', 'amazon', 'amazon-programa'])::int as se_van_a_oirlo,
     round(percentile_cont(0.5) within group (order by segundos))::int as segundos
-  from p left join (
-    select sesion, bool_or(tipo = 'video') as pone, bool_or(tipo = 'plataforma' and etiqueta not in ('instagram', 'youtube-programa', 'spotify-programa')) as va
-    from e where tipo in ('video', 'plataforma') group by sesion) a using (sesion)
-  where pagina like '/episodios/%' group by pagina order by personas desc, veces desc, pagina limit 200`,
+  from p where pagina like '/episodios/%' group by pagina order by personas desc, veces desc, pagina limit 200`,
 
-	videos: `select e.etiqueta as video, count(distinct p.huella)::int as personas
-  from e join p using (sesion) where e.tipo = 'video' group by 1 order by 2 desc, 1 limit 200`,
+	videos: `select video, count(distinct huella)::int as personas from p, unnest(videos) as video group by 1 order by 2 desc, 1 limit 200`,
 
 	paginas: `select pagina, count(distinct huella)::int as personas, count(*)::int as veces,
     round(percentile_cont(0.5) within group (order by segundos))::int as segundos, count(bajada)::int as con_final,
     count(*) filter (where bajada >= 50)::int as mitad, count(*) filter (where bajada >= 100)::int as entera
   from p group by pagina order by personas desc, veces desc, pagina limit 200`,
 
-	secciones: `select seccion, count(*)::int as aqui
-  from (select (array_agg(e.etiqueta order by e.valor desc, e.id desc))[1] as seccion from e join p using (sesion)
-    where p.pagina = '/' and e.tipo = 'scroll' and e.etiqueta is not null group by p.sesion) a
-  group by 1 order by 2 desc, 1`,
+	secciones: `select hasta as seccion, count(*)::int as aqui from p where pagina = '/' and hasta is not null group by 1 order by 2 desc, 1`,
 
-	salidas: `select e.etiqueta as adonde, count(distinct p.huella)::int as personas
-  from e join p using (sesion) where e.tipo = 'plataforma' group by 1 order by 2 desc, 1`,
+	salidas: `select adonde, count(distinct huella)::int as personas from p, unnest(salidas) as adonde group by 1 order by 2 desc, 1`,
 
-	pulsan: `select p.pagina, e.etiqueta as que, count(distinct p.huella)::int as personas, count(*)::int as veces
-  from e join p using (sesion)
-  where e.tipo = 'clic' and e.etiqueta is not null and e.etiqueta <> 'fondo' group by 1, 2 order by 3 desc, 4 desc, 1, 2 limit 40`,
+	pulsan: `select pagina, que, count(distinct huella)::int as personas, count(*)::int as veces
+  from p, unnest(clics) as que group by 1, 2 order by 3 desc, 4 desc, 1, 2 limit 40`,
 
 	audio: `select count(*)::int as les_suena, count(*) filter (where pulsa)::int as le_dan, round(percentile_cont(0.5) within group (order by oido))::int as oyen
-  from (select max(oido) as oido, bool_or(sesion in (select sesion from e where tipo = 'clic' and etiqueta = 'Reproducir')) as pulsa
+  from (select max(oido) as oido, bool_or('Reproducir' = any(clics)) as pulsa
     from p where oido is not null and pagina = '/' group by visita) a`,
 
 	formularios: `select formulario, sum(cuantos)::int as enviados from metricas.envios
